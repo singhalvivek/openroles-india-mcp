@@ -245,9 +245,14 @@ full suite and the Next build.
 ## Status
 
 - [x] Design written (this file).
-- [ ] core
-- [ ] site-data
-- [ ] web
+- [x] Upstash database created; `.env` holds its REST URL and read-write token (checked 2026-12-03:
+      ping and a test write work). Still to add as GitHub Actions secrets by the maintainer:
+      `gh secret set -f .env -R singhalvivek/openroles-india-mcp`.
+- [ ] core: agent building on branch `core-flow` (started 2026-12-03)
+- [ ] site-data: agent building on branch `site-data` (started 2026-12-03)
+- [ ] web: agent building on branch `web-app` (started 2026-12-03)
+- [ ] coordinator: merge the three branches into `public-site`, run the full tests in CI, run the
+      eval locally (must stay 219.5/300), then merge into `main`
 - [ ] merged into `main`, CI green (tests + Next build)
 - [ ] maintainer steps above
 - [ ] deployed; smoke-tested `/`, `/mcp` (a real client), `/api/search` limits
