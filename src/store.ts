@@ -19,6 +19,7 @@ import {
 } from "./extract.ts";
 import { canonicalCity } from "./india.ts";
 import { experienceText, isoOf, MAX_TERMS, placeFilters, search, summary, SUMMARY_COLUMNS, terms, type JobSummary, type SearchFilter, type SearchResult } from "./search.ts";
+import { DEFAULT_SETTINGS } from "./settings.ts";
 import type { AtsId, Board, Job, Workplace } from "./types.ts";
 
 /** Jobs posted (or, where a board gives no date, first seen) longer ago than this are dropped. */
@@ -86,19 +87,23 @@ create table if not exists runs (
 -- job's last sighting is its board's last successful read.
 alter table jobs add column if not exists fingerprint text;
 alter table companies add column if not exists read_at timestamptz;
+-- The public site's settings (maintenance, rate limits, blocked callers; src/settings.ts), changed
+-- by \`npm run admin\` and read by the public server once a minute.
+create table if not exists settings (key text primary key, value jsonb not null, updated_at timestamptz not null default now());
 -- Row-level security with no policies: a login that does not own the tables (Supabase's web API,
 -- for one) reads and writes nothing unless a policy allows it. The owner, which this code uses, is
--- not affected.
+-- not affected. The website's read-only login gets a select policy from db/web-login.sql.
 alter table schema_info enable row level security;
 alter table companies enable row level security;
 alter table jobs enable row level security;
 alter table company_text enable row level security;
 alter table runs enable row level security;
+alter table settings enable row level security;
 -- Supabase grants its web-API roles access to every new table by default: take it back.
 do $$ declare r text; begin
   foreach r in array array['anon', 'authenticated'] loop
     if exists (select from pg_roles where rolname = r) then
-      execute format('revoke all on schema_info, companies, jobs, company_text, runs from %I', r);
+      execute format('revoke all on schema_info, companies, jobs, company_text, runs, settings from %I', r);
       execute format('revoke all on sequence runs_id_seq from %I', r);
     end if;
   end loop;
@@ -224,17 +229,33 @@ export class Store {
     readonly now: () => Date,
   ) {}
 
-  /** A Postgres URL, a PGlite folder, or ":memory:". */
-  static async open(target: string, opts: { now?: () => Date } = {}): Promise<Store> {
-    const db = await openDb(target);
+  /**
+   * A Postgres URL, a PGlite folder, or ":memory:". migrate (default true) brings the schema up to
+   * date; false runs no schema statements at all, only checks the version: the public server's
+   * login can read and nothing more. poolMax: see openDb.
+   */
+  static async open(target: string, opts: { now?: () => Date; migrate?: boolean; poolMax?: number } = {}): Promise<Store> {
+    const db = await openDb(target, { poolMax: opts.poolMax });
     try {
       const [t] = await db.query(`select to_regclass('public.schema_info') as info, to_regclass('public.jobs') as jobs`);
       if (t?.jobs && !t.info)
         throw new Error("this database already has a jobs table from another schema (the prototype's?): use an empty database, or drop its tables first");
-      await db.exec(SCHEMA);
-      const [v] = await db.query<{ version: number }>(`select version from schema_info`);
-      if (!v) await db.query(`insert into schema_info (version) values ($1)`, [SCHEMA_VERSION]);
-      else if (v.version !== SCHEMA_VERSION) throw new Error(`database schema version ${v.version}, this code needs ${SCHEMA_VERSION}`);
+      if (opts.migrate ?? true) {
+        await db.exec(SCHEMA);
+        const [v] = await db.query<{ version: number }>(`select version from schema_info`);
+        if (!v) await db.query(`insert into schema_info (version) values ($1)`, [SCHEMA_VERSION]);
+        else if (v.version !== SCHEMA_VERSION) throw new Error(`database schema version ${v.version}, this code needs ${SCHEMA_VERSION}`);
+        // The default settings, as rows to edit; rows already there are kept.
+        const rows = Object.entries(DEFAULT_SETTINGS);
+        await db.query(
+          `insert into settings (key, value) values ${rows.map((_, i) => `($${2 * i + 1}, $${2 * i + 2}::jsonb)`).join(", ")} on conflict (key) do nothing`,
+          rows.flatMap(([k, v]) => [k, JSON.stringify(v)]),
+        );
+      } else {
+        const [v] = t?.info ? await db.query<{ version: number }>(`select version from schema_info`) : [];
+        if (!v) throw new Error("this database has no schema yet: run `npm run refresh` with the owner login first");
+        if (v.version !== SCHEMA_VERSION) throw new Error(`database schema version ${v.version}, this code needs ${SCHEMA_VERSION}`);
+      }
     } catch (e) {
       await db.close();
       throw e;
@@ -504,6 +525,12 @@ export class Store {
 
   search(f: SearchFilter): Promise<SearchResult> {
     return search(this.db, f, this.now());
+  }
+
+  /** Is any job open? A cheap check (one indexed row) before answering from the index. */
+  async hasOpenJobs(): Promise<boolean> {
+    const [r] = await this.db.query(`select exists (select 1 from jobs where closed_at is null) as yes`);
+    return r?.yes === true;
   }
 
   /** Jobs first seen, and jobs closed, since a moment, optionally narrowed like a search (every word must appear). */

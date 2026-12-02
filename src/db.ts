@@ -21,10 +21,11 @@ export interface Db {
 
 export const isPostgresUrl = (target: string) => /^postgres(ql)?:\/\//i.test(target);
 
-export async function openDb(target: string): Promise<Db> {
+/** poolMax: connections to a Postgres server at most (default 5); the public site takes 1 per server instance. */
+export async function openDb(target: string, opts: { poolMax?: number } = {}): Promise<Db> {
   if (isPostgresUrl(target)) {
     const { default: pg } = await import("pg");
-    const pool = new pg.Pool({ connectionString: target, max: 5 });
+    const pool = new pg.Pool({ connectionString: target, max: opts.poolMax ?? 5 });
     const on = (c: Pool | PoolClient): Omit<Db, "tx" | "close"> => ({
       kind: "postgres",
       query: async <T>(sql: string, params?: unknown[]) => (await c.query(sql, params)).rows as T[],
