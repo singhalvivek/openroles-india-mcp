@@ -52,6 +52,8 @@ Bengaluru 1,631 jobs. The same 96 boards hold 23,407 jobs worldwide.
 | 2026-12-02 | A skill name not on the skills list is looked for as words in the posting, with a note in the reply (question 39). |
 | 2026-12-02 | Before going public: MIT licence; commits authored with the GitHub noreply address; private seed names and the private notes stay out of the repo, in git-ignored files (questions 13–15). |
 | 2026-12-02 | Name: `openroles-india-mcp` (question 17). It is published as a new public repo with a fresh history; the old repo stays private as the archive of the earlier history. |
+| 2026-12-02 | Refresh listings every few hours once testing is done (the GitHub refresh runs every 6 hours); back to back while testing (question 24). |
+| 2026-12-02 | A refresh writes only jobs that changed, judged by a fingerprint of what each row is built from, not by the dates boards send (question 41). |
 | 2026-12-02 | Guardrails before Supabase: a local leak check on every commit, `main` protected, Dependabot security updates, a board that suddenly lists nothing is not believed the first time, size limits on tool input, the repo's address in the user agent. Supabase and hosting guardrails follow with those steps (Tasks, "Guardrails"). |
 | 2026-12-02 | Storage: design A (stored search columns) plus the full description for now; measured after the first refresh, trimmed to design B or C if it nears Supabase's free 500 MB (question 40). |
 ## Next, after data and search (proposed 2026-12-02)
@@ -167,11 +169,9 @@ Recommendations are mine; nothing here is decided until you answer.
 ### Freshness
 22. ~~Hide old but still-open jobs by default?~~ Answered 2026-12-02: keep only the last 30 days.
 23. ~~Storage design C or B?~~ Answered 2026-12-02: all three fit; boilerplate stays out of search.
-24. **Refresh listings daily and companies weekly?** With a 30-day window a refresh is cheap: read
-    each board's list (one request per board) and fetch descriptions only for new jobs posted in
-    the window. Weekly means a new job can show up 7 days late and a filled job can stay listed 7
-    days, so "posted in the last 24 hours" would not work. Recommended: listings daily, the company
-    list (new boards, dead boards) weekly.
+24. ~~Refresh listings daily and companies weekly?~~ Answered 2026-12-02: listings every few hours
+    once testing is done (refreshes may run back to back while testing); set to every 6 hours in
+    the GitHub refresh. The company list (new and dead boards) is not on a schedule yet.
 25. ~~Keep 90 days in the database and show 30 by default?~~ Answered 2026-12-02: yes.
 
 ### Search
@@ -225,12 +225,14 @@ Recommendations are mine; nothing here is decided until you answer.
 40. ~~Storage for the new schema?~~ Answered 2026-12-02: keep design A plus the full description for
     now; measure after the first refresh and move to design B or C if it nears the free 500 MB.
     Measured after two refreshes: 240 MB, 48% of the free plan (question 41).
-41. **Rewrite only jobs that changed?** Every refresh rewrites all ~9,500 jobs, so Postgres keeps an
-    old copy of each until it vacuums: the database sits at about twice its live size (long text
-    189 MB of the 240 MB), and a refresh takes 20 minutes even with nothing new. Writing a job only
-    when its posting, place or the rules version changed would roughly halve the size and shorten
-    the refresh. Recommended: yes, before the daily refresh has run for long; design B (no stored
-    search columns) only if the size still grows.
+41. ~~Rewrite only jobs that changed?~~ Answered 2026-12-02: yes, and not by trusting the dates
+    boards send. Built the same day: each job carries a fingerprint of what its row is built from
+    (the posting as read, the rules version, which of its paragraphs are company text) and is
+    written only when that changes; company text likewise. Measured: the refresh after the one that
+    filled the fingerprints wrote 6 jobs instead of 9,545 and took 9.4 minutes instead of 17–20.
+    Compacting the tables once (`vacuum full`) took the database from 279 MB to 198 MB, 40% of the
+    free 500 MB, which is now its live size. Design B (no stored search columns) is the next saving
+    if it is ever needed.
 
 ## Tasks
 
@@ -653,19 +655,26 @@ off, automatic API grants off, automatic row-level security on. `DATABASE_URL` i
 the maintainer's git-ignored `.env` and in the repo's Actions secret. Row-level security is on for
 every table and Supabase's web-API roles have no grants.
 
-| | First refresh | Second refresh |
-|---|---|---|
-| Boards read | 924 of 958 | 957 of 958 (`ashby/cursor` is gone) |
-| Open jobs | 8,991 | 9,547 (840 companies hiring) |
-| Descriptions fetched | 4,257 | 9 |
-| Time | 28 min | 20 min |
+| | 1st (this PC) | 2nd (this PC) | 3rd (GitHub) | 4th: fingerprints filled | 5th: only changes |
+|---|---|---|---|---|---|
+| Boards read | 924 of 958 | 957 of 958 | 957 | 957 | 957 |
+| Open jobs | 8,991 | 9,547 | 9,548 | 9,545 | 9,542 |
+| Jobs written | all | all | all | 9,545 (once) | **6** |
+| Descriptions fetched | 4,257 | 9 | 10 | 7 | 8 |
+| Time | 28 min | 20 min | 39 min | 17 min | **9.4 min** |
+
+`ashby/cursor` is gone (board not found). The GitHub refresh is slower because its machines are
+in the US and every write crossed to Mumbai; with only changes written, that cost mostly goes. In
+the 3rd refresh the empty-board guard held `greenhouse/stratainformationgroup` (its one job
+vanished); the next read agreed and closed it.
 
 - The first refresh found a bug the frozen eval jobs could not show: 19 Workable boards list some
   jobs twice, and one multi-row insert cannot write a row twice, so those boards were refused.
   Repeats are now merged into one job (their cities and locations joined) before writing.
 - Fields read on the live jobs: role 82%, level 88%, experience 74%, a skill 61%; 9,548 jobs fold
   into 7,915 openings; 4,861 posted in the last 30 days.
-- Size: 240 MB (long text 189 MB, rows 17 MB, search index 14 MB): question 41.
+- Size: 240 MB after the 2nd refresh (long text 189 MB, rows 17 MB, search index 14 MB); 198 MB
+  (40%) once only changes are written and the tables compacted: question 41.
 - The 30 test searches on the live jobs, from this PC: about 200 ms each once warm; the first
   search after a load took 5–12 s while nothing was cached. Thin: fresher software (q06) and React
   in Hyderabad (q08) have 2 strong matches each.

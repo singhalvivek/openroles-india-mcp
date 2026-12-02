@@ -1,11 +1,12 @@
 name: refresh
 # Reads every board in data/companies.json into the index in the Postgres server named by the
-# repository secret DATABASE_URL (Supabase once hosting starts; a database on a home PC is not
-# reachable from GitHub). Daily at 02:00 IST, and by hand from the Actions tab. Until the secret
-# exists, a run only says so and succeeds. Scheduled runs start once this file is on main.
+# repository secret DATABASE_URL (Supabase; a database on a home PC is not reachable from GitHub).
+# Every 6 hours (00:00, 06:00, 12:00, 18:00 IST), and by hand from the Actions tab. A run that is
+# still going when the next is due makes it wait (concurrency below). Until the secret exists, a
+# run only says so and succeeds. Scheduled runs start once this file is on main.
 on:
   schedule:
-    - cron: "30 20 * * *"
+    - cron: "30 0,6,12,18 * * *"
   workflow_dispatch:
 concurrency:
   group: refresh
