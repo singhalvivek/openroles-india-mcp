@@ -1,0 +1,226 @@
+/* The search: the form, the status line, the lens tabs, notices and the empty state. */
+.search {
+  margin-top: 8px;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  align-items: start;
+  padding: 18px 0 20px;
+  border-top: 3px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
+}
+@media (min-width: 1000px) {
+  .form {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.words {
+  grid-column: 1 / -1;
+}
+@media (min-width: 1000px) {
+  .words {
+    grid-column: span 2;
+  }
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--ink-3);
+  border-radius: var(--radius);
+  background: #fff;
+  font-size: 1rem;
+}
+.field select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2317150f' stroke-width='1.8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  text-overflow: ellipsis;
+}
+.words input {
+  min-height: 52px;
+  font-size: 1.15rem;
+  border: 2px solid var(--ink);
+}
+.field input::placeholder {
+  color: #77705f;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-3);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  align-self: end;
+}
+.check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--ink);
+  margin: 0;
+}
+.check label {
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  align-self: end;
+}
+@media (max-width: 999px) {
+  .actions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* status line and lens tabs */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin: 18px 0 14px;
+}
+.status {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 1rem;
+  color: var(--ink-2);
+  min-height: 1.5em;
+}
+.status strong {
+  color: var(--accent-ink);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--rule);
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 14px 7px;
+  border-bottom: 4px solid transparent;
+  margin-bottom: -1px;
+  text-decoration: none;
+  color: var(--ink-2);
+  line-height: 1.2;
+}
+.tab:hover {
+  color: var(--ink);
+  border-bottom-color: var(--rule);
+}
+.tab[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.tabLabel {
+  font-weight: 700;
+  font-size: 1.02rem;
+  font-variation-settings: "wdth" 88;
+}
+.tabHint {
+  font-size: 0.78rem;
+  color: var(--ink-3);
+}
+@media (max-width: 640px) {
+  .bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .tabs {
+    justify-content: stretch;
+  }
+  .tab {
+    flex: 1;
+    align-items: center;
+    padding-inline: 6px;
+  }
+  .tabHint {
+    display: none;
+  }
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--accent);
+  background: var(--paper-2);
+}
+.notice p {
+  margin: 0;
+}
+
+.notes {
+  margin: 0 0 14px;
+  padding-left: 1.2em;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.panel:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.empty {
+  padding: 28px 0 12px;
+  border-top: 3px solid var(--rule-strong);
+  max-width: 70ch;
+}
+.empty h2 {
+  font-size: 1.5rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.chips button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chips button:hover {
+  background: var(--paper-2);
+}
+.chipN {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}

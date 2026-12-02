@@ -1,0 +1,94 @@
+.header {
+  border-bottom: 3px solid var(--rule-strong);
+  background: var(--paper);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 12px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.brand:hover {
+  color: var(--ink);
+}
+
+/* Two flap tiles: the board's look, as the site's mark. */
+.tiles {
+  display: inline-flex;
+  gap: 2px;
+}
+.tiles span {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.85rem;
+  background: var(--board-bg);
+  color: var(--board-amber);
+  font-weight: 700;
+  font-size: 1.15rem;
+  font-variation-settings: "wdth" 80;
+  border-radius: 2px;
+  line-height: 1;
+}
+.tiles span::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: var(--board-seam);
+}
+
+.name {
+  font-size: 1.3rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  font-variation-settings: "wdth" 82;
+}
+.country {
+  font-weight: 450;
+  color: var(--ink-2);
+}
+
+.nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav a {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 560;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.nav a:hover {
+  border-bottom-color: var(--rule);
+}
+.nav a[aria-current="page"] {
+  border-bottom-color: var(--accent);
+}
+
+@media (max-width: 520px) {
+  .nav ul {
+    gap: 0 14px;
+  }
+  .nav a {
+    padding: 6px 0;
+    font-size: 0.98rem;
+  }
+}

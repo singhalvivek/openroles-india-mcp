@@ -1,0 +1,61 @@
+/* The not-found and error pages: a strip of flap tiles, then plain words. */
+.page {
+  padding-top: 40px;
+  max-width: 70ch;
+}
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0 0 22px;
+}
+.tiles span {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.8rem;
+  background: var(--board-bg);
+  color: var(--board-amber);
+  font-weight: 700;
+  font-size: 1.6rem;
+  font-variation-settings: "wdth" 78;
+  border-radius: 2px;
+}
+.tiles span::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: var(--board-seam);
+}
+.tiles .gap {
+  width: 1rem;
+  background: transparent;
+}
+.tiles .gap::after {
+  display: none;
+}
+.title {
+  font-size: clamp(1.8rem, 1.3rem + 2vw, 2.5rem);
+  font-variation-settings: "wdth" 84;
+}
+.text {
+  font-size: 1.12rem;
+}
+.links {
+  padding-left: 1.2em;
+}
+.links li {
+  margin-bottom: 0.3em;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+.small {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}

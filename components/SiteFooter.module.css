@@ -1,0 +1,41 @@
+.footer {
+  margin-top: 72px;
+  border-top: 3px solid var(--rule-strong);
+  background: var(--paper-2);
+  padding-block: 28px 40px;
+  font-size: 0.98rem;
+}
+
+.grid {
+  display: grid;
+  gap: 20px 48px;
+}
+@media (min-width: 820px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+}
+
+.about p {
+  max-width: 60ch;
+}
+
+.small {
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+
+.links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2 12rem;
+  column-gap: 24px;
+}
+.links li {
+  break-inside: avoid;
+}
+.links a {
+  display: inline-block;
+  padding: 5px 0;
+}

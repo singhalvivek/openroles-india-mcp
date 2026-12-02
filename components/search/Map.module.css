@@ -1,0 +1,221 @@
+/* Lens 3: the map. A field of dots, cities by latitude and longitude, a list that slides in. */
+.map {
+  display: grid;
+  gap: 18px 28px;
+  align-items: start;
+  padding: 14px 0 0;
+  border-top: 3px solid var(--rule-strong);
+}
+@media (min-width: 900px) {
+  .map {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+}
+
+.chart {
+  margin: 0;
+  container-type: inline-size;
+}
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 78vh;
+}
+.fieldDot {
+  fill: #cdc5b3;
+}
+.grat {
+  fill: var(--ink-3);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  font-family: var(--font-ui-stack);
+}
+
+.city {
+  cursor: pointer;
+}
+.dot {
+  fill: var(--accent);
+  fill-opacity: 0.78;
+  stroke: var(--paper);
+  stroke-width: 1.5;
+  transition:
+    fill-opacity 0.15s,
+    r 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.city:hover .dot {
+  fill-opacity: 1;
+}
+.city[data-on] .dot {
+  fill: var(--ink);
+  fill-opacity: 1;
+  stroke: var(--focus-halo);
+  stroke-width: 3;
+}
+.cityLabel {
+  fill: var(--ink);
+  font-family: var(--font-ui-stack);
+  font-size: 13.5px;
+  font-weight: 650;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.legend {
+  margin-top: 6px;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+
+.panel {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .panel {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+    padding-right: 4px;
+  }
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+.panelTitle {
+  margin: 0;
+  font-size: 1.5rem;
+  font-variation-settings: "wdth" 85;
+}
+.back {
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+.back:hover {
+  background: var(--paper-2);
+}
+.note {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  margin: 0 0 8px;
+}
+
+.cityList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  column-gap: 20px;
+}
+.cityList button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 1px dotted var(--rule);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.cityList button:hover {
+  background: var(--paper-2);
+}
+.n {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.slide {
+  animation: slide-in 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+.jobs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.jobs li {
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.jobTitle {
+  font-weight: 700;
+  font-size: 1.06rem;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.jobTitle:hover {
+  text-decoration: underline;
+}
+.jobMeta,
+.jobWhy {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+.apply {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+/* Phones: a compact map above a list that scrolls. */
+@media (max-width: 899px) {
+  .chart {
+    max-width: 420px;
+    margin-inline: auto;
+  }
+  .svg {
+    max-height: 52vh;
+  }
+  .cityList,
+  .jobs {
+    max-height: 62vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+@container (max-width: 380px) {
+  .cityLabel,
+  .grat {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    animation: none;
+  }
+  .dot {
+    transition: none;
+  }
+}
