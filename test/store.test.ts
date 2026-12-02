@@ -90,6 +90,17 @@ test("a refresh closes jobs no longer listed, reopens returning ones, and keeps 
   await s.close();
 });
 
+test("a job listed twice by its board is written once, with both places", async () => {
+  const s = await seeded();
+  const r = await s.syncBoard(board, [job({ id: "greenhouse:acme:7" }), job({ id: "greenhouse:acme:7", location: "Pune", cities: ["Pune"], description: "" })], 10, T2);
+  assert.equal(r.open, 1);
+  const v = (await s.job("greenhouse:acme:7"))!;
+  assert.deepEqual(v.cities, ["Bengaluru", "Pune"]);
+  assert.equal(v.location, "Bengaluru, India; Pune");
+  assert.match(v.text, /Java services/, "the description of the copy that has one");
+  await s.close();
+});
+
 test("a board that suddenly lists nothing keeps its jobs until a second read agrees", async () => {
   const s = await seeded();
   assert.deepEqual(await s.syncBoard(board, [], 10, T2), { added: 0, reopened: 0, closed: 0, open: 3, held: 3 }, "one empty read could be a glitch");

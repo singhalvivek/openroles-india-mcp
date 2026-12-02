@@ -323,9 +323,10 @@ export class Store {
    * A board with open jobs that suddenly lists none is not believed the first time (a feed can
    * glitch): its jobs stay open, and close only if the next read lists none either.
    */
-  async syncBoard(board: Board, jobs: Job[], total: number, now: Date = this.now()): Promise<SyncResult> {
+  async syncBoard(board: Board, listed: Job[], total: number, now: Date = this.now()): Promise<SyncResult> {
     const key = boardKey(board);
     const nowIso = now.toISOString();
+    const jobs = onePerId(listed);
     const result = await this.db.tx(async (db) => {
       const prev = new Map(
         (await db.query(`select id, closed_at, description, first_seen, published_at from jobs where ats = $1 and slug = $2`, [board.ats, board.slug])).map((r) => [String(r.id), r]),
@@ -577,6 +578,31 @@ export class Store {
   close() {
     return this.db.close();
   }
+}
+
+/**
+ * One job per id. A feed can list a job more than once (Workable lists some once per location,
+ * found 2026-12-02 on 19 boards), and one insert cannot write a row twice: the copies' places are
+ * merged into the first.
+ */
+export function onePerId(jobs: Job[]): Job[] {
+  const byId = new Map<string, Job>();
+  for (const j of jobs) {
+    const p = byId.get(j.id);
+    byId.set(
+      j.id,
+      p
+        ? {
+            ...p,
+            cities: [...new Set([...p.cities, ...j.cities])],
+            location: p.location.split("; ").includes(j.location) ? p.location : `${p.location}; ${j.location}`,
+            remote: p.remote || j.remote,
+            description: p.description || j.description,
+          }
+        : j,
+    );
+  }
+  return [...byId.values()];
 }
 
 async function insertText(db: Db, board: string, paragraphs: string[]) {
