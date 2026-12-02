@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { ADAPTERS } from "./ats/index.ts";
 import { boardKey, commonBoilerplate } from "./extract.ts";
 import { mapLimit, type Http } from "./http.ts";
+import { INDEX_VERSION, REFRESH_LOCK, type Kv } from "./kv.ts";
 import { inWindow, type Store } from "./store.ts";
 import { junkTitle } from "./text.ts";
 import { ATS_IDS, type Board, type Job } from "./types.ts";
@@ -33,7 +35,13 @@ export interface RefreshStats {
   written: number;
   descriptions_fetched: number;
   seconds: number;
+  /** Why nothing was read, when another refresh held the lock. */
+  note?: string;
 }
+
+type Options = { concurrency?: number; log?: (m: string) => void; kv?: Kv };
+/** A refresh that dies keeps the lock no longer than this; the longest full load so far took 39 minutes. */
+const LOCK_SECONDS = 3 * 3600;
 
 /**
  * Reads every board once and brings the index up to date, in three steps: read every board; work
@@ -41,11 +49,47 @@ export interface RefreshStats {
  * is searched by; then write each board's jobs. Only jobs posted in the window the index keeps
  * (90 days) are written, and descriptions are fetched only for those. A board that fails keeps its
  * jobs as they were: only a successful read may close a job.
+ * With a Kv (Redis), a refresh first takes the lock lock:refresh and returns at once if another
+ * holds it; when done it sets index:version to its finish time, which retires the public site's
+ * cached answers, and lets the lock go.
  */
-export async function refresh(store: Store, boards: Board[], http: Http, opts: { concurrency?: number; log?: (m: string) => void } = {}): Promise<RefreshStats> {
+export async function refresh(store: Store, boards: Board[], http: Http, opts: Options = {}): Promise<RefreshStats> {
   const started = store.now();
+  const kv = opts.kv;
+  if (!kv) return readBoards(store, boards, http, opts, started);
+  const token = `${started.toISOString()} ${randomUUID()}`;
+  if (!(await kv.set(REFRESH_LOCK, token, { ex: LOCK_SECONDS, nx: true }))) {
+    const since = (await kv.get(REFRESH_LOCK))?.split(" ")[0];
+    return { ...emptyStats(boards), note: `another refresh holds ${REFRESH_LOCK}${since ? ` (since ${since})` : ""}: nothing read` };
+  }
+  try {
+    const stats = await readBoards(store, boards, http, opts, started);
+    await kv.set(INDEX_VERSION, (await store.lastRun("refresh"))!.finished_at);
+    return stats;
+  } finally {
+    // Only this refresh's own lock: one that outlived its expiry may belong to another by now.
+    if ((await kv.get(REFRESH_LOCK)) === token) await kv.del(REFRESH_LOCK);
+  }
+}
+
+const emptyStats = (boards: Board[]): RefreshStats => ({
+  boards: boards.length,
+  read: 0,
+  failed: [],
+  open_jobs: 0,
+  added: 0,
+  closed: 0,
+  reopened: 0,
+  pruned: 0,
+  held: [],
+  written: 0,
+  descriptions_fetched: 0,
+  seconds: 0,
+});
+
+async function readBoards(store: Store, boards: Board[], http: Http, opts: Options, started: Date): Promise<RefreshStats> {
   const clock = Date.now();
-  const stats: RefreshStats = { boards: boards.length, read: 0, failed: [], open_jobs: 0, added: 0, closed: 0, reopened: 0, pruned: 0, held: [], written: 0, descriptions_fetched: 0, seconds: 0 };
+  const stats = emptyStats(boards);
   const fail = async (b: Board, e: unknown) => {
     const error = (e as Error).message;
     await store.boardError(b, error);

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { discover, probe } from "../src/discover.ts";
+import { INDEX_VERSION, MemoryKv, REFRESH_LOCK } from "../src/kv.ts";
 import { refresh } from "../src/refresh.ts";
 import { Store } from "../src/store.ts";
 import { FakeHttp } from "./helpers.ts";
@@ -63,6 +64,36 @@ test("refresh: jobs older than the window are neither fetched nor written", asyn
   assert.equal(r.descriptions_fetched, 1);
   assert.ok(!http.calls.includes(`${F.SR}/acme/postings/2001`));
   assert.equal(await store.job("smartrecruiters:acme:2001"), null);
+  await store.close();
+});
+
+test("refresh: the Redis lock keeps two from overlapping; a finished one bumps the index version", async () => {
+  const store = await Store.open(":memory:", { now: () => new Date("2026-11-23T00:00:00Z") });
+  const http = new FakeHttp({ [`${F.GH}/acme/jobs?content=true`]: F.greenhouseBoard });
+  const boards = [{ ats: "greenhouse" as const, slug: "acme", name: "Acme" }];
+  const kv = new MemoryKv();
+  await kv.set(REFRESH_LOCK, "2026-11-22T23:00:00.000Z another-run", { ex: 3600, nx: true });
+  const skipped = await refresh(store, boards, http, { kv });
+  assert.match(skipped.note!, /another refresh holds lock:refresh \(since 2026-11-22T23:00:00.000Z\)/);
+  assert.equal(skipped.read, 0);
+  assert.deepEqual(http.calls, [], "nothing read");
+  assert.equal(await store.lastRun("refresh"), null, "and no run recorded");
+  assert.equal(await kv.get(INDEX_VERSION), null);
+  assert.equal(await kv.get(REFRESH_LOCK), "2026-11-22T23:00:00.000Z another-run", "another's lock is left alone");
+
+  await kv.del(REFRESH_LOCK);
+  const done = await refresh(store, boards, http, { kv });
+  assert.equal(done.note, undefined);
+  assert.equal(done.read, 1);
+  assert.equal(await kv.get(INDEX_VERSION), (await store.lastRun("refresh"))!.finished_at, "the version is the run's finish time");
+  assert.equal(await kv.get(REFRESH_LOCK), null, "the lock is let go");
+
+  // A refresh that fails lets the lock go too, and leaves the version as it was.
+  const version = await kv.get(INDEX_VERSION);
+  store.prune = async () => Promise.reject(new Error("disk full"));
+  await assert.rejects(refresh(store, boards, http, { kv }), /disk full/);
+  assert.equal(await kv.get(REFRESH_LOCK), null);
+  assert.equal(await kv.get(INDEX_VERSION), version);
   await store.close();
 });
 
