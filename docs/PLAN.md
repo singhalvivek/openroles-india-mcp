@@ -61,8 +61,8 @@ Bengaluru 1,631 jobs. The same 96 boards hold 23,407 jobs worldwide.
    gain the new filters (role, skills, level, employment type), strong / partial with why, and
    "similar jobs in other cities"; `get_job` shows the job's own text and the company text apart;
    the test set becomes `npm run eval`, so every later change is scored the same way.
-   **Done 2026-12-02 (code, tests and eval; branch `postgres-search`), except the first real refresh into
-   a Postgres server** (question 38). See "Moved into the repo" under Tasks, section 2.
+   **Done 2026-12-02**, including the first refresh into a Postgres server (Supabase). See "Moved
+   into the repo" and "First load into Supabase" under Tasks.
 2. **Keep the data fresh:** a scheduled refresh (listings daily, company list weekly), 90 days kept,
    repeats folded, into Postgres; run by a scheduled GitHub Action.
 3. **Preview text** (task 3): the start of the role and requirements, not the company's "About us".
@@ -217,12 +217,20 @@ Recommendations are mine; nothing here is decided until you answer.
     cannot be rerun on the judged jobs.
 38. ~~First refresh into the local PostgreSQL?~~ Answered 2026-12-02: a second database,
     `india_careers_v2`, and the refresh runs there; the prototype's `india_careers` is deleted once
-    the new one works. Until that refresh, the node-postgres code path is untested (tests and the
-    eval run on PGlite).
+    the new one works. *Overtaken the same day:* the first refresh went into Supabase instead, and
+    works; `india_careers_v2` was never created. The prototype's local `india_careers` can now be
+    dropped; that needs the local Postgres password (the maintainer's step).
 39. ~~Skill names not on the list?~~ Answered 2026-12-02: keep looking for them as words in the
     posting, with a note in the reply.
 40. ~~Storage for the new schema?~~ Answered 2026-12-02: keep design A plus the full description for
     now; measure after the first refresh and move to design B or C if it nears the free 500 MB.
+    Measured after two refreshes: 240 MB, 48% of the free plan (question 41).
+41. **Rewrite only jobs that changed?** Every refresh rewrites all ~9,500 jobs, so Postgres keeps an
+    old copy of each until it vacuums: the database sits at about twice its live size (long text
+    189 MB of the 240 MB), and a refresh takes 20 minutes even with nothing new. Writing a job only
+    when its posting, place or the rules version changed would roughly halve the size and shorten
+    the refresh. Recommended: yes, before the daily refresh has run for long; design B (no stored
+    search columns) only if the size still grows.
 
 ## Tasks
 
@@ -636,6 +644,33 @@ To add with Supabase:
 
 To add before the public endpoint (question 16): a rate limit per caller (Upstash), and a cap on,
 or no, live lookups (`find_company`, `check_live`, `get_application_form`).
+
+### First load into Supabase (2026-12-02)
+
+Project in Mumbai (ap-south-1), standard Postgres 17, reached through the session pooler (the
+direct address is IPv6 only, which GitHub Actions cannot reach). Recommended at creation: Data API
+off, automatic API grants off, automatic row-level security on. `DATABASE_URL` is in
+the maintainer's git-ignored `.env` and in the repo's Actions secret. Row-level security is on for
+every table and Supabase's web-API roles have no grants.
+
+| | First refresh | Second refresh |
+|---|---|---|
+| Boards read | 924 of 958 | 957 of 958 (`ashby/cursor` is gone) |
+| Open jobs | 8,991 | 9,547 (840 companies hiring) |
+| Descriptions fetched | 4,257 | 9 |
+| Time | 28 min | 20 min |
+
+- The first refresh found a bug the frozen eval jobs could not show: 19 Workable boards list some
+  jobs twice, and one multi-row insert cannot write a row twice, so those boards were refused.
+  Repeats are now merged into one job (their cities and locations joined) before writing.
+- Fields read on the live jobs: role 82%, level 88%, experience 74%, a skill 61%; 9,548 jobs fold
+  into 7,915 openings; 4,861 posted in the last 30 days.
+- Size: 240 MB (long text 189 MB, rows 17 MB, search index 14 MB): question 41.
+- The 30 test searches on the live jobs, from this PC: about 200 ms each once warm; the first
+  search after a load took 5–12 s while nothing was cached. Thin: fresher software (q06) and React
+  in Hyderabad (q08) have 2 strong matches each.
+- Tests no longer run reliably on the maintainer's PC while other programs hold most of its memory
+  (each test file starts PGlite); they run one file at a time, and GitHub runs them on every push.
 
 ### 3. Preview text
 The `snippet` is the first 240 characters of the description, usually the company's "About us"
