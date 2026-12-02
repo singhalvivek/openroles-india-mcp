@@ -79,6 +79,23 @@ create index if not exists company_text_board on company_text (board);
 create table if not exists runs (
   id integer generated always as identity primary key, kind text not null,
   started_at timestamptz not null, finished_at timestamptz not null, stats jsonb not null);
+-- Row-level security with no policies: a login that does not own the tables (Supabase's web API,
+-- for one) reads and writes nothing unless a policy allows it. The owner, which this code uses, is
+-- not affected.
+alter table schema_info enable row level security;
+alter table companies enable row level security;
+alter table jobs enable row level security;
+alter table company_text enable row level security;
+alter table runs enable row level security;
+-- Supabase grants its web-API roles access to every new table by default: take it back.
+do $$ declare r text; begin
+  foreach r in array array['anon', 'authenticated'] loop
+    if exists (select from pg_roles where rolname = r) then
+      execute format('revoke all on schema_info, companies, jobs, company_text, runs from %I', r);
+      execute format('revoke all on sequence runs_id_seq from %I', r);
+    end if;
+  end loop;
+end $$;
 `;
 
 const COLUMNS = [
