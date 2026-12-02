@@ -1,0 +1,173 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { terms } from "../src/search.ts";
+import { Store } from "../src/store.ts";
+import type { Board } from "../src/types.ts";
+import { job } from "./helpers.ts";
+
+const board: Board = { ats: "greenhouse", slug: "acme", name: "Acme" };
+const T1 = new Date("2026-11-20T00:00:00.000Z");
+const T2 = new Date("2026-11-22T00:00:00.000Z");
+const clock = (iso: string) => () => new Date(iso);
+const ids = (r: { jobs: { id: string }[] }) => r.jobs.map((j) => j.id);
+
+async function seeded() {
+  const s = await Store.open(":memory:", { now: clock("2026-11-23T00:00:00Z") });
+  await s.syncBoard(
+    board,
+    [
+      job({ id: "greenhouse:acme:1", title: "Backend Engineer (Java)", description: "Spring Boot and Kafka. 2-4 years of experience." }),
+      job({ id: "greenhouse:acme:2", title: "Frontend Engineer", location: "Pune", cities: ["Pune"], workplace: "remote", description: "React. 6+ years of experience." }),
+      job({ id: "greenhouse:acme:3", title: "Data Scientist", location: "Gurgaon", cities: ["Gurugram"], published_at: null, description: "Python and ML." }),
+    ],
+    10,
+    T1,
+  );
+  return s;
+}
+
+test("terms: words and quoted phrases; OR, AND and NOT are dropped", () => {
+  assert.deepEqual(terms('java OR kotlin "spring boot"'), ["java", "kotlin", "spring boot"]);
+  assert.deepEqual(terms('"'), []);
+  assert.deepEqual(terms(undefined), []);
+});
+
+test("search by text, city (old names too), remote and experience", async () => {
+  const s = await seeded();
+  assert.equal((await s.search({})).total, 3);
+  assert.deepEqual(ids(await s.search({ query: "kafka" })), ["greenhouse:acme:1"]);
+  assert.equal((await s.search({ query: "java OR react", sort: "relevance" })).total, 2, "every word counts; not every word must appear");
+  assert.deepEqual(ids(await s.search({ city: "Gurgaon" })), ["greenhouse:acme:3"]);
+  assert.deepEqual(ids(await s.search({ city: "bangalore" })), ["greenhouse:acme:1"]);
+  assert.deepEqual(ids(await s.search({ remote: true })), ["greenhouse:acme:2"]);
+  // A job that states no experience and no level is kept; one asking 6+ years is not.
+  assert.deepEqual(ids(await s.search({ max_experience_years: 3 })).sort(), ["greenhouse:acme:1", "greenhouse:acme:3"]);
+  const one = (await s.search({ query: "kafka" })).jobs[0]!;
+  assert.equal(one.experience, "2–4 years");
+  assert.deepEqual(one.cities, ["Bengaluru"]);
+  assert.match(one.snippet, /^Spring Boot/);
+  await s.close();
+});
+
+test("each result is a strong or partial match, with why; strong ones first", async () => {
+  const s = await seeded();
+  await s.syncBoard({ ats: "lever", slug: "beta", name: "Beta" }, [job({ id: "lever:beta:1", title: "Full Stack Developer", description: "Node and React. 1-2 years of experience." })], 1, T1);
+  const r = await s.search({ role: "backend", max_experience_years: 3 });
+  assert.deepEqual(ids(r), ["greenhouse:acme:1", "lever:beta:1"]);
+  assert.deepEqual(
+    r.jobs.map((j) => j.match),
+    ["strong", "partial"],
+  );
+  assert.deepEqual(r.jobs[0]!.why, ["role: backend", "experience 2–4 years"]);
+  assert.match(r.jobs[1]!.why[0]!, /^near role: full-stack/);
+  assert.equal(r.strong, 1);
+  const skills = await s.search({ skills: ["Spring", "kafka", "Haskell"] });
+  assert.deepEqual(ids(skills), ["greenhouse:acme:1"]);
+  assert.deepEqual(skills.notes, ["not on the skills list, so looked for as words in the posting: haskell"]);
+  const unknown = await s.search({ skills: ["haskell", "pandas", "Spark"] });
+  assert.equal(unknown.total, 0, "an unknown skill widens the filter, it does not match every job");
+  const asWords = await s.search({ skills: ["kafka", "Spring Boot", "Machine Learning", "Python", "banking"] });
+  assert.deepEqual(ids(asWords).sort(), ["greenhouse:acme:1", "greenhouse:acme:3"]);
+  await s.close();
+});
+
+test("a refresh closes jobs no longer listed, reopens returning ones, and keeps saved descriptions", async () => {
+  const s = await seeded();
+  const r = await s.syncBoard(board, [job({ id: "greenhouse:acme:1", description: "" }), job({ id: "greenhouse:acme:4", title: "SRE" })], 10, T2);
+  assert.deepEqual(r, { added: 1, reopened: 0, closed: 2, open: 2 });
+  assert.equal((await s.job("greenhouse:acme:2"))?.closed_at, T2.toISOString());
+  assert.match((await s.job("greenhouse:acme:1"))!.text, /Kafka/, "an empty description does not overwrite a saved one");
+  assert.equal((await s.job("greenhouse:acme:1"))!.first_seen, T1.toISOString());
+  assert.equal((await s.job("GREENHOUSE:ACME:1"))?.id, "greenhouse:acme:1", "ids match case-insensitively");
+
+  const since = await s.since(T2.toISOString(), {});
+  assert.deepEqual(ids(since.new), ["greenhouse:acme:4"]);
+  assert.equal(since.closed.count, 2);
+
+  const back = await s.syncBoard(board, [job({ id: "greenhouse:acme:2" })], 10, new Date("2026-11-23T00:00:00.000Z"));
+  assert.equal(back.reopened, 1);
+  assert.equal((await s.job("greenhouse:acme:2"))?.closed_at, null);
+  await s.close();
+});
+
+test("only jobs posted in the last 90 days are kept", async () => {
+  const s = await seeded();
+  const r = await s.syncBoard(board, [job({ id: "greenhouse:acme:1" }), job({ id: "greenhouse:acme:9", published_at: "2026-08-01T00:00:00.000Z" })], 10, T2);
+  assert.equal(r.open, 1, "an old job still listed is not written");
+  assert.equal(await s.job("greenhouse:acme:9"), null);
+  // Months later, everything has aged out, closed or not.
+  assert.equal(await s.prune(new Date("2027-03-01T00:00:00Z")), 3);
+  assert.equal((await s.status()).open_jobs, 0);
+  await s.close();
+});
+
+test("company boilerplate is kept apart from the job's own text and is not searched", async () => {
+  const s = await Store.open(":memory:", { now: clock("2026-11-23T00:00:00Z") });
+  const about = "About Acme: we are a leading provider of Java and cloud solutions across the world.";
+  const reqs = "Must have 3+ years of Go and strong distributed systems skills in production.";
+  await s.syncBoard(
+    board,
+    [
+      job({ id: "greenhouse:acme:1", title: "Account Executive", description: `${about}\nSell our product to banks.` }),
+      job({ id: "greenhouse:acme:2", title: "Backend Engineer", description: `${about}\nRequirements\n${reqs}` }),
+      job({ id: "greenhouse:acme:3", title: "Platform Engineer", description: `${about}\nRequirements\n${reqs}` }),
+    ],
+    3,
+    T1,
+  );
+  const v = (await s.job("greenhouse:acme:2"))!;
+  assert.equal(v.company_text, about);
+  assert.equal(v.text, `Requirements\n${reqs}`, "requirements a company repeats are still the job's own");
+  assert.equal(v.experience, "3+ years");
+  assert.deepEqual(v.skills.required, ["go"]);
+  assert.deepEqual(ids(await s.search({ query: "java" })), [], "Java only in the company's blurb matches nothing");
+  assert.equal((await s.search({ query: "banks" })).jobs[0]?.snippet, "Sell our product to banks.");
+  await s.close();
+});
+
+test("repeats of one opening fold into one result with all its cities; thin city searches count other cities", async () => {
+  const s = await Store.open(":memory:", { now: clock("2026-11-23T00:00:00Z") });
+  const pune = { location: "Pune", cities: ["Pune"] };
+  await s.syncBoard(
+    board,
+    [
+      job({ id: "greenhouse:acme:1", title: "Sr. Backend Engineer (R123456) - Pune", ...pune }),
+      job({ id: "greenhouse:acme:2", title: "Senior Backend Engineer - Bengaluru" }),
+      job({ id: "greenhouse:acme:3", title: "Backend Developer", published_at: "2026-11-21T00:00:00.000Z" }),
+      job({ id: "greenhouse:acme:4", title: "Recruiter", ...pune, description: "Hire engineers." }),
+    ],
+    4,
+    T1,
+  );
+  const r = await s.search({ role: "backend" });
+  assert.equal(r.total, 3);
+  assert.equal(r.openings, 2);
+  const senior = r.jobs.find((j) => j.openings === 2)!;
+  assert.deepEqual([...senior.cities].sort(), ["Bengaluru", "Pune"]);
+  const inPune = await s.search({ role: "backend", city: "Pune" });
+  assert.equal(inPune.strong, 1);
+  assert.deepEqual(inPune.similar_in_other_cities, [{ city: "Bengaluru", openings: 2 }]);
+  await s.close();
+});
+
+test("companies and status", async () => {
+  const s = await seeded();
+  await s.syncBoard({ ats: "lever", slug: "empty", name: "Empty Co" }, [], 4, T1);
+  assert.deepEqual(
+    (await s.companies()).companies.map((c) => [c.name, c.open_jobs]),
+    [["Acme", 3]],
+  );
+  assert.equal((await s.companies({ min_open_jobs: 0 })).total, 2);
+  assert.equal((await s.companies({ city: "Pune" })).companies[0]?.open_jobs, 1);
+  const st = await s.status();
+  assert.equal(st.open_jobs, 3);
+  assert.equal(st.companies, 2);
+  assert.equal(st.companies_hiring, 1);
+  assert.equal(st.remote_jobs, 1);
+  assert.deepEqual(await s.cityCounts(), [
+    { city: "Bengaluru", open_jobs: 1 },
+    { city: "Gurugram", open_jobs: 1 },
+    { city: "Pune", open_jobs: 1 },
+  ]);
+  await s.close();
+});

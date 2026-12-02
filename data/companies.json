@@ -1,0 +1,6708 @@
+[
+ {
+  "ats": "smartrecruiters",
+  "slug": "AccorHotel",
+  "name": "AccorHotel",
+  "india_jobs": 788,
+  "total_jobs": 5898
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "boschgroup",
+  "name": "Bosch Group",
+  "india_jobs": 678,
+  "total_jobs": 5184
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "AECOM2",
+  "name": "Aecom",
+  "india_jobs": 406,
+  "total_jobs": 5701
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Eurofins",
+  "name": "Eurofins",
+  "india_jobs": 376,
+  "total_jobs": 2670
+ },
+ {
+  "ats": "workable",
+  "slug": "capgemini-insurance",
+  "name": "Capgemini",
+  "india_jobs": 313,
+  "total_jobs": 435
+ },
+ {
+  "ats": "workable",
+  "slug": "rentokil-initial",
+  "name": "Rentokil Initial",
+  "india_jobs": 282,
+  "total_jobs": 640
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "ASSYSTEM",
+  "name": "Assystem",
+  "india_jobs": 225,
+  "total_jobs": 1001
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "EgisGroup",
+  "name": "Egis Group",
+  "india_jobs": 202,
+  "total_jobs": 1638
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "nagarro1",
+  "name": "Nagarro",
+  "india_jobs": 194,
+  "total_jobs": 633
+ },
+ {
+  "ats": "lever",
+  "slug": "paytm",
+  "name": "Paytm",
+  "india_jobs": 183,
+  "total_jobs": 190
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "miratech1",
+  "name": "Miratech",
+  "india_jobs": 180,
+  "total_jobs": 454
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "TurnerTownsend",
+  "name": "Turner & Townsend",
+  "india_jobs": 178,
+  "total_jobs": 3578
+ },
+ {
+  "ats": "ashby",
+  "slug": "lilt-production",
+  "name": "Lilt Production",
+  "india_jobs": 158,
+  "total_jobs": 455
+ },
+ {
+  "ats": "lever",
+  "slug": "brillio-2",
+  "name": "Brillio 2",
+  "india_jobs": 156,
+  "total_jobs": 206
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "capco",
+  "name": "Capco",
+  "india_jobs": 153,
+  "total_jobs": 718
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "RHG",
+  "name": "Radisson Hotel Group",
+  "india_jobs": 150,
+  "total_jobs": 1019
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "swiggy",
+  "name": "Swiggy",
+  "india_jobs": 149,
+  "total_jobs": 150
+ },
+ {
+  "ats": "workable",
+  "slug": "eramtalent-1",
+  "name": "Eram Talent",
+  "india_jobs": 111,
+  "total_jobs": 1390
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "hmgroup",
+  "name": "H&M Group",
+  "india_jobs": 111,
+  "total_jobs": 1826
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "renesaselectronics",
+  "name": "Renesas Electronics",
+  "india_jobs": 111,
+  "total_jobs": 946
+ },
+ {
+  "ats": "workable",
+  "slug": "2070health",
+  "name": "2070Health",
+  "india_jobs": 110,
+  "total_jobs": 111
+ },
+ {
+  "ats": "workable",
+  "slug": "two95-international-inc-3",
+  "name": "Two95 International Inc.",
+  "india_jobs": 109,
+  "total_jobs": 874
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "okta",
+  "name": "Okta",
+  "india_jobs": 104,
+  "total_jobs": 374
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Ramboll3",
+  "name": "Ramboll",
+  "india_jobs": 100,
+  "total_jobs": 943
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "zscaler",
+  "name": "Zscaler",
+  "india_jobs": 99,
+  "total_jobs": 387
+ },
+ {
+  "ats": "recruitee",
+  "slug": "transperfect",
+  "name": "TransPerfect",
+  "india_jobs": 84,
+  "total_jobs": 802
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "servicenow",
+  "name": "ServiceNow",
+  "india_jobs": 83,
+  "total_jobs": 1005
+ },
+ {
+  "ats": "workable",
+  "slug": "unisongroup",
+  "name": "Unison Group",
+  "india_jobs": 81,
+  "total_jobs": 227
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "NielsenIQ",
+  "name": "NielsenIQ",
+  "india_jobs": 79,
+  "total_jobs": 409
+ },
+ {
+  "ats": "workable",
+  "slug": "lokal-app",
+  "name": "Lokal App",
+  "india_jobs": 77,
+  "total_jobs": 77
+ },
+ {
+  "ats": "workable",
+  "slug": "mullers-solutions-1",
+  "name": "Müller`s Solutions",
+  "india_jobs": 76,
+  "total_jobs": 907
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "databricks",
+  "name": "Databricks",
+  "india_jobs": 75,
+  "total_jobs": 889
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "T-SystemsICTIndiaPvtLtd1",
+  "name": "T-Systems ICT India Pvt. Ltd.",
+  "india_jobs": 71,
+  "total_jobs": 71
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "wpp",
+  "name": "WPP",
+  "india_jobs": 71,
+  "total_jobs": 189
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "altisource",
+  "name": "Altisource",
+  "india_jobs": 70,
+  "total_jobs": 78
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "mongodb",
+  "name": "MongoDB",
+  "india_jobs": 70,
+  "total_jobs": 415
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "WNSGlobalServices144",
+  "name": "WNS Global Services",
+  "india_jobs": 70,
+  "total_jobs": 371
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "SopraSteria1",
+  "name": "Sopra Steria",
+  "india_jobs": 69,
+  "total_jobs": 2112
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "VeoliaEnvironnementSA",
+  "name": "Veolia Environnement SA",
+  "india_jobs": 68,
+  "total_jobs": 2727
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Konecranes",
+  "name": "Konecranes",
+  "india_jobs": 67,
+  "total_jobs": 422
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "SikaAG",
+  "name": "Sika AG",
+  "india_jobs": 67,
+  "total_jobs": 704
+ },
+ {
+  "ats": "lever",
+  "slug": "weloglobal",
+  "name": "Weloglobal",
+  "india_jobs": 67,
+  "total_jobs": 467
+ },
+ {
+  "ats": "workable",
+  "slug": "exponent-energy",
+  "name": "Exponent Energy",
+  "india_jobs": 65,
+  "total_jobs": 65
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "QIMA",
+  "name": "QIMA",
+  "india_jobs": 64,
+  "total_jobs": 743
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "purestorage",
+  "name": "Everpure",
+  "india_jobs": 63,
+  "total_jobs": 398
+ },
+ {
+  "ats": "workable",
+  "slug": "lakshyadigitalglobal",
+  "name": "Lakshya Digital",
+  "india_jobs": 63,
+  "total_jobs": 66
+ },
+ {
+  "ats": "ashby",
+  "slug": "tekion",
+  "name": "Tekion",
+  "india_jobs": 63,
+  "total_jobs": 89
+ },
+ {
+  "ats": "workable",
+  "slug": "datamark-inc",
+  "name": "Datamark, Inc.",
+  "india_jobs": 60,
+  "total_jobs": 104
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "NECSWS",
+  "name": "Necsws",
+  "india_jobs": 59,
+  "total_jobs": 91
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "msxinternational",
+  "name": "MSX International",
+  "india_jobs": 58,
+  "total_jobs": 442
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Wabtec",
+  "name": "Wabtec",
+  "india_jobs": 58,
+  "total_jobs": 700
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "wppmedia",
+  "name": "WPP Media",
+  "india_jobs": 57,
+  "total_jobs": 770
+ },
+ {
+  "ats": "recruitee",
+  "slug": "hudsonmanpower",
+  "name": "Hudson Manpower",
+  "india_jobs": 56,
+  "total_jobs": 191
+ },
+ {
+  "ats": "workable",
+  "slug": "innovaccer-analytics",
+  "name": "Innovaccer Analytics",
+  "india_jobs": 56,
+  "total_jobs": 90
+ },
+ {
+  "ats": "workable",
+  "slug": "xponentiate",
+  "name": "xponentiate",
+  "india_jobs": 56,
+  "total_jobs": 57
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "DrReddysLaboratoriesLimited",
+  "name": "Dr Reddy's Laboratories Limited",
+  "india_jobs": 55,
+  "total_jobs": 105
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "METROMAKRO",
+  "name": "METRO/MAKRO",
+  "india_jobs": 55,
+  "total_jobs": 1591
+ },
+ {
+  "ats": "workable",
+  "slug": "jove",
+  "name": "JoVE",
+  "india_jobs": 52,
+  "total_jobs": 149
+ },
+ {
+  "ats": "workable",
+  "slug": "toloka-ai",
+  "name": "Mindrift",
+  "india_jobs": 52,
+  "total_jobs": 4273
+ },
+ {
+  "ats": "workable",
+  "slug": "sapsol-technologies-inc-7",
+  "name": "Sapsol Technologies Inc",
+  "india_jobs": 52,
+  "total_jobs": 453
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "agency",
+  "name": "Meridial",
+  "india_jobs": 51,
+  "total_jobs": 827
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "qadinc",
+  "name": "QAD, Inc.",
+  "india_jobs": 51,
+  "total_jobs": 77
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Sutherland",
+  "name": "Sutherland",
+  "india_jobs": 51,
+  "total_jobs": 436
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Intuitive",
+  "name": "Intuitive",
+  "india_jobs": 50,
+  "total_jobs": 846
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "sezzle",
+  "name": "Sezzle",
+  "india_jobs": 49,
+  "total_jobs": 212
+ },
+ {
+  "ats": "lever",
+  "slug": "meesho",
+  "name": "Meesho",
+  "india_jobs": 48,
+  "total_jobs": 48
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "stripe",
+  "name": "Stripe",
+  "india_jobs": 47,
+  "total_jobs": 778
+ },
+ {
+  "ats": "workable",
+  "slug": "keywords-intl1",
+  "name": "Keywords Studios",
+  "india_jobs": 46,
+  "total_jobs": 387
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "LinkedIn3",
+  "name": "LinkedIn",
+  "india_jobs": 46,
+  "total_jobs": 223
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "TheNielsenCompany",
+  "name": "The Nielsen Company",
+  "india_jobs": 46,
+  "total_jobs": 109
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Experian",
+  "name": "Experian",
+  "india_jobs": 44,
+  "total_jobs": 417
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "inmobi",
+  "name": "InMobi",
+  "india_jobs": 44,
+  "total_jobs": 71
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "SAPITBusinessSysteme",
+  "name": "SAP IT Business Systeme",
+  "india_jobs": 44,
+  "total_jobs": 1215
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "vmlenterprisesolutions",
+  "name": "VML/WPP Enterprise Solutions",
+  "india_jobs": 43,
+  "total_jobs": 118
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "AbbVie",
+  "name": "AbbVie",
+  "india_jobs": 42,
+  "total_jobs": 1983
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "oliverseapac",
+  "name": "OLIVER - APAC",
+  "india_jobs": 42,
+  "total_jobs": 64
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "rubrik",
+  "name": "Rubrik",
+  "india_jobs": 41,
+  "total_jobs": 217
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "instawork",
+  "name": "Instawork",
+  "india_jobs": 40,
+  "total_jobs": 53
+ },
+ {
+  "ats": "workable",
+  "slug": "prox-works",
+  "name": "Proximity Works",
+  "india_jobs": 40,
+  "total_jobs": 42
+ },
+ {
+  "ats": "ashby",
+  "slug": "sarvam",
+  "name": "Sarvam",
+  "india_jobs": 40,
+  "total_jobs": 40
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "sigmoid",
+  "name": "Sigmoid",
+  "india_jobs": 40,
+  "total_jobs": 45
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "SyngentaGroup",
+  "name": "Syngenta Group",
+  "india_jobs": 40,
+  "total_jobs": 472
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Colliers1",
+  "name": "Colliers",
+  "india_jobs": 39,
+  "total_jobs": 109
+ },
+ {
+  "ats": "lever",
+  "slug": "hevodata",
+  "name": "Hevo Data",
+  "india_jobs": 39,
+  "total_jobs": 40
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "point72",
+  "name": "Point72",
+  "india_jobs": 39,
+  "total_jobs": 203
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "ContinentalGroupSectorContiTech",
+  "name": "Continental Group Sector ContiTech",
+  "india_jobs": 38,
+  "total_jobs": 630
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "ethoslife",
+  "name": "Ethos Life",
+  "india_jobs": 38,
+  "total_jobs": 74
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "anaplan",
+  "name": "Anaplan",
+  "india_jobs": 35,
+  "total_jobs": 134
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "coupang",
+  "name": "Coupang",
+  "india_jobs": 35,
+  "total_jobs": 665
+ },
+ {
+  "ats": "workable",
+  "slug": "gsstech-group",
+  "name": "GSSTech Group",
+  "india_jobs": 35,
+  "total_jobs": 63
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "tide",
+  "name": "Tide",
+  "india_jobs": 35,
+  "total_jobs": 100
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "fictiv",
+  "name": "Fictiv",
+  "india_jobs": 34,
+  "total_jobs": 94
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "zetaglobal",
+  "name": "Zeta Global",
+  "india_jobs": 34,
+  "total_jobs": 91
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "ensono",
+  "name": "Ensono",
+  "india_jobs": 33,
+  "total_jobs": 77
+ },
+ {
+  "ats": "ashby",
+  "slug": "riveron",
+  "name": "Riveron",
+  "india_jobs": 33,
+  "total_jobs": 61
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "mattelinc",
+  "name": "Mattel",
+  "india_jobs": 32,
+  "total_jobs": 212
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "nice",
+  "name": "NICE",
+  "india_jobs": 32,
+  "total_jobs": 146
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "payoneer",
+  "name": "Payoneer",
+  "india_jobs": 32,
+  "total_jobs": 97
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "wise",
+  "name": "Wise",
+  "india_jobs": 32,
+  "total_jobs": 409
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "gitlab",
+  "name": "GitLab",
+  "india_jobs": 31,
+  "total_jobs": 246
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "zenoti",
+  "name": "Zenoti",
+  "india_jobs": 31,
+  "total_jobs": 53
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "energyexemplarllc",
+  "name": "Energy Exemplar",
+  "india_jobs": 30,
+  "total_jobs": 51
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "freshworks",
+  "name": "Freshworks",
+  "india_jobs": 30,
+  "total_jobs": 121
+ },
+ {
+  "ats": "ashby",
+  "slug": "netgear",
+  "name": "Netgear",
+  "india_jobs": 30,
+  "total_jobs": 51
+ },
+ {
+  "ats": "ashby",
+  "slug": "opengov",
+  "name": "Opengov",
+  "india_jobs": 30,
+  "total_jobs": 90
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "arcanaanalytics",
+  "name": "Arcana Analytics",
+  "india_jobs": 29,
+  "total_jobs": 29
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "flix",
+  "name": "Flix",
+  "india_jobs": 29,
+  "total_jobs": 185
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "pubmatic",
+  "name": "PubMatic",
+  "india_jobs": 29,
+  "total_jobs": 79
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "REXEL1",
+  "name": "Rexel",
+  "india_jobs": 29,
+  "total_jobs": 757
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "sonicwall",
+  "name": "SonicWall",
+  "india_jobs": 29,
+  "total_jobs": 42
+ },
+ {
+  "ats": "lever",
+  "slug": "zeta",
+  "name": "Zeta",
+  "india_jobs": 29,
+  "total_jobs": 33
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "coherehealth",
+  "name": "Cohere Health",
+  "india_jobs": 28,
+  "total_jobs": 49
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "connectwise",
+  "name": "‎ConnectWise",
+  "india_jobs": 28,
+  "total_jobs": 59
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "onetrust",
+  "name": "OneTrust",
+  "india_jobs": 28,
+  "total_jobs": 95
+ },
+ {
+  "ats": "workable",
+  "slug": "sideinc",
+  "name": "Side",
+  "india_jobs": 28,
+  "total_jobs": 378
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "valtech",
+  "name": "Valtech",
+  "india_jobs": 28,
+  "total_jobs": 127
+ },
+ {
+  "ats": "ashby",
+  "slug": "atlys",
+  "name": "Atlys",
+  "india_jobs": 27,
+  "total_jobs": 29
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "castrol",
+  "name": "Castrol",
+  "india_jobs": 27,
+  "total_jobs": 130
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "coupanginternal",
+  "name": "Coupang Internal",
+  "india_jobs": 27,
+  "total_jobs": 418
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "zinnov",
+  "name": "Zinnov",
+  "india_jobs": 27,
+  "total_jobs": 28
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "alphasense",
+  "name": "AlphaSense",
+  "india_jobs": 26,
+  "total_jobs": 168
+ },
+ {
+  "ats": "recruitee",
+  "slug": "clanx",
+  "name": "Clanx",
+  "india_jobs": 26,
+  "total_jobs": 26
+ },
+ {
+  "ats": "workable",
+  "slug": "cynet-corp",
+  "name": "Cynet Corp",
+  "india_jobs": 26,
+  "total_jobs": 61
+ },
+ {
+  "ats": "workable",
+  "slug": "kaufmanrossin",
+  "name": "Kaufman Rossin",
+  "india_jobs": 26,
+  "total_jobs": 74
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "smartsheet",
+  "name": "Smartsheet",
+  "india_jobs": 26,
+  "total_jobs": 78
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "alphasenseindia",
+  "name": "AlphaSense India",
+  "india_jobs": 25,
+  "total_jobs": 25
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "aristanetworks",
+  "name": "Arista Networks",
+  "india_jobs": 25,
+  "total_jobs": 218
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Aumovio",
+  "name": "Aumovio",
+  "india_jobs": 25,
+  "total_jobs": 534
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Betsol",
+  "name": "Betsol",
+  "india_jobs": 25,
+  "total_jobs": 28
+ },
+ {
+  "ats": "workable",
+  "slug": "cxg",
+  "name": "CXG",
+  "india_jobs": 25,
+  "total_jobs": 1590
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "karya",
+  "name": "Karya",
+  "india_jobs": 25,
+  "total_jobs": 25
+ },
+ {
+  "ats": "workable",
+  "slug": "pavago",
+  "name": "Pavago",
+  "india_jobs": 25,
+  "total_jobs": 2615
+ },
+ {
+  "ats": "workable",
+  "slug": "rolling-arrays-consulting",
+  "name": "Rolling Arrays - Consulting",
+  "india_jobs": 25,
+  "total_jobs": 88
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "AFRY",
+  "name": "AFRY",
+  "india_jobs": 24,
+  "total_jobs": 798
+ },
+ {
+  "ats": "ashby",
+  "slug": "airbound",
+  "name": "Airbound",
+  "india_jobs": 24,
+  "total_jobs": 24
+ },
+ {
+  "ats": "ashby",
+  "slug": "bjakcareer",
+  "name": "Bjakcareer",
+  "india_jobs": 24,
+  "total_jobs": 1577
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "celonis",
+  "name": "Celonis",
+  "india_jobs": 24,
+  "total_jobs": 264
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "cloudflare",
+  "name": "Cloudflare",
+  "india_jobs": 24,
+  "total_jobs": 504
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "emergentlabsinc",
+  "name": "Emergent Labs",
+  "india_jobs": 24,
+  "total_jobs": 27
+ },
+ {
+  "ats": "recruitee",
+  "slug": "eworgmbh",
+  "name": "EWOR GmbH",
+  "india_jobs": 24,
+  "total_jobs": 500
+ },
+ {
+  "ats": "lever",
+  "slug": "highstreetit",
+  "name": "Highstreetit",
+  "india_jobs": 24,
+  "total_jobs": 40
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "toast",
+  "name": "Toast",
+  "india_jobs": 24,
+  "total_jobs": 325
+ },
+ {
+  "ats": "lever",
+  "slug": "veeva",
+  "name": "Veeva",
+  "india_jobs": 24,
+  "total_jobs": 859
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Version1",
+  "name": "Version 1",
+  "india_jobs": 24,
+  "total_jobs": 164
+ },
+ {
+  "ats": "lever",
+  "slug": "getwingapp",
+  "name": "Getwingapp",
+  "india_jobs": 23,
+  "total_jobs": 389
+ },
+ {
+  "ats": "workable",
+  "slug": "genusagencyai",
+  "name": "Global Pacific Support",
+  "india_jobs": 23,
+  "total_jobs": 218
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "mitsogoinc",
+  "name": "Mitsogo Inc",
+  "india_jobs": 23,
+  "total_jobs": 39
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "openfx",
+  "name": "OpenFX",
+  "india_jobs": 23,
+  "total_jobs": 41
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "fivetran",
+  "name": "Fivetran",
+  "india_jobs": 22,
+  "total_jobs": 199
+ },
+ {
+  "ats": "workable",
+  "slug": "huzzle",
+  "name": "Huzzle",
+  "india_jobs": 22,
+  "total_jobs": 2036
+ },
+ {
+  "ats": "ashby",
+  "slug": "kandou-ai",
+  "name": "Kandou Ai",
+  "india_jobs": 22,
+  "total_jobs": 44
+ },
+ {
+  "ats": "lever",
+  "slug": "saviynt",
+  "name": "Saviynt",
+  "india_jobs": 22,
+  "total_jobs": 67
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "addepar1",
+  "name": "Addepar",
+  "india_jobs": 21,
+  "total_jobs": 119
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "AveryDennison",
+  "name": "Avery Dennison",
+  "india_jobs": 21,
+  "total_jobs": 429
+ },
+ {
+  "ats": "workable",
+  "slug": "fuku",
+  "name": "Fuku",
+  "india_jobs": 21,
+  "total_jobs": 849
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "guidepoint",
+  "name": "Guidepoint",
+  "india_jobs": 21,
+  "total_jobs": 107
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "icgmedical",
+  "name": "ICG Medical",
+  "india_jobs": 21,
+  "total_jobs": 37
+ },
+ {
+  "ats": "workable",
+  "slug": "origin-10x",
+  "name": "Origin",
+  "india_jobs": 21,
+  "total_jobs": 23
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "thirdbridge",
+  "name": "Third Bridge",
+  "india_jobs": 21,
+  "total_jobs": 155
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Bosch-HomeComfort",
+  "name": "Bosch-HomeComfort",
+  "india_jobs": 20,
+  "total_jobs": 163
+ },
+ {
+  "ats": "ashby",
+  "slug": "G2",
+  "name": "G2",
+  "india_jobs": 20,
+  "total_jobs": 45
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "graphcore",
+  "name": "Graphcore",
+  "india_jobs": 20,
+  "total_jobs": 159
+ },
+ {
+  "ats": "workable",
+  "slug": "interpath-advisory",
+  "name": "Interpath Advisory",
+  "india_jobs": 20,
+  "total_jobs": 105
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "kaseya",
+  "name": "Kaseya",
+  "india_jobs": 20,
+  "total_jobs": 83
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "landor",
+  "name": "Landor",
+  "india_jobs": 20,
+  "total_jobs": 58
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "quince",
+  "name": "Quince",
+  "india_jobs": 20,
+  "total_jobs": 147
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Sia",
+  "name": "Sia",
+  "india_jobs": 20,
+  "total_jobs": 526
+ },
+ {
+  "ats": "lever",
+  "slug": "velaura",
+  "name": "Velaura",
+  "india_jobs": 20,
+  "total_jobs": 47
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "ApplusIDIADA1",
+  "name": "Applus IDIADA",
+  "india_jobs": 19,
+  "total_jobs": 209
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "cclfg",
+  "name": "Connor, Clark & Lunn Financial Group Ltd.",
+  "india_jobs": 19,
+  "total_jobs": 72
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "endava",
+  "name": "Endava",
+  "india_jobs": 19,
+  "total_jobs": 160
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "globalhealthcareexchangeinc",
+  "name": "GHX",
+  "india_jobs": 19,
+  "total_jobs": 35
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "INDEGENELIMITED",
+  "name": "INDEGENE LIMITED",
+  "india_jobs": 19,
+  "total_jobs": 39
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "stage",
+  "name": "KKR",
+  "india_jobs": 19,
+  "total_jobs": 130
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "konovo",
+  "name": "Konovo",
+  "india_jobs": 19,
+  "total_jobs": 26
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "truveta",
+  "name": "Truveta",
+  "india_jobs": 19,
+  "total_jobs": 34
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "xometry",
+  "name": "Xometry",
+  "india_jobs": 19,
+  "total_jobs": 272
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "arcesiumllc",
+  "name": "Arcesium LLC",
+  "india_jobs": 18,
+  "total_jobs": 45
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "eclinicalsolutions",
+  "name": "eClinical Solutions",
+  "india_jobs": 18,
+  "total_jobs": 28
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "ib-vogt-GmbH",
+  "name": "ib vogt GmbH",
+  "india_jobs": 18,
+  "total_jobs": 63
+ },
+ {
+  "ats": "workable",
+  "slug": "intellecthq",
+  "name": "Intellect",
+  "india_jobs": 18,
+  "total_jobs": 399
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "netskope",
+  "name": "Netskope",
+  "india_jobs": 18,
+  "total_jobs": 128
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "winhomeinspection",
+  "name": "WIN Home Inspection",
+  "india_jobs": 18,
+  "total_jobs": 20
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Avaloq1",
+  "name": "Avaloq",
+  "india_jobs": 17,
+  "total_jobs": 139
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "avathon",
+  "name": "Avathon",
+  "india_jobs": 17,
+  "total_jobs": 55
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "deepintent",
+  "name": "DeepIntent",
+  "india_jobs": 17,
+  "total_jobs": 23
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "HitachiSolutions",
+  "name": "Hitachi Solutions",
+  "india_jobs": 17,
+  "total_jobs": 55
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "IntegriChain1",
+  "name": "IntegriChain",
+  "india_jobs": 17,
+  "total_jobs": 35
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "picoquantitativetrading",
+  "name": "Pico",
+  "india_jobs": 17,
+  "total_jobs": 41
+ },
+ {
+  "ats": "workable",
+  "slug": "proarch-3",
+  "name": "ProArch",
+  "india_jobs": 17,
+  "total_jobs": 25
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "razorpaysoftwareprivatelimited",
+  "name": "Razorpay Software Private Limited",
+  "india_jobs": 17,
+  "total_jobs": 21
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "redwoodsoftware",
+  "name": "Redwood Software",
+  "india_jobs": 17,
+  "total_jobs": 40
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "spacexglobal",
+  "name": "SpaceX_Global",
+  "india_jobs": 17,
+  "total_jobs": 183
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "veeamsoftware",
+  "name": "Veeam Software",
+  "india_jobs": 17,
+  "total_jobs": 210
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "asteralabs",
+  "name": "Astera Labs",
+  "india_jobs": 16,
+  "total_jobs": 178
+ },
+ {
+  "ats": "workable",
+  "slug": "medvirtual",
+  "name": "Berry Virtual | MedVirtual | AI Virtual",
+  "india_jobs": 16,
+  "total_jobs": 154
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "bitwarden",
+  "name": "Bitwarden",
+  "india_jobs": 16,
+  "total_jobs": 41
+ },
+ {
+  "ats": "lever-eu",
+  "slug": "everseen",
+  "name": "Everseen",
+  "india_jobs": 16,
+  "total_jobs": 26
+ },
+ {
+  "ats": "recruitee",
+  "slug": "gustileder",
+  "name": "Gusti Leder GmbH",
+  "india_jobs": 16,
+  "total_jobs": 74
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "hackerrank",
+  "name": "HackerRank",
+  "india_jobs": 16,
+  "total_jobs": 31
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "InformaGroupPlc",
+  "name": "Informa Group Plc.",
+  "india_jobs": 16,
+  "total_jobs": 143
+ },
+ {
+  "ats": "lever",
+  "slug": "levelai",
+  "name": "Levelai",
+  "india_jobs": 16,
+  "total_jobs": 19
+ },
+ {
+  "ats": "lever",
+  "slug": "mindtickle",
+  "name": "Mindtickle",
+  "india_jobs": 16,
+  "total_jobs": 19
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "roblox",
+  "name": "Roblox",
+  "india_jobs": 16,
+  "total_jobs": 260
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "roboyo",
+  "name": "Roboyo",
+  "india_jobs": 16,
+  "total_jobs": 29
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "spauldingridge",
+  "name": "Spaulding Ridge",
+  "india_jobs": 16,
+  "total_jobs": 35
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "twilio",
+  "name": "Twilio",
+  "india_jobs": 16,
+  "total_jobs": 109
+ },
+ {
+  "ats": "lever-eu",
+  "slug": "westernacher",
+  "name": "Westernacher",
+  "india_jobs": 16,
+  "total_jobs": 104
+ },
+ {
+  "ats": "workable",
+  "slug": "ajaia",
+  "name": "Ajaia",
+  "india_jobs": 15,
+  "total_jobs": 83
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "axicorpfinancialservicesptyltd",
+  "name": "Axi",
+  "india_jobs": 15,
+  "total_jobs": 30
+ },
+ {
+  "ats": "workable",
+  "slug": "blackstone-eit-2",
+  "name": "BlackStone eIT",
+  "india_jobs": 15,
+  "total_jobs": 150
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "bottomlinetechnologies",
+  "name": "Bottomline",
+  "india_jobs": 15,
+  "total_jobs": 47
+ },
+ {
+  "ats": "workable",
+  "slug": "civica-uk-ltd-1",
+  "name": "Civica",
+  "india_jobs": 15,
+  "total_jobs": 79
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "doordashindia",
+  "name": "DoorDash India",
+  "india_jobs": 15,
+  "total_jobs": 15
+ },
+ {
+  "ats": "ashby",
+  "slug": "ema",
+  "name": "Ema",
+  "india_jobs": 15,
+  "total_jobs": 39
+ },
+ {
+  "ats": "workable",
+  "slug": "evidence-action",
+  "name": "Evidence Action",
+  "india_jobs": 15,
+  "total_jobs": 64
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "freshprints",
+  "name": "Fresh Prints",
+  "india_jobs": 15,
+  "total_jobs": 25
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "galaxydigitalservices",
+  "name": "Galaxy",
+  "india_jobs": 15,
+  "total_jobs": 52
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "gleanwork",
+  "name": "Glean",
+  "india_jobs": 15,
+  "total_jobs": 118
+ },
+ {
+  "ats": "recruitee",
+  "slug": "gsbsolutions1",
+  "name": "GSB Solutions",
+  "india_jobs": 15,
+  "total_jobs": 52
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "imc",
+  "name": "IMC Trading",
+  "india_jobs": 15,
+  "total_jobs": 152
+ },
+ {
+  "ats": "ashby",
+  "slug": "nightfall-ai",
+  "name": "Nightfall Ai",
+  "india_jobs": 15,
+  "total_jobs": 24
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "nksecuritiesresearch",
+  "name": "NK Securities Research",
+  "india_jobs": 15,
+  "total_jobs": 15
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "SGS",
+  "name": "SGS",
+  "india_jobs": 15,
+  "total_jobs": 3514
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "syndigo",
+  "name": "Syndigo",
+  "india_jobs": 15,
+  "total_jobs": 33
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "zinnia",
+  "name": "Zinnia",
+  "india_jobs": 15,
+  "total_jobs": 25
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "appian",
+  "name": "Appian Corporation",
+  "india_jobs": 14,
+  "total_jobs": 156
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "workatbackbase",
+  "name": "Backbase",
+  "india_jobs": 14,
+  "total_jobs": 56
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "cleoindia",
+  "name": "Cleo (India)",
+  "india_jobs": 14,
+  "total_jobs": 14
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "cloudsek",
+  "name": "CloudSEK",
+  "india_jobs": 14,
+  "total_jobs": 18
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "elastic",
+  "name": "Elastic",
+  "india_jobs": 14,
+  "total_jobs": 385
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "enchargeai36",
+  "name": "EnCharge AI",
+  "india_jobs": 14,
+  "total_jobs": 25
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "ethernovia",
+  "name": "Ethernovia, Inc.",
+  "india_jobs": 14,
+  "total_jobs": 31
+ },
+ {
+  "ats": "ashby",
+  "slug": "handshake",
+  "name": "Handshake",
+  "india_jobs": 14,
+  "total_jobs": 72
+ },
+ {
+  "ats": "workable",
+  "slug": "digital-368",
+  "name": "Hire Digital",
+  "india_jobs": 14,
+  "total_jobs": 261
+ },
+ {
+  "ats": "lever",
+  "slug": "jumpcloud",
+  "name": "JumpCloud",
+  "india_jobs": 14,
+  "total_jobs": 32
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "LiftedanUpworkCompany",
+  "name": "Lifted, an Upwork Company™",
+  "india_jobs": 14,
+  "total_jobs": 598
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "nebius",
+  "name": "Nebius",
+  "india_jobs": 14,
+  "total_jobs": 343
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "NemetschekSE2",
+  "name": "Nemetschek SE2",
+  "india_jobs": 14,
+  "total_jobs": 58
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "neuraflash",
+  "name": "NeuraFlash, Part of Accenture",
+  "india_jobs": 14,
+  "total_jobs": 68
+ },
+ {
+  "ats": "lever",
+  "slug": "nium",
+  "name": "Nium",
+  "india_jobs": 14,
+  "total_jobs": 31
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "mediabrands",
+  "name": "Omnicom Media",
+  "india_jobs": 14,
+  "total_jobs": 224
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "OutpostVFX",
+  "name": "Outpost VFX",
+  "india_jobs": 14,
+  "total_jobs": 20
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "sentinellabs",
+  "name": "SentinelOne",
+  "india_jobs": 14,
+  "total_jobs": 247
+ },
+ {
+  "ats": "workable",
+  "slug": "careers-at-sleek",
+  "name": "Sleek",
+  "india_jobs": 14,
+  "total_jobs": 70
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "zoominfo",
+  "name": "ZoomInfo Technologies LLC",
+  "india_jobs": 14,
+  "total_jobs": 91
+ },
+ {
+  "ats": "workable",
+  "slug": "caxton",
+  "name": "Caxton Associates",
+  "india_jobs": 13,
+  "total_jobs": 31
+ },
+ {
+  "ats": "ashby",
+  "slug": "clickhouse",
+  "name": "ClickHouse",
+  "india_jobs": 13,
+  "total_jobs": 205
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "cognite",
+  "name": "Cognite - AI for Industry",
+  "india_jobs": 13,
+  "total_jobs": 52
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "continental",
+  "name": "Continental",
+  "india_jobs": 13,
+  "total_jobs": 535
+ },
+ {
+  "ats": "lever",
+  "slug": "fampay",
+  "name": "FamPay",
+  "india_jobs": 13,
+  "total_jobs": 13
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "gruve",
+  "name": "Gruve",
+  "india_jobs": 13,
+  "total_jobs": 16
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "harnessinc",
+  "name": "Harness",
+  "india_jobs": 13,
+  "total_jobs": 68
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "jazzx-ai",
+  "name": "JazzX AI",
+  "india_jobs": 13,
+  "total_jobs": 21
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "legion",
+  "name": "Legion",
+  "india_jobs": 13,
+  "total_jobs": 25
+ },
+ {
+  "ats": "workable",
+  "slug": "mercari-india",
+  "name": "Mercari, Inc. (India)",
+  "india_jobs": 13,
+  "total_jobs": 13
+ },
+ {
+  "ats": "workable",
+  "slug": "minderacraft",
+  "name": "Mindera",
+  "india_jobs": 13,
+  "total_jobs": 70
+ },
+ {
+  "ats": "workable",
+  "slug": "one-of-us",
+  "name": "One Of Us",
+  "india_jobs": 13,
+  "total_jobs": 26
+ },
+ {
+  "ats": "lever",
+  "slug": "rws",
+  "name": "Rws",
+  "india_jobs": 13,
+  "total_jobs": 137
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "rzr",
+  "name": "RZR Global Inc.",
+  "india_jobs": 13,
+  "total_jobs": 44
+ },
+ {
+  "ats": "workable",
+  "slug": "fioneer",
+  "name": "SAP Fioneer",
+  "india_jobs": 13,
+  "total_jobs": 138
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "skillzinc",
+  "name": "Skillz Inc",
+  "india_jobs": 13,
+  "total_jobs": 17
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "studycontractors",
+  "name": "Study.com C",
+  "india_jobs": 13,
+  "total_jobs": 35
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "sumologic",
+  "name": "Sumo Logic",
+  "india_jobs": 13,
+  "total_jobs": 25
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "truecaller",
+  "name": "Truecaller",
+  "india_jobs": 13,
+  "total_jobs": 33
+ },
+ {
+  "ats": "ashby",
+  "slug": "uipath",
+  "name": "Uipath",
+  "india_jobs": 13,
+  "total_jobs": 107
+ },
+ {
+  "ats": "ashby",
+  "slug": "uptimeai",
+  "name": "Uptimeai",
+  "india_jobs": 13,
+  "total_jobs": 26
+ },
+ {
+  "ats": "workable",
+  "slug": "youtrip",
+  "name": "YouTrip",
+  "india_jobs": 13,
+  "total_jobs": 57
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "zinier",
+  "name": "Zinier",
+  "india_jobs": 13,
+  "total_jobs": 26
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "zocdoc",
+  "name": "Zocdoc",
+  "india_jobs": 13,
+  "total_jobs": 57
+ },
+ {
+  "ats": "recruitee",
+  "slug": "aftershoot",
+  "name": "Aftershoot",
+  "india_jobs": 12,
+  "total_jobs": 13
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "agoda",
+  "name": "Agoda",
+  "india_jobs": 12,
+  "total_jobs": 333
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "aidashinc",
+  "name": "AiDASH, Inc.",
+  "india_jobs": 12,
+  "total_jobs": 20
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "bitgo",
+  "name": "BitGo",
+  "india_jobs": 12,
+  "total_jobs": 60
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "commvault",
+  "name": "Commvault",
+  "india_jobs": 12,
+  "total_jobs": 61
+ },
+ {
+  "ats": "lever",
+  "slug": "cred",
+  "name": "CRED",
+  "india_jobs": 12,
+  "total_jobs": 12
+ },
+ {
+  "ats": "ashby",
+  "slug": "ddn",
+  "name": "Ddn",
+  "india_jobs": 12,
+  "total_jobs": 78
+ },
+ {
+  "ats": "lever",
+  "slug": "entrata",
+  "name": "Entrata",
+  "india_jobs": 12,
+  "total_jobs": 29
+ },
+ {
+  "ats": "workable",
+  "slug": "envalior",
+  "name": "Envalior",
+  "india_jobs": 12,
+  "total_jobs": 66
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "glance",
+  "name": "Glance",
+  "india_jobs": 12,
+  "total_jobs": 24
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "grab",
+  "name": "Grab",
+  "india_jobs": 12,
+  "total_jobs": 438
+ },
+ {
+  "ats": "ashby",
+  "slug": "kong",
+  "name": "Kong",
+  "india_jobs": 12,
+  "total_jobs": 118
+ },
+ {
+  "ats": "ashby",
+  "slug": "Nivoda",
+  "name": "Nivoda",
+  "india_jobs": 12,
+  "total_jobs": 31
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "particle41llc",
+  "name": "Particle41",
+  "india_jobs": 12,
+  "total_jobs": 21
+ },
+ {
+  "ats": "lever",
+  "slug": "perforce",
+  "name": "Perforce",
+  "india_jobs": 12,
+  "total_jobs": 18
+ },
+ {
+  "ats": "ashby",
+  "slug": "plane",
+  "name": "Plane",
+  "india_jobs": 12,
+  "total_jobs": 35
+ },
+ {
+  "ats": "ashby",
+  "slug": "plotlineso",
+  "name": "Plotlineso",
+  "india_jobs": 12,
+  "total_jobs": 17
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "prodigal",
+  "name": "Prodigal",
+  "india_jobs": 12,
+  "total_jobs": 13
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "RedBull",
+  "name": "Red Bull",
+  "india_jobs": 12,
+  "total_jobs": 1218
+ },
+ {
+  "ats": "workable",
+  "slug": "robusta",
+  "name": "robusta",
+  "india_jobs": 12,
+  "total_jobs": 89
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "scopely",
+  "name": "Scopely",
+  "india_jobs": 12,
+  "total_jobs": 173
+ },
+ {
+  "ats": "workable",
+  "slug": "secure-iq-services",
+  "name": "Secure IQ Services",
+  "india_jobs": 12,
+  "total_jobs": 270
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "SeniorPlc1",
+  "name": "Senior plc",
+  "india_jobs": 12,
+  "total_jobs": 161
+ },
+ {
+  "ats": "recruitee",
+  "slug": "signode",
+  "name": "Signode",
+  "india_jobs": 12,
+  "total_jobs": 46
+ },
+ {
+  "ats": "ashby",
+  "slug": "signoz",
+  "name": "SigNoz",
+  "india_jobs": 12,
+  "total_jobs": 13
+ },
+ {
+  "ats": "ashby",
+  "slug": "skylo",
+  "name": "Skylo",
+  "india_jobs": 12,
+  "total_jobs": 30
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "vaynermedia",
+  "name": "VaynerMedia LLC",
+  "india_jobs": 12,
+  "total_jobs": 90
+ },
+ {
+  "ats": "ashby",
+  "slug": "vultr",
+  "name": "Vultr",
+  "india_jobs": 12,
+  "total_jobs": 80
+ },
+ {
+  "ats": "lever",
+  "slug": "100ms",
+  "name": "100ms",
+  "india_jobs": 11,
+  "total_jobs": 11
+ },
+ {
+  "ats": "workable",
+  "slug": "a2mac1",
+  "name": "A2MAC1",
+  "india_jobs": 11,
+  "total_jobs": 35
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "airbnb",
+  "name": "Airbnb",
+  "india_jobs": 11,
+  "total_jobs": 199
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "blinkhealth",
+  "name": "Blink Health",
+  "india_jobs": 11,
+  "total_jobs": 64
+ },
+ {
+  "ats": "ashby",
+  "slug": "certifyos",
+  "name": "Certifyos",
+  "india_jobs": 11,
+  "total_jobs": 19
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "coinbase",
+  "name": "Coinbase",
+  "india_jobs": 11,
+  "total_jobs": 251
+ },
+ {
+  "ats": "workable",
+  "slug": "control-risks-6",
+  "name": "Control Risks",
+  "india_jobs": 11,
+  "total_jobs": 186
+ },
+ {
+  "ats": "ashby",
+  "slug": "elevenlabs",
+  "name": "ElevenLabs",
+  "india_jobs": 11,
+  "total_jobs": 123
+ },
+ {
+  "ats": "workable",
+  "slug": "enermech",
+  "name": "EnerMech",
+  "india_jobs": 11,
+  "total_jobs": 112
+ },
+ {
+  "ats": "workable",
+  "slug": "enfinity-global-2",
+  "name": "Enfinity Global",
+  "india_jobs": 11,
+  "total_jobs": 50
+ },
+ {
+  "ats": "ashby",
+  "slug": "gen-digital",
+  "name": "Gen Digital",
+  "india_jobs": 11,
+  "total_jobs": 88
+ },
+ {
+  "ats": "workable",
+  "slug": "gramian",
+  "name": "Gramian Consulting Group",
+  "india_jobs": 11,
+  "total_jobs": 266
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "gravitonresearchcapital",
+  "name": "Graviton Research Capital LLP",
+  "india_jobs": 11,
+  "total_jobs": 20
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "ashfieldadvisory",
+  "name": "Inizio Ignite",
+  "india_jobs": 11,
+  "total_jobs": 19
+ },
+ {
+  "ats": "lever",
+  "slug": "kobie",
+  "name": "Kobie",
+  "india_jobs": 11,
+  "total_jobs": 30
+ },
+ {
+  "ats": "lever-eu",
+  "slug": "kwalee",
+  "name": "Kwalee",
+  "india_jobs": 11,
+  "total_jobs": 22
+ },
+ {
+  "ats": "ashby",
+  "slug": "lyric",
+  "name": "Lyric",
+  "india_jobs": 11,
+  "total_jobs": 20
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "tripactions",
+  "name": "Navan",
+  "india_jobs": 11,
+  "total_jobs": 228
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "neweratech",
+  "name": "New Era Technology",
+  "india_jobs": 11,
+  "total_jobs": 64
+ },
+ {
+  "ats": "ashby",
+  "slug": "par technology",
+  "name": "Par Technology",
+  "india_jobs": 11,
+  "total_jobs": 33
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "RodeoFX",
+  "name": "Rodeo FX",
+  "india_jobs": 11,
+  "total_jobs": 48
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "skildai-careers",
+  "name": "Skild AI",
+  "india_jobs": 11,
+  "total_jobs": 56
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "twinhealth",
+  "name": "Twin Health",
+  "india_jobs": 11,
+  "total_jobs": 38
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "66degrees",
+  "name": "66degrees",
+  "india_jobs": 10,
+  "total_jobs": 20
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "airtrunk",
+  "name": "AirTrunk",
+  "india_jobs": 10,
+  "total_jobs": 67
+ },
+ {
+  "ats": "ashby",
+  "slug": "airwallex",
+  "name": "Airwallex",
+  "india_jobs": 10,
+  "total_jobs": 512
+ },
+ {
+  "ats": "ashby",
+  "slug": "arrive",
+  "name": "Arrive",
+  "india_jobs": 10,
+  "total_jobs": 62
+ },
+ {
+  "ats": "workable",
+  "slug": "astrome-technologies",
+  "name": "Astrome Technologies",
+  "india_jobs": 10,
+  "total_jobs": 10
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "CheckPointSoftwareTechnologies2",
+  "name": "Check Point Software Technologies",
+  "india_jobs": 10,
+  "total_jobs": 220
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Coface",
+  "name": "Coface",
+  "india_jobs": 10,
+  "total_jobs": 223
+ },
+ {
+  "ats": "workable",
+  "slug": "covergo",
+  "name": "CoverGo",
+  "india_jobs": 10,
+  "total_jobs": 186
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "druva",
+  "name": "Druva",
+  "india_jobs": 10,
+  "total_jobs": 26
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "dunnhumby",
+  "name": "dunnhumby",
+  "india_jobs": 10,
+  "total_jobs": 55
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "FusionConsulting",
+  "name": "Fusion Consulting",
+  "india_jobs": 10,
+  "total_jobs": 96
+ },
+ {
+  "ats": "ashby",
+  "slug": "openai",
+  "name": "OpenAI",
+  "india_jobs": 10,
+  "total_jobs": 851
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "pay2dc",
+  "name": "PayPay India",
+  "india_jobs": 10,
+  "total_jobs": 10
+ },
+ {
+  "ats": "lever",
+  "slug": "pditechnologies",
+  "name": "Pditechnologies",
+  "india_jobs": 10,
+  "total_jobs": 32
+ },
+ {
+  "ats": "workable",
+  "slug": "richpanel-1",
+  "name": "Richpanel",
+  "india_jobs": 10,
+  "total_jobs": 12
+ },
+ {
+  "ats": "workable",
+  "slug": "shadow-light-studios",
+  "name": "Shadow Light Studios",
+  "india_jobs": 10,
+  "total_jobs": 156
+ },
+ {
+  "ats": "ashby",
+  "slug": "snowflake",
+  "name": "Snowflake",
+  "india_jobs": 10,
+  "total_jobs": 381
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "techholding",
+  "name": "Tech Holding",
+  "india_jobs": 10,
+  "total_jobs": 22
+ },
+ {
+  "ats": "recruitee",
+  "slug": "tether",
+  "name": "Tether Operations Limited",
+  "india_jobs": 10,
+  "total_jobs": 203
+ },
+ {
+  "ats": "ashby",
+  "slug": "The-Flex",
+  "name": "The Flex",
+  "india_jobs": 10,
+  "total_jobs": 21
+ },
+ {
+  "ats": "workable",
+  "slug": "volga-partners",
+  "name": "Volga Partners",
+  "india_jobs": 10,
+  "total_jobs": 114
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "wizinc",
+  "name": "Wiz, Inc.",
+  "india_jobs": 10,
+  "total_jobs": 97
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "6sense",
+  "name": "6sense",
+  "india_jobs": 9,
+  "total_jobs": 35
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Blend360",
+  "name": "Blend360",
+  "india_jobs": 9,
+  "total_jobs": 63
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "couchbaseinc",
+  "name": "Couchbase, Inc.",
+  "india_jobs": 9,
+  "total_jobs": 17
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "crunchyroll",
+  "name": "Crunchyroll, LLC",
+  "india_jobs": 9,
+  "total_jobs": 90
+ },
+ {
+  "ats": "ashby",
+  "slug": "cyberhaven",
+  "name": "Cyberhaven",
+  "india_jobs": 9,
+  "total_jobs": 36
+ },
+ {
+  "ats": "recruitee",
+  "slug": "careersdeltacapita",
+  "name": "Delta Capita",
+  "india_jobs": 9,
+  "total_jobs": 52
+ },
+ {
+  "ats": "workable",
+  "slug": "fortanix",
+  "name": "Fortanix",
+  "india_jobs": 9,
+  "total_jobs": 15
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "globalizationpartners",
+  "name": "G-P",
+  "india_jobs": 9,
+  "total_jobs": 56
+ },
+ {
+  "ats": "ashby",
+  "slug": "headout",
+  "name": "Headout",
+  "india_jobs": 9,
+  "total_jobs": 17
+ },
+ {
+  "ats": "workable",
+  "slug": "horizontal-digital",
+  "name": "Horizontal Digital",
+  "india_jobs": 9,
+  "total_jobs": 21
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "putnamassociatesllc",
+  "name": "Inizio Ignite | Putnam",
+  "india_jobs": 9,
+  "total_jobs": 20
+ },
+ {
+  "ats": "ashby",
+  "slug": "kantiv",
+  "name": "Kantiv",
+  "india_jobs": 9,
+  "total_jobs": 11
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "litmos",
+  "name": "Litmos",
+  "india_jobs": 9,
+  "total_jobs": 12
+ },
+ {
+  "ats": "workable",
+  "slug": "lrn-corporation",
+  "name": "LRN Corporation",
+  "india_jobs": 9,
+  "total_jobs": 23
+ },
+ {
+  "ats": "workable",
+  "slug": "mediaradar",
+  "name": "MediaRadar",
+  "india_jobs": 9,
+  "total_jobs": 22
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "MicroStrategy1",
+  "name": "MicroStrategy",
+  "india_jobs": 9,
+  "total_jobs": 38
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "modulrfinance",
+  "name": "Modulr",
+  "india_jobs": 9,
+  "total_jobs": 19
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "gomotive",
+  "name": "Motive",
+  "india_jobs": 9,
+  "total_jobs": 188
+ },
+ {
+  "ats": "workable",
+  "slug": "partner-one-capital",
+  "name": "Partner One Software Inc",
+  "india_jobs": 9,
+  "total_jobs": 94
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "phdata",
+  "name": "phData",
+  "india_jobs": 9,
+  "total_jobs": 43
+ },
+ {
+  "ats": "ashby",
+  "slug": "pramaana-labs",
+  "name": "Pramaana Labs",
+  "india_jobs": 9,
+  "total_jobs": 19
+ },
+ {
+  "ats": "workable",
+  "slug": "pricelabs",
+  "name": "PriceLabs",
+  "india_jobs": 9,
+  "total_jobs": 31
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "sambanovasystems",
+  "name": "SambaNova",
+  "india_jobs": 9,
+  "total_jobs": 90
+ },
+ {
+  "ats": "workable",
+  "slug": "secheron-s-dot-a",
+  "name": "Sécheron Hasler Group",
+  "india_jobs": 9,
+  "total_jobs": 90
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "stockx",
+  "name": "StockX",
+  "india_jobs": 9,
+  "total_jobs": 21
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "tracelinkinc",
+  "name": "TraceLink, Inc",
+  "india_jobs": 9,
+  "total_jobs": 22
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "veramed",
+  "name": "Veramed",
+  "india_jobs": 9,
+  "total_jobs": 21
+ },
+ {
+  "ats": "workable",
+  "slug": "vinmar-international",
+  "name": "Vinmar International",
+  "india_jobs": 9,
+  "total_jobs": 46
+ },
+ {
+  "ats": "workable",
+  "slug": "zealgroup",
+  "name": "Zeal Group",
+  "india_jobs": 9,
+  "total_jobs": 83
+ },
+ {
+  "ats": "lever",
+  "slug": "zimperium",
+  "name": "Zimperium",
+  "india_jobs": 9,
+  "total_jobs": 20
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "zoomrx",
+  "name": "ZoomRx",
+  "india_jobs": 9,
+  "total_jobs": 12
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "zyngacareers",
+  "name": "Zynga",
+  "india_jobs": 9,
+  "total_jobs": 39
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "abnormalsecurity",
+  "name": "Abnormal",
+  "india_jobs": 8,
+  "total_jobs": 86
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Assent",
+  "name": "Assent",
+  "india_jobs": 8,
+  "total_jobs": 14
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "CliffordChance",
+  "name": "Clifford Chance",
+  "india_jobs": 8,
+  "total_jobs": 183
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "codalinc",
+  "name": "Codal",
+  "india_jobs": 8,
+  "total_jobs": 22
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "commerceiq",
+  "name": "CommerceIQ",
+  "india_jobs": 8,
+  "total_jobs": 14
+ },
+ {
+  "ats": "workable",
+  "slug": "creativechaos",
+  "name": "Creative Chaos",
+  "india_jobs": 8,
+  "total_jobs": 217
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "datadog",
+  "name": "Datadog",
+  "india_jobs": 8,
+  "total_jobs": 387
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "definitivehcindia",
+  "name": "Definitive Healthcare, India",
+  "india_jobs": 8,
+  "total_jobs": 8
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "enterpret",
+  "name": "Enterpret",
+  "india_jobs": 8,
+  "total_jobs": 16
+ },
+ {
+  "ats": "workable",
+  "slug": "gotymex",
+  "name": "GoTymeX",
+  "india_jobs": 8,
+  "total_jobs": 62
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "icapitalnetwork",
+  "name": "iCapital",
+  "india_jobs": 8,
+  "total_jobs": 233
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "ivalua",
+  "name": "Ivalua",
+  "india_jobs": 8,
+  "total_jobs": 33
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "maskoidtechnologies",
+  "name": "Maskoid Technologies",
+  "india_jobs": 8,
+  "total_jobs": 8
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "plume",
+  "name": "Plume",
+  "india_jobs": 8,
+  "total_jobs": 18
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "precisionmedicinegroup",
+  "name": "Precision Medicine Group",
+  "india_jobs": 8,
+  "total_jobs": 143
+ },
+ {
+  "ats": "workable",
+  "slug": "rapyuta-robotics",
+  "name": "Rapyuta Robotics",
+  "india_jobs": 8,
+  "total_jobs": 35
+ },
+ {
+  "ats": "ashby",
+  "slug": "span",
+  "name": "Span",
+  "india_jobs": 8,
+  "total_jobs": 33
+ },
+ {
+  "ats": "workable",
+  "slug": "bystadium",
+  "name": "Stadium",
+  "india_jobs": 8,
+  "total_jobs": 8
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "starrez",
+  "name": "StarRez",
+  "india_jobs": 8,
+  "total_jobs": 11
+ },
+ {
+  "ats": "ashby",
+  "slug": "telus-digital",
+  "name": "Telus Digital",
+  "india_jobs": 8,
+  "total_jobs": 59
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "triplelift",
+  "name": "TripleLift",
+  "india_jobs": 8,
+  "total_jobs": 20
+ },
+ {
+  "ats": "workable",
+  "slug": "uworld",
+  "name": "UWorld, LLC",
+  "india_jobs": 8,
+  "total_jobs": 41
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "vonage",
+  "name": "Vonage",
+  "india_jobs": 8,
+  "total_jobs": 35
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "wekatest",
+  "name": "WEKA",
+  "india_jobs": 8,
+  "total_jobs": 58
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "worldquant",
+  "name": "WorldQuant",
+  "india_jobs": 8,
+  "total_jobs": 78
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "yipitdata",
+  "name": "YipitData",
+  "india_jobs": 8,
+  "total_jobs": 43
+ },
+ {
+  "ats": "ashby",
+  "slug": "aspora",
+  "name": "Aspora",
+  "india_jobs": 7,
+  "total_jobs": 12
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "BEUMERGroup1",
+  "name": "BEUMER Group",
+  "india_jobs": 7,
+  "total_jobs": 227
+ },
+ {
+  "ats": "lever",
+  "slug": "brevo",
+  "name": "Brevo",
+  "india_jobs": 7,
+  "total_jobs": 24
+ },
+ {
+  "ats": "ashby",
+  "slug": "cardboard",
+  "name": "Cardboard",
+  "india_jobs": 7,
+  "total_jobs": 7
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "cielo2",
+  "name": "Cielo",
+  "india_jobs": 7,
+  "total_jobs": 63
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "clinchoice",
+  "name": "ClinChoice",
+  "india_jobs": 7,
+  "total_jobs": 66
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "conga",
+  "name": "Conga",
+  "india_jobs": 7,
+  "total_jobs": 42
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "contentstack",
+  "name": "Contentstack",
+  "india_jobs": 7,
+  "total_jobs": 12
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "convera",
+  "name": "Convera",
+  "india_jobs": 7,
+  "total_jobs": 48
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "cordance",
+  "name": "Cordance",
+  "india_jobs": 7,
+  "total_jobs": 10
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "FacilityPerformanceConsultingLimited",
+  "name": "Facility Performance Consulting Limited",
+  "india_jobs": 7,
+  "total_jobs": 8
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "fanaticscommerce",
+  "name": "Fanatics Commerce",
+  "india_jobs": 7,
+  "total_jobs": 202
+ },
+ {
+  "ats": "ashby",
+  "slug": "freehand",
+  "name": "Freehand",
+  "india_jobs": 7,
+  "total_jobs": 12
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "gokenamericallc",
+  "name": "Goken",
+  "india_jobs": 7,
+  "total_jobs": 27
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "groww",
+  "name": "Groww",
+  "india_jobs": 7,
+  "total_jobs": 7
+ },
+ {
+  "ats": "ashby",
+  "slug": "harvey",
+  "name": "Harvey",
+  "india_jobs": 7,
+  "total_jobs": 379
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "ixigo",
+  "name": "ixigo",
+  "india_jobs": 7,
+  "total_jobs": 7
+ },
+ {
+  "ats": "lever",
+  "slug": "lyrahealth",
+  "name": "Lyrahealth",
+  "india_jobs": 7,
+  "total_jobs": 416
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "M3USA",
+  "name": "M3USA",
+  "india_jobs": 7,
+  "total_jobs": 93
+ },
+ {
+  "ats": "workable",
+  "slug": "maker-lab",
+  "name": "Maker Lab",
+  "india_jobs": 7,
+  "total_jobs": 31
+ },
+ {
+  "ats": "workable",
+  "slug": "mrsool-3",
+  "name": "Mrsool",
+  "india_jobs": 7,
+  "total_jobs": 9
+ },
+ {
+  "ats": "workable",
+  "slug": "pmc-commerce",
+  "name": "PMC Commerce",
+  "india_jobs": 7,
+  "total_jobs": 9
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "preciselyinternationaljobs",
+  "name": "Precisely International",
+  "india_jobs": 7,
+  "total_jobs": 23
+ },
+ {
+  "ats": "workable",
+  "slug": "quanticate",
+  "name": "Quanticate",
+  "india_jobs": 7,
+  "total_jobs": 9
+ },
+ {
+  "ats": "workable",
+  "slug": "quantumloopai",
+  "name": "QuantumLoopAI",
+  "india_jobs": 7,
+  "total_jobs": 54
+ },
+ {
+  "ats": "workable",
+  "slug": "royal-ocean-marine",
+  "name": "Royal Ocean Marine",
+  "india_jobs": 7,
+  "total_jobs": 230
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "saucelabs",
+  "name": "Sauce Labs Inc.",
+  "india_jobs": 7,
+  "total_jobs": 12
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "schrdinger",
+  "name": "Schrödinger",
+  "india_jobs": 7,
+  "total_jobs": 37
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "showpad",
+  "name": "Showpad",
+  "india_jobs": 7,
+  "total_jobs": 25
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "sohohouseco",
+  "name": "Soho House & Co.",
+  "india_jobs": 7,
+  "total_jobs": 244
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "sonymusicentertainment",
+  "name": "Sony Music Global",
+  "india_jobs": 7,
+  "total_jobs": 126
+ },
+ {
+  "ats": "lever",
+  "slug": "spreetail",
+  "name": "Spreetail",
+  "india_jobs": 7,
+  "total_jobs": 37
+ },
+ {
+  "ats": "workable",
+  "slug": "supportyourapp",
+  "name": "SupportYourApp",
+  "india_jobs": 7,
+  "total_jobs": 367
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "techgrovebybanyansoftware",
+  "name": "TechGrove by Banyan Software",
+  "india_jobs": 7,
+  "total_jobs": 7
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "togetherai",
+  "name": "Together AI",
+  "india_jobs": 7,
+  "total_jobs": 81
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Ubisoft2",
+  "name": "Ubisoft",
+  "india_jobs": 7,
+  "total_jobs": 228
+ },
+ {
+  "ats": "workable",
+  "slug": "unifize",
+  "name": "Unifize",
+  "india_jobs": 7,
+  "total_jobs": 7
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Veremark",
+  "name": "Veremark",
+  "india_jobs": 7,
+  "total_jobs": 21
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "zuora",
+  "name": "Zuora",
+  "india_jobs": 7,
+  "total_jobs": 43
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "abacusinsights",
+  "name": "Abacus Insights",
+  "india_jobs": 6,
+  "total_jobs": 16
+ },
+ {
+  "ats": "workable",
+  "slug": "aion",
+  "name": "AION",
+  "india_jobs": 6,
+  "total_jobs": 16
+ },
+ {
+  "ats": "ashby",
+  "slug": "allwyn-corp",
+  "name": "Allwyn Corp",
+  "india_jobs": 6,
+  "total_jobs": 11
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "alphagrepsecurities",
+  "name": "AlphaGrep Securities",
+  "india_jobs": 6,
+  "total_jobs": 13
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "anthropic",
+  "name": "Anthropic",
+  "india_jobs": 6,
+  "total_jobs": 635
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "armorcode",
+  "name": "ArmorCode Inc.",
+  "india_jobs": 6,
+  "total_jobs": 12
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "aviatrix",
+  "name": "Aviatrix",
+  "india_jobs": 6,
+  "total_jobs": 19
+ },
+ {
+  "ats": "ashby",
+  "slug": "blitzy",
+  "name": "Blitzy",
+  "india_jobs": 6,
+  "total_jobs": 38
+ },
+ {
+  "ats": "workable",
+  "slug": "arena-investors-lp",
+  "name": "CCaventus Asset Management",
+  "india_jobs": 6,
+  "total_jobs": 25
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "clearviewhealthcarepartners",
+  "name": "ClearView Healthcare Partners",
+  "india_jobs": 6,
+  "total_jobs": 25
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "deliveroo",
+  "name": "Deliveroo",
+  "india_jobs": 6,
+  "total_jobs": 188
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "digicert",
+  "name": "DigiCert",
+  "india_jobs": 6,
+  "total_jobs": 47
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "emergenceai",
+  "name": "Emergence AI",
+  "india_jobs": 6,
+  "total_jobs": 18
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "endorlabs",
+  "name": "Endor Labs",
+  "india_jobs": 6,
+  "total_jobs": 37
+ },
+ {
+  "ats": "workable",
+  "slug": "fairmoney",
+  "name": "FairMoney",
+  "india_jobs": 6,
+  "total_jobs": 54
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Gerresheimer",
+  "name": "Gerresheimer",
+  "india_jobs": 6,
+  "total_jobs": 175
+ },
+ {
+  "ats": "ashby",
+  "slug": "hinge-health",
+  "name": "Hinge Health",
+  "india_jobs": 6,
+  "total_jobs": 77
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "inizio",
+  "name": "Inizio",
+  "india_jobs": 6,
+  "total_jobs": 12
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "innophaseiot",
+  "name": "InnoPhase IoT",
+  "india_jobs": 6,
+  "total_jobs": 15
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "jensenhughes",
+  "name": "Jensen Hughes",
+  "india_jobs": 6,
+  "total_jobs": 173
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "jfrog",
+  "name": "JFrog",
+  "india_jobs": 6,
+  "total_jobs": 79
+ },
+ {
+  "ats": "lever",
+  "slug": "Loop AI",
+  "name": "Loop AI",
+  "india_jobs": 6,
+  "total_jobs": 27
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "metropolis",
+  "name": "Metropolis",
+  "india_jobs": 6,
+  "total_jobs": 81
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "netbrain",
+  "name": "NetBrain",
+  "india_jobs": 6,
+  "total_jobs": 30
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "nexla",
+  "name": "Nexla",
+  "india_jobs": 6,
+  "total_jobs": 7
+ },
+ {
+  "ats": "lever",
+  "slug": "outreach",
+  "name": "Outreach",
+  "india_jobs": 6,
+  "total_jobs": 17
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "PitchBlackCreative",
+  "name": "Pitch Black Creative",
+  "india_jobs": 6,
+  "total_jobs": 64
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "platformscience",
+  "name": "Platform Science",
+  "india_jobs": 6,
+  "total_jobs": 23
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "pfm",
+  "name": "Precision for Medicine",
+  "india_jobs": 6,
+  "total_jobs": 99
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "project44",
+  "name": "project44",
+  "india_jobs": 6,
+  "total_jobs": 14
+ },
+ {
+  "ats": "workable",
+  "slug": "raspberrypifoundation",
+  "name": "Raspberry Pi Foundation",
+  "india_jobs": 6,
+  "total_jobs": 9
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "reltio",
+  "name": "Reltio",
+  "india_jobs": 6,
+  "total_jobs": 29
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Sectigo",
+  "name": "Sectigo",
+  "india_jobs": 6,
+  "total_jobs": 39
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "singlestore",
+  "name": "SingleStore",
+  "india_jobs": 6,
+  "total_jobs": 40
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "starburst",
+  "name": "Starburst",
+  "india_jobs": 6,
+  "total_jobs": 36
+ },
+ {
+  "ats": "workable",
+  "slug": "sweat-pants-agency",
+  "name": "Sweat Pants Agency",
+  "india_jobs": 6,
+  "total_jobs": 223
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "turing",
+  "name": "Turing",
+  "india_jobs": 6,
+  "total_jobs": 31
+ },
+ {
+  "ats": "workable",
+  "slug": "wati-dot-i-o",
+  "name": "WATI.io",
+  "india_jobs": 6,
+  "total_jobs": 33
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "yext",
+  "name": "Yext",
+  "india_jobs": 6,
+  "total_jobs": 34
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "yipitdatajobs",
+  "name": "YipitData (Alternative)",
+  "india_jobs": 6,
+  "total_jobs": 34
+ },
+ {
+  "ats": "workable",
+  "slug": "zenara-health",
+  "name": "Zenara Health",
+  "india_jobs": 6,
+  "total_jobs": 6
+ },
+ {
+  "ats": "ashby",
+  "slug": "3y-health",
+  "name": "3y Health",
+  "india_jobs": 5,
+  "total_jobs": 39
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "AccorCorpo",
+  "name": "AccorCorpo",
+  "india_jobs": 5,
+  "total_jobs": 199
+ },
+ {
+  "ats": "lever",
+  "slug": "aeratechnology",
+  "name": "Aeratechnology",
+  "india_jobs": 5,
+  "total_jobs": 19
+ },
+ {
+  "ats": "ashby",
+  "slug": "anyscale",
+  "name": "Anyscale",
+  "india_jobs": 5,
+  "total_jobs": 23
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "apexit",
+  "name": "ApexIT",
+  "india_jobs": 5,
+  "total_jobs": 54
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "apolloio",
+  "name": "Apollo.io",
+  "india_jobs": 5,
+  "total_jobs": 39
+ },
+ {
+  "ats": "ashby",
+  "slug": "aptura",
+  "name": "Aptura",
+  "india_jobs": 5,
+  "total_jobs": 47
+ },
+ {
+  "ats": "workable",
+  "slug": "arbor-education-3",
+  "name": "Arbor Education",
+  "india_jobs": 5,
+  "total_jobs": 18
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "azuritypharmaceuticalsindia",
+  "name": "Azurity Pharmaceuticals - India",
+  "india_jobs": 5,
+  "total_jobs": 5
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "blackduck",
+  "name": "Black Duck Software, Inc.",
+  "india_jobs": 5,
+  "total_jobs": 49
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "bloomreach",
+  "name": "Bloomreach",
+  "india_jobs": 5,
+  "total_jobs": 56
+ },
+ {
+  "ats": "lever",
+  "slug": "cagents",
+  "name": "Cagents",
+  "india_jobs": 5,
+  "total_jobs": 96
+ },
+ {
+  "ats": "workable",
+  "slug": "cimmyt-1",
+  "name": "Cimmyt",
+  "india_jobs": 5,
+  "total_jobs": 52
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "codeandtheory",
+  "name": "Code and Theory",
+  "india_jobs": 5,
+  "total_jobs": 45
+ },
+ {
+  "ats": "ashby",
+  "slug": "collinear-ai",
+  "name": "Collinear Ai",
+  "india_jobs": 5,
+  "total_jobs": 17
+ },
+ {
+  "ats": "workable",
+  "slug": "crewbloom",
+  "name": "CrewBloom",
+  "india_jobs": 5,
+  "total_jobs": 76
+ },
+ {
+  "ats": "ashby",
+  "slug": "CUBE",
+  "name": "CUBE",
+  "india_jobs": 5,
+  "total_jobs": 16
+ },
+ {
+  "ats": "ashby",
+  "slug": "cursor",
+  "name": "Cursor",
+  "india_jobs": 5,
+  "total_jobs": 89
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "drivewealth",
+  "name": "DriveWealth",
+  "india_jobs": 5,
+  "total_jobs": 26
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "eudia",
+  "name": "Eudia",
+  "india_jobs": 5,
+  "total_jobs": 11
+ },
+ {
+  "ats": "workable",
+  "slug": "genetec-inc",
+  "name": "Genetec",
+  "india_jobs": 5,
+  "total_jobs": 170
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Insidea1",
+  "name": "Insidea",
+  "india_jobs": 5,
+  "total_jobs": 7
+ },
+ {
+  "ats": "ashby",
+  "slug": "iSpeedToLead",
+  "name": "ISpeedToLead",
+  "india_jobs": 5,
+  "total_jobs": 16
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "a3c41b8b71eff8c4",
+  "name": "Ivanti",
+  "india_jobs": 5,
+  "total_jobs": 14
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "jitterbit",
+  "name": "Jitterbit",
+  "india_jobs": 5,
+  "total_jobs": 12
+ },
+ {
+  "ats": "lever",
+  "slug": "megaport",
+  "name": "Megaport",
+  "india_jobs": 5,
+  "total_jobs": 59
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "mitratech",
+  "name": "Mitratech",
+  "india_jobs": 5,
+  "total_jobs": 17
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "monks",
+  "name": "Monks",
+  "india_jobs": 5,
+  "total_jobs": 312
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "newrelic",
+  "name": "New Relic",
+  "india_jobs": 5,
+  "total_jobs": 43
+ },
+ {
+  "ats": "workable",
+  "slug": "nextgen-clearing",
+  "name": "Nextgen Clearing",
+  "india_jobs": 5,
+  "total_jobs": 5
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Nexthink",
+  "name": "Nexthink",
+  "india_jobs": 5,
+  "total_jobs": 59
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "observeai",
+  "name": "Observe.AI",
+  "india_jobs": 5,
+  "total_jobs": 10
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Oetiker",
+  "name": "Oetiker",
+  "india_jobs": 5,
+  "total_jobs": 30
+ },
+ {
+  "ats": "lever",
+  "slug": "omnidian",
+  "name": "Omnidian",
+  "india_jobs": 5,
+  "total_jobs": 10
+ },
+ {
+  "ats": "lever",
+  "slug": "oneimpression",
+  "name": "Oneimpression",
+  "india_jobs": 5,
+  "total_jobs": 5
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "oportun",
+  "name": "Oportun",
+  "india_jobs": 5,
+  "total_jobs": 37
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "opswat",
+  "name": "Opswat",
+  "india_jobs": 5,
+  "total_jobs": 92
+ },
+ {
+  "ats": "ashby",
+  "slug": "poshmark",
+  "name": "Poshmark",
+  "india_jobs": 5,
+  "total_jobs": 22
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "quberesearchandtechnologies",
+  "name": "Qube Research & Technologies",
+  "india_jobs": 5,
+  "total_jobs": 208
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "samsara",
+  "name": "Samsara",
+  "india_jobs": 5,
+  "total_jobs": 299
+ },
+ {
+  "ats": "ashby",
+  "slug": "siteminder",
+  "name": "Siteminder",
+  "india_jobs": 5,
+  "total_jobs": 33
+ },
+ {
+  "ats": "workable",
+  "slug": "steer-group",
+  "name": "Steer",
+  "india_jobs": 5,
+  "total_jobs": 51
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "suki",
+  "name": "Suki",
+  "india_jobs": 5,
+  "total_jobs": 10
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "theeconomistgroup",
+  "name": "The Economist Group",
+  "india_jobs": 5,
+  "total_jobs": 40
+ },
+ {
+  "ats": "ashby",
+  "slug": "triomics",
+  "name": "Triomics",
+  "india_jobs": 5,
+  "total_jobs": 11
+ },
+ {
+  "ats": "workable",
+  "slug": "tryzensglobal",
+  "name": "Tryzens Global",
+  "india_jobs": 5,
+  "total_jobs": 10
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "UmdaschGroup",
+  "name": "Umdasch Group",
+  "india_jobs": 5,
+  "total_jobs": 198
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "unifydots",
+  "name": "Unify Dots",
+  "india_jobs": 5,
+  "total_jobs": 9
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "vectranetworks",
+  "name": "Vectra",
+  "india_jobs": 5,
+  "total_jobs": 26
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "WesternDigital",
+  "name": "Western Digital",
+  "india_jobs": 5,
+  "total_jobs": 350
+ },
+ {
+  "ats": "ashby",
+  "slug": "within.ai",
+  "name": "Within.Ai",
+  "india_jobs": 5,
+  "total_jobs": 21
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "abacus",
+  "name": "Abacus",
+  "india_jobs": 4,
+  "total_jobs": 38
+ },
+ {
+  "ats": "workable",
+  "slug": "allucent",
+  "name": "Allucent",
+  "india_jobs": 4,
+  "total_jobs": 45
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "appsflyer",
+  "name": "AppsFlyer",
+  "india_jobs": 4,
+  "total_jobs": 48
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "atariinc",
+  "name": "Atari",
+  "india_jobs": 4,
+  "total_jobs": 20
+ },
+ {
+  "ats": "workable",
+  "slug": "avomind",
+  "name": "Avomind",
+  "india_jobs": 4,
+  "total_jobs": 351
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "binance",
+  "name": "Binance",
+  "india_jobs": 4,
+  "total_jobs": 224
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "cannondesign",
+  "name": "CannonDesign",
+  "india_jobs": 4,
+  "total_jobs": 125
+ },
+ {
+  "ats": "ashby",
+  "slug": "ciroos",
+  "name": "Ciroos",
+  "india_jobs": 4,
+  "total_jobs": 7
+ },
+ {
+  "ats": "ashby",
+  "slug": "coderabbit",
+  "name": "Coderabbit",
+  "india_jobs": 4,
+  "total_jobs": 59
+ },
+ {
+  "ats": "ashby",
+  "slug": "Commure",
+  "name": "Commure",
+  "india_jobs": 4,
+  "total_jobs": 73
+ },
+ {
+  "ats": "ashby",
+  "slug": "composio",
+  "name": "Composio",
+  "india_jobs": 4,
+  "total_jobs": 30
+ },
+ {
+  "ats": "workable",
+  "slug": "crop-photo-at-evolphin",
+  "name": "Crop.photo",
+  "india_jobs": 4,
+  "total_jobs": 6
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "deepfinresearch",
+  "name": "DeepFin Research",
+  "india_jobs": 4,
+  "total_jobs": 4
+ },
+ {
+  "ats": "lever",
+  "slug": "emma-sleep",
+  "name": "Emma Sleep",
+  "india_jobs": 4,
+  "total_jobs": 70
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "encora10",
+  "name": "Encora",
+  "india_jobs": 4,
+  "total_jobs": 283
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "equalexperts",
+  "name": "Equal Experts",
+  "india_jobs": 4,
+  "total_jobs": 16
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "EtihadAirways5",
+  "name": "Etihad Airways",
+  "india_jobs": 4,
+  "total_jobs": 79
+ },
+ {
+  "ats": "workable",
+  "slug": "euromonitor",
+  "name": "Euromonitor",
+  "india_jobs": 4,
+  "total_jobs": 69
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "EVERSANA1",
+  "name": "Eversana",
+  "india_jobs": 4,
+  "total_jobs": 164
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "flexport",
+  "name": "Flexport",
+  "india_jobs": 4,
+  "total_jobs": 211
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "formativgroup",
+  "name": "FormativGroup",
+  "india_jobs": 4,
+  "total_jobs": 20
+ },
+ {
+  "ats": "recruitee",
+  "slug": "fullcreative",
+  "name": "FULL Creative",
+  "india_jobs": 4,
+  "total_jobs": 4
+ },
+ {
+  "ats": "ashby",
+  "slug": "gainsight",
+  "name": "Gainsight",
+  "india_jobs": 4,
+  "total_jobs": 20
+ },
+ {
+  "ats": "ashby",
+  "slug": "hackerone",
+  "name": "Hackerone",
+  "india_jobs": 4,
+  "total_jobs": 13
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "IFS1",
+  "name": "IFS",
+  "india_jobs": 4,
+  "total_jobs": 258
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "researchpartnership",
+  "name": "Inizio Ignite | Research Partnership",
+  "india_jobs": 4,
+  "total_jobs": 13
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "IQEQ",
+  "name": "IQ-EQ",
+  "india_jobs": 4,
+  "total_jobs": 114
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "jamf",
+  "name": "Jamf",
+  "india_jobs": 4,
+  "total_jobs": 30
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "janes",
+  "name": "Janes",
+  "india_jobs": 4,
+  "total_jobs": 7
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "jumio",
+  "name": "Jumio",
+  "india_jobs": 4,
+  "total_jobs": 17
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "knowbe4",
+  "name": "KnowBe4",
+  "india_jobs": 4,
+  "total_jobs": 53
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "launchdarkly",
+  "name": "LaunchDarkly",
+  "india_jobs": 4,
+  "total_jobs": 34
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "lynxanalytics",
+  "name": "Lynx Analytics",
+  "india_jobs": 4,
+  "total_jobs": 9
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "mariadbplc",
+  "name": "MariaDB plc",
+  "india_jobs": 4,
+  "total_jobs": 26
+ },
+ {
+  "ats": "lever",
+  "slug": "matillion",
+  "name": "Matillion",
+  "india_jobs": 4,
+  "total_jobs": 16
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "micoworks",
+  "name": "Mico",
+  "india_jobs": 4,
+  "total_jobs": 4
+ },
+ {
+  "ats": "workable",
+  "slug": "mitti-labs",
+  "name": "Mitti Labs",
+  "india_jobs": 4,
+  "total_jobs": 12
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "mixpanel",
+  "name": "Mixpanel",
+  "india_jobs": 4,
+  "total_jobs": 38
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "nix",
+  "name": "N-iX",
+  "india_jobs": 4,
+  "total_jobs": 95
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "neo4j",
+  "name": "Neo4j",
+  "india_jobs": 4,
+  "total_jobs": 59
+ },
+ {
+  "ats": "recruitee",
+  "slug": "onemobility",
+  "name": "One Mobility",
+  "india_jobs": 4,
+  "total_jobs": 34
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "OteemoInc",
+  "name": "Oteemo, Inc",
+  "india_jobs": 4,
+  "total_jobs": 9
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "justanswer",
+  "name": "Pearl",
+  "india_jobs": 4,
+  "total_jobs": 11
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "PetroBotTechnologiesPvtLtd",
+  "name": "PetroBot Technologies Pvt Ltd",
+  "india_jobs": 4,
+  "total_jobs": 4
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "poppulo",
+  "name": "Poppulo",
+  "india_jobs": 4,
+  "total_jobs": 12
+ },
+ {
+  "ats": "workable",
+  "slug": "raydar",
+  "name": "Raydar",
+  "india_jobs": 4,
+  "total_jobs": 1003
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "recordedfuture",
+  "name": "Recorded Future",
+  "india_jobs": 4,
+  "total_jobs": 56
+ },
+ {
+  "ats": "workable",
+  "slug": "remotepass",
+  "name": "RemotePass",
+  "india_jobs": 4,
+  "total_jobs": 63
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "rhombuspower",
+  "name": "Rhombus Power, Inc.",
+  "india_jobs": 4,
+  "total_jobs": 14
+ },
+ {
+  "ats": "workable",
+  "slug": "rockstar-3",
+  "name": "Rockstar",
+  "india_jobs": 4,
+  "total_jobs": 113
+ },
+ {
+  "ats": "workable",
+  "slug": "sago-group",
+  "name": "Sago",
+  "india_jobs": 4,
+  "total_jobs": 16
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "SIXT",
+  "name": "SIXT",
+  "india_jobs": 4,
+  "total_jobs": 572
+ },
+ {
+  "ats": "workable",
+  "slug": "sogeclair",
+  "name": "Sogeclair",
+  "india_jobs": 4,
+  "total_jobs": 144
+ },
+ {
+  "ats": "ashby",
+  "slug": "Solvd",
+  "name": "Solvd",
+  "india_jobs": 4,
+  "total_jobs": 22
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "StaubliGroup",
+  "name": "Stäubli",
+  "india_jobs": 4,
+  "total_jobs": 142
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "sureify",
+  "name": "Sureify",
+  "india_jobs": 4,
+  "total_jobs": 10
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "tenstorrent",
+  "name": "Tenstorrent",
+  "india_jobs": 4,
+  "total_jobs": 144
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "theknotworldwide",
+  "name": "The Knot Worldwide",
+  "india_jobs": 4,
+  "total_jobs": 35
+ },
+ {
+  "ats": "workable",
+  "slug": "umaez-llc",
+  "name": "UMAEZ LLC",
+  "india_jobs": 4,
+  "total_jobs": 76
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "woolpert",
+  "name": "Woolpert",
+  "india_jobs": 4,
+  "total_jobs": 107
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "wrike",
+  "name": "Wrike",
+  "india_jobs": 4,
+  "total_jobs": 59
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "xendit",
+  "name": "Xendit",
+  "india_jobs": 4,
+  "total_jobs": 17
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Xplor",
+  "name": "Xplor",
+  "india_jobs": 4,
+  "total_jobs": 13
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "yugabyte",
+  "name": "YugabyteDB",
+  "india_jobs": 4,
+  "total_jobs": 19
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "acumen",
+  "name": "Acumen",
+  "india_jobs": 3,
+  "total_jobs": 10
+ },
+ {
+  "ats": "ashby",
+  "slug": "adaption",
+  "name": "Adaption",
+  "india_jobs": 3,
+  "total_jobs": 12
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "adyen",
+  "name": "Adyen",
+  "india_jobs": 3,
+  "total_jobs": 241
+ },
+ {
+  "ats": "recruitee",
+  "slug": "aidigital",
+  "name": "AI Digital",
+  "india_jobs": 3,
+  "total_jobs": 33
+ },
+ {
+  "ats": "ashby",
+  "slug": "altimate",
+  "name": "Altimate",
+  "india_jobs": 3,
+  "total_jobs": 6
+ },
+ {
+  "ats": "ashby",
+  "slug": "anyone-ai",
+  "name": "Anyone Ai",
+  "india_jobs": 3,
+  "total_jobs": 230
+ },
+ {
+  "ats": "ashby",
+  "slug": "applied",
+  "name": "Applied",
+  "india_jobs": 3,
+  "total_jobs": 328
+ },
+ {
+  "ats": "ashby",
+  "slug": "atlan",
+  "name": "Atlan",
+  "india_jobs": 3,
+  "total_jobs": 7
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "atosssoftwarese",
+  "name": "ATOSS Software SE",
+  "india_jobs": 3,
+  "total_jobs": 41
+ },
+ {
+  "ats": "ashby",
+  "slug": "augrade",
+  "name": "Augrade",
+  "india_jobs": 3,
+  "total_jobs": 6
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "bluevineindia",
+  "name": "Bluevine - India",
+  "india_jobs": 3,
+  "total_jobs": 3
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "bradken",
+  "name": "Bradken",
+  "india_jobs": 3,
+  "total_jobs": 37
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "brandtechplus",
+  "name": "Brandtech+",
+  "india_jobs": 3,
+  "total_jobs": 17
+ },
+ {
+  "ats": "ashby",
+  "slug": "broccoli",
+  "name": "Broccoli",
+  "india_jobs": 3,
+  "total_jobs": 21
+ },
+ {
+  "ats": "workable",
+  "slug": "carbonclean",
+  "name": "Carbon Clean",
+  "india_jobs": 3,
+  "total_jobs": 3
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "carousellgroup",
+  "name": "Carousell Group",
+  "india_jobs": 3,
+  "total_jobs": 83
+ },
+ {
+  "ats": "ashby",
+  "slug": "cerebras",
+  "name": "Cerebras",
+  "india_jobs": 3,
+  "total_jobs": 105
+ },
+ {
+  "ats": "ashby",
+  "slug": "cognition",
+  "name": "Cognition",
+  "india_jobs": 3,
+  "total_jobs": 108
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "coursera",
+  "name": "Coursera",
+  "india_jobs": 3,
+  "total_jobs": 34
+ },
+ {
+  "ats": "workable",
+  "slug": "d2b-1",
+  "name": "D2B",
+  "india_jobs": 3,
+  "total_jobs": 494
+ },
+ {
+  "ats": "workable",
+  "slug": "datacom1",
+  "name": "Datacom",
+  "india_jobs": 3,
+  "total_jobs": 176
+ },
+ {
+  "ats": "ashby",
+  "slug": "Diagrid",
+  "name": "Diagrid",
+  "india_jobs": 3,
+  "total_jobs": 7
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "earnin",
+  "name": "EarnIn",
+  "india_jobs": 3,
+  "total_jobs": 27
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "easyship",
+  "name": "Easyship",
+  "india_jobs": 3,
+  "total_jobs": 19
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "edb",
+  "name": "EDB",
+  "india_jobs": 3,
+  "total_jobs": 37
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "eltropyinc",
+  "name": "Eltropy Inc.",
+  "india_jobs": 3,
+  "total_jobs": 8
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Entain",
+  "name": "Entain",
+  "india_jobs": 3,
+  "total_jobs": 295
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "envoyglobalinc",
+  "name": "Envoy Global, Inc.",
+  "india_jobs": 3,
+  "total_jobs": 18
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "epickids",
+  "name": "Epic Kids Inc.",
+  "india_jobs": 3,
+  "total_jobs": 9
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Ergomed",
+  "name": "Ergomed",
+  "india_jobs": 3,
+  "total_jobs": 93
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "esri",
+  "name": "Esri",
+  "india_jobs": 3,
+  "total_jobs": 466
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "expeditors",
+  "name": "Expeditors",
+  "india_jobs": 3,
+  "total_jobs": 539
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "falconx",
+  "name": "FalconX",
+  "india_jobs": 3,
+  "total_jobs": 16
+ },
+ {
+  "ats": "workable",
+  "slug": "flosum",
+  "name": "Flosum",
+  "india_jobs": 3,
+  "total_jobs": 129
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "fourkites",
+  "name": "FourKites",
+  "india_jobs": 3,
+  "total_jobs": 9
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "gallup",
+  "name": "Gallup",
+  "india_jobs": 3,
+  "total_jobs": 27
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "gatherai",
+  "name": "Gather AI",
+  "india_jobs": 3,
+  "total_jobs": 5
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "GhobashGroup",
+  "name": "Ghobash Group",
+  "india_jobs": 3,
+  "total_jobs": 158
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "hackerrank",
+  "name": "HackerRank",
+  "india_jobs": 3,
+  "total_jobs": 28
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "instahyre",
+  "name": "Instahyre",
+  "india_jobs": 3,
+  "total_jobs": 3
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "ionq",
+  "name": "IonQ",
+  "india_jobs": 3,
+  "total_jobs": 100
+ },
+ {
+  "ats": "workable",
+  "slug": "irth-solutions",
+  "name": "Irth Solutions",
+  "india_jobs": 3,
+  "total_jobs": 30
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "komodohealth",
+  "name": "Komodo Health",
+  "india_jobs": 3,
+  "total_jobs": 20
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "minio",
+  "name": "MinIO",
+  "india_jobs": 3,
+  "total_jobs": 47
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "momentumfinancialservicesgroup",
+  "name": "Momentum Financial Services Group",
+  "india_jobs": 3,
+  "total_jobs": 19
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "MountfitchetGroup",
+  "name": "Mountfitchet Group",
+  "india_jobs": 3,
+  "total_jobs": 50
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "netdocuments",
+  "name": "NetDocuments",
+  "india_jobs": 3,
+  "total_jobs": 15
+ },
+ {
+  "ats": "ashby",
+  "slug": "niural",
+  "name": "Niural",
+  "india_jobs": 3,
+  "total_jobs": 28
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "northpointtechnology",
+  "name": "North Point Technology",
+  "india_jobs": 3,
+  "total_jobs": 114
+ },
+ {
+  "ats": "recruitee",
+  "slug": "o2h",
+  "name": "o2h Group",
+  "india_jobs": 3,
+  "total_jobs": 4
+ },
+ {
+  "ats": "workable",
+  "slug": "osa",
+  "name": "Outsourcing Advantage",
+  "india_jobs": 3,
+  "total_jobs": 47
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "pingidentity",
+  "name": "Ping Identity",
+  "india_jobs": 3,
+  "total_jobs": 69
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "plative",
+  "name": "Plative",
+  "india_jobs": 3,
+  "total_jobs": 16
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "precisionaq",
+  "name": "Precision AQ",
+  "india_jobs": 3,
+  "total_jobs": 42
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "roku",
+  "name": "Roku",
+  "india_jobs": 3,
+  "total_jobs": 87
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "rtbhouse",
+  "name": "RTB House",
+  "india_jobs": 3,
+  "total_jobs": 58
+ },
+ {
+  "ats": "workable",
+  "slug": "scalesource-1",
+  "name": "Scalesource",
+  "india_jobs": 3,
+  "total_jobs": 78
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "securly13",
+  "name": "Securly",
+  "india_jobs": 3,
+  "total_jobs": 10
+ },
+ {
+  "ats": "workable",
+  "slug": "serko-ltd",
+  "name": "Serko Ltd",
+  "india_jobs": 3,
+  "total_jobs": 16
+ },
+ {
+  "ats": "workable",
+  "slug": "shield-1",
+  "name": "Shield",
+  "india_jobs": 3,
+  "total_jobs": 16
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "singlestore-linkedin",
+  "name": "SingleStore-LinkedIn",
+  "india_jobs": 3,
+  "total_jobs": 27
+ },
+ {
+  "ats": "ashby",
+  "slug": "socure",
+  "name": "Socure",
+  "india_jobs": 3,
+  "total_jobs": 80
+ },
+ {
+  "ats": "workable",
+  "slug": "spt-labtech",
+  "name": "SPT Labtech",
+  "india_jobs": 3,
+  "total_jobs": 20
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "startree",
+  "name": "StarTree",
+  "india_jobs": 3,
+  "total_jobs": 5
+ },
+ {
+  "ats": "workable",
+  "slug": "surglobal",
+  "name": "Sur",
+  "india_jobs": 3,
+  "total_jobs": 81
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "taketwo",
+  "name": "Take-Two Interactive Software, Inc.",
+  "india_jobs": 3,
+  "total_jobs": 33
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "tamara",
+  "name": "Tamara",
+  "india_jobs": 3,
+  "total_jobs": 36
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "TelefonicaTech",
+  "name": "Telefonica Tech",
+  "india_jobs": 3,
+  "total_jobs": 44
+ },
+ {
+  "ats": "workable",
+  "slug": "teleport-careers",
+  "name": "Teleport",
+  "india_jobs": 3,
+  "total_jobs": 60
+ },
+ {
+  "ats": "workable",
+  "slug": "tiger-analytics",
+  "name": "Tiger Analytics",
+  "india_jobs": 3,
+  "total_jobs": 225
+ },
+ {
+  "ats": "lever-eu",
+  "slug": "tomtom",
+  "name": "TomTom",
+  "india_jobs": 3,
+  "total_jobs": 27
+ },
+ {
+  "ats": "workable",
+  "slug": "tciscareers",
+  "name": "transcosmos (TCIS)",
+  "india_jobs": 3,
+  "total_jobs": 14
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "trivelta",
+  "name": "Trivelta",
+  "india_jobs": 3,
+  "total_jobs": 6
+ },
+ {
+  "ats": "workable",
+  "slug": "v4c",
+  "name": "V4C.ai",
+  "india_jobs": 3,
+  "total_jobs": 19
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "VariosystemsAG",
+  "name": "Variosystems AG",
+  "india_jobs": 3,
+  "total_jobs": 49
+ },
+ {
+  "ats": "workable",
+  "slug": "velsera",
+  "name": "Velsera",
+  "india_jobs": 3,
+  "total_jobs": 7
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "verantos",
+  "name": "Verantos",
+  "india_jobs": 3,
+  "total_jobs": 8
+ },
+ {
+  "ats": "lever",
+  "slug": "wahed.com",
+  "name": "Wahed.Com",
+  "india_jobs": 3,
+  "total_jobs": 18
+ },
+ {
+  "ats": "ashby",
+  "slug": "Wonderful",
+  "name": "Wonderful",
+  "india_jobs": 3,
+  "total_jobs": 134
+ },
+ {
+  "ats": "workable",
+  "slug": "accurant",
+  "name": "Accurant International",
+  "india_jobs": 2,
+  "total_jobs": 11
+ },
+ {
+  "ats": "lever",
+  "slug": "achievers",
+  "name": "Achievers",
+  "india_jobs": 2,
+  "total_jobs": 15
+ },
+ {
+  "ats": "workable",
+  "slug": "al-jomaih-energy-and-water",
+  "name": "Al Jomaih Energy and Water",
+  "india_jobs": 2,
+  "total_jobs": 28
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "alpaca",
+  "name": "Alpaca",
+  "india_jobs": 2,
+  "total_jobs": 68
+ },
+ {
+  "ats": "ashby",
+  "slug": "ambient.ai",
+  "name": "Ambient.Ai",
+  "india_jobs": 2,
+  "total_jobs": 27
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "anydesk",
+  "name": "AnyDesk",
+  "india_jobs": 2,
+  "total_jobs": 15
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "atlasxhm",
+  "name": "Atlas HXM",
+  "india_jobs": 2,
+  "total_jobs": 19
+ },
+ {
+  "ats": "ashby",
+  "slug": "axelera",
+  "name": "Axelera",
+  "india_jobs": 2,
+  "total_jobs": 16
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "backblaze",
+  "name": "Backblaze External Website",
+  "india_jobs": 2,
+  "total_jobs": 34
+ },
+ {
+  "ats": "workable",
+  "slug": "bassett-healthcare-network",
+  "name": "Bassett Healthcare Network",
+  "india_jobs": 2,
+  "total_jobs": 59
+ },
+ {
+  "ats": "workable",
+  "slug": "bbgc",
+  "name": "BBGC",
+  "india_jobs": 2,
+  "total_jobs": 27
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "beelinemedicines",
+  "name": "Beeline Medicines",
+  "india_jobs": 2,
+  "total_jobs": 26
+ },
+ {
+  "ats": "ashby",
+  "slug": "billups",
+  "name": "Billups",
+  "india_jobs": 2,
+  "total_jobs": 14
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "castaigroupinc",
+  "name": "Cast AI",
+  "india_jobs": 2,
+  "total_jobs": 31
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "chainguard",
+  "name": "Chainguard",
+  "india_jobs": 2,
+  "total_jobs": 104
+ },
+ {
+  "ats": "ashby",
+  "slug": "claritypay",
+  "name": "Claritypay",
+  "india_jobs": 2,
+  "total_jobs": 16
+ },
+ {
+  "ats": "workable",
+  "slug": "climate-catalyst-1",
+  "name": "Climate Catalyst",
+  "india_jobs": 2,
+  "total_jobs": 2
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "coeo",
+  "name": "Coeo (Website)",
+  "india_jobs": 2,
+  "total_jobs": 4
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "crashplan",
+  "name": "CrashPlan",
+  "india_jobs": 2,
+  "total_jobs": 3
+ },
+ {
+  "ats": "workable",
+  "slug": "crewai",
+  "name": "CrewAI",
+  "india_jobs": 2,
+  "total_jobs": 17
+ },
+ {
+  "ats": "lever",
+  "slug": "crypto",
+  "name": "Crypto.com",
+  "india_jobs": 2,
+  "total_jobs": 90
+ },
+ {
+  "ats": "lever-eu",
+  "slug": "csmcy",
+  "name": "Csmcy",
+  "india_jobs": 2,
+  "total_jobs": 202
+ },
+ {
+  "ats": "workable",
+  "slug": "d-ploy",
+  "name": "D-ploy",
+  "india_jobs": 2,
+  "total_jobs": 119
+ },
+ {
+  "ats": "recruitee",
+  "slug": "deephealth",
+  "name": "DeepHealth",
+  "india_jobs": 2,
+  "total_jobs": 30
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "devrev",
+  "name": "DevRev",
+  "india_jobs": 2,
+  "total_jobs": 2
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "dotmatics",
+  "name": "Dotmatics",
+  "india_jobs": 2,
+  "total_jobs": 43
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "dragos",
+  "name": "Dragos",
+  "india_jobs": 2,
+  "total_jobs": 64
+ },
+ {
+  "ats": "ashby",
+  "slug": "dualentry",
+  "name": "Dualentry",
+  "india_jobs": 2,
+  "total_jobs": 67
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "ebanx",
+  "name": "Ebanx",
+  "india_jobs": 2,
+  "total_jobs": 40
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "episodesixlinkedin",
+  "name": "Episode Six US",
+  "india_jobs": 2,
+  "total_jobs": 20
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "fastly",
+  "name": "Fastly",
+  "india_jobs": 2,
+  "total_jobs": 53
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "feverup",
+  "name": "FeverUp",
+  "india_jobs": 2,
+  "total_jobs": 598
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "figma",
+  "name": "Figma",
+  "india_jobs": 2,
+  "total_jobs": 147
+ },
+ {
+  "ats": "workable",
+  "slug": "flatgigs",
+  "name": "Flatgigs",
+  "india_jobs": 2,
+  "total_jobs": 25
+ },
+ {
+  "ats": "recruitee",
+  "slug": "framestore",
+  "name": "Framestore",
+  "india_jobs": 2,
+  "total_jobs": 25
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "genea",
+  "name": "Genea",
+  "india_jobs": 2,
+  "total_jobs": 9
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "godaddy",
+  "name": "GoDaddy",
+  "india_jobs": 2,
+  "total_jobs": 25
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "goguardian",
+  "name": "GoGuardian",
+  "india_jobs": 2,
+  "total_jobs": 8
+ },
+ {
+  "ats": "ashby",
+  "slug": "goodstack",
+  "name": "Goodstack",
+  "india_jobs": 2,
+  "total_jobs": 12
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "harborglobal",
+  "name": "Harbor",
+  "india_jobs": 2,
+  "total_jobs": 30
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "hearcomin",
+  "name": "Hear.com IN",
+  "india_jobs": 2,
+  "total_jobs": 2
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "HelloKindred",
+  "name": "HelloKindred",
+  "india_jobs": 2,
+  "total_jobs": 53
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "wehrtyou",
+  "name": "Hudson River Trading",
+  "india_jobs": 2,
+  "total_jobs": 86
+ },
+ {
+  "ats": "ashby",
+  "slug": "hyde",
+  "name": "Hyde",
+  "india_jobs": 2,
+  "total_jobs": 6
+ },
+ {
+  "ats": "ashby",
+  "slug": "jellyfishcareers",
+  "name": "Jellyfish",
+  "india_jobs": 2,
+  "total_jobs": 50
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Keenfinity",
+  "name": "Keenfinity",
+  "india_jobs": 2,
+  "total_jobs": 123
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "kerv",
+  "name": "Kerv",
+  "india_jobs": 2,
+  "total_jobs": 5
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Lesaffre",
+  "name": "Lesaffre",
+  "india_jobs": 2,
+  "total_jobs": 191
+ },
+ {
+  "ats": "lever-eu",
+  "slug": "lionbridge",
+  "name": "Lionbridge",
+  "india_jobs": 2,
+  "total_jobs": 14
+ },
+ {
+  "ats": "ashby",
+  "slug": "litellm",
+  "name": "Litellm",
+  "india_jobs": 2,
+  "total_jobs": 17
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Loram1",
+  "name": "Loram",
+  "india_jobs": 2,
+  "total_jobs": 25
+ },
+ {
+  "ats": "workable",
+  "slug": "lucidya",
+  "name": "Lucidya",
+  "india_jobs": 2,
+  "total_jobs": 51
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "lumimeds",
+  "name": "Lumimeds",
+  "india_jobs": 2,
+  "total_jobs": 28
+ },
+ {
+  "ats": "workable",
+  "slug": "luxasia",
+  "name": "Luxasia",
+  "india_jobs": 2,
+  "total_jobs": 180
+ },
+ {
+  "ats": "workable",
+  "slug": "matar-al-baqmi",
+  "name": "Matar Al Baqmi Holding Company",
+  "india_jobs": 2,
+  "total_jobs": 43
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Medfar",
+  "name": "Medfar",
+  "india_jobs": 2,
+  "total_jobs": 27
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "mintel",
+  "name": "Mintel",
+  "india_jobs": 2,
+  "total_jobs": 27
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Mirantis",
+  "name": "Mirantis",
+  "india_jobs": 2,
+  "total_jobs": 93
+ },
+ {
+  "ats": "ashby",
+  "slug": "mistral.ai",
+  "name": "Mistral.Ai",
+  "india_jobs": 2,
+  "total_jobs": 274
+ },
+ {
+  "ats": "workable",
+  "slug": "mpsolutions",
+  "name": "MP Solutions Ltd.",
+  "india_jobs": 2,
+  "total_jobs": 72
+ },
+ {
+  "ats": "ashby",
+  "slug": "neara",
+  "name": "Neara",
+  "india_jobs": 2,
+  "total_jobs": 42
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "newsweek",
+  "name": "Newsweek",
+  "india_jobs": 2,
+  "total_jobs": 26
+ },
+ {
+  "ats": "ashby",
+  "slug": "notion",
+  "name": "Notion",
+  "india_jobs": 2,
+  "total_jobs": 170
+ },
+ {
+  "ats": "ashby",
+  "slug": "onhires",
+  "name": "Onhires",
+  "india_jobs": 2,
+  "total_jobs": 39
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "orcasecurity",
+  "name": "Orca Security",
+  "india_jobs": 2,
+  "total_jobs": 14
+ },
+ {
+  "ats": "ashby",
+  "slug": "oscilar",
+  "name": "Oscilar",
+  "india_jobs": 2,
+  "total_jobs": 23
+ },
+ {
+  "ats": "workable",
+  "slug": "peoplecert",
+  "name": "Peoplecert",
+  "india_jobs": 2,
+  "total_jobs": 93
+ },
+ {
+  "ats": "lever",
+  "slug": "pocketfm",
+  "name": "Pocket FM",
+  "india_jobs": 2,
+  "total_jobs": 11
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "pointwild",
+  "name": "Point Wild",
+  "india_jobs": 2,
+  "total_jobs": 2
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "prathaminternational",
+  "name": "Pratham International",
+  "india_jobs": 2,
+  "total_jobs": 3
+ },
+ {
+  "ats": "ashby",
+  "slug": "qlub",
+  "name": "Qlub",
+  "india_jobs": 2,
+  "total_jobs": 27
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "quantiq",
+  "name": "Quantiq",
+  "india_jobs": 2,
+  "total_jobs": 11
+ },
+ {
+  "ats": "ashby",
+  "slug": "Redis",
+  "name": "Redis",
+  "india_jobs": 2,
+  "total_jobs": 29
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "currenciesdirect",
+  "name": "Redpin",
+  "india_jobs": 2,
+  "total_jobs": 8
+ },
+ {
+  "ats": "lever",
+  "slug": "repurposeglobal",
+  "name": "Repurposeglobal",
+  "india_jobs": 2,
+  "total_jobs": 16
+ },
+ {
+  "ats": "workable",
+  "slug": "rhondos-inc",
+  "name": "RHONDOS Inc",
+  "india_jobs": 2,
+  "total_jobs": 32
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "rockstargames",
+  "name": "Rockstar Games",
+  "india_jobs": 2,
+  "total_jobs": 15
+ },
+ {
+  "ats": "workable",
+  "slug": "rollingarrays-tech",
+  "name": "Rolling Arrays Technologies",
+  "india_jobs": 2,
+  "total_jobs": 2
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "samainc",
+  "name": "Sama",
+  "india_jobs": 2,
+  "total_jobs": 3
+ },
+ {
+  "ats": "ashby",
+  "slug": "secfix",
+  "name": "Secfix",
+  "india_jobs": 2,
+  "total_jobs": 18
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "shipbobinc",
+  "name": "ShipBob, Inc.",
+  "india_jobs": 2,
+  "total_jobs": 57
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Shippeo",
+  "name": "Shippeo",
+  "india_jobs": 2,
+  "total_jobs": 5
+ },
+ {
+  "ats": "recruitee",
+  "slug": "skycellag",
+  "name": "SkyCell AG",
+  "india_jobs": 2,
+  "total_jobs": 8
+ },
+ {
+  "ats": "ashby",
+  "slug": "smallest",
+  "name": "Smallest.ai",
+  "india_jobs": 2,
+  "total_jobs": 2
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "sonatus",
+  "name": "Sonatus",
+  "india_jobs": 2,
+  "total_jobs": 17
+ },
+ {
+  "ats": "lever",
+  "slug": "sycurio",
+  "name": "Sycurio",
+  "india_jobs": 2,
+  "total_jobs": 4
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "synerg",
+  "name": "Syner-G",
+  "india_jobs": 2,
+  "total_jobs": 46
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "taboola",
+  "name": "Taboola",
+  "india_jobs": 2,
+  "total_jobs": 30
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "talkdesk2",
+  "name": "Talkdesk",
+  "india_jobs": 2,
+  "total_jobs": 40
+ },
+ {
+  "ats": "workable",
+  "slug": "teamified",
+  "name": "Teamified",
+  "india_jobs": 2,
+  "total_jobs": 22
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "teikametrics",
+  "name": "Teikametrics",
+  "india_jobs": 2,
+  "total_jobs": 9
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "telnyx54",
+  "name": "Telnyx",
+  "india_jobs": 2,
+  "total_jobs": 55
+ },
+ {
+  "ats": "ashby",
+  "slug": "temporal",
+  "name": "Temporal",
+  "india_jobs": 2,
+  "total_jobs": 90
+ },
+ {
+  "ats": "ashby",
+  "slug": "tessera-labs",
+  "name": "Tessera Labs",
+  "india_jobs": 2,
+  "total_jobs": 38
+ },
+ {
+  "ats": "workable",
+  "slug": "v2-ai",
+  "name": "V2 AI",
+  "india_jobs": 2,
+  "total_jobs": 12
+ },
+ {
+  "ats": "workable",
+  "slug": "visit",
+  "name": "Visit.org",
+  "india_jobs": 2,
+  "total_jobs": 63
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "waymo",
+  "name": "Waymo",
+  "india_jobs": 2,
+  "total_jobs": 355
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Wizikey",
+  "name": "Wizikey",
+  "india_jobs": 2,
+  "total_jobs": 2
+ },
+ {
+  "ats": "lever",
+  "slug": "Yassir",
+  "name": "Yassir",
+  "india_jobs": 2,
+  "total_jobs": 120
+ },
+ {
+  "ats": "workable",
+  "slug": "zifo",
+  "name": "Zifo",
+  "india_jobs": 2,
+  "total_jobs": 33
+ },
+ {
+  "ats": "workable",
+  "slug": "zyte",
+  "name": "Zyte",
+  "india_jobs": 2,
+  "total_jobs": 22
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "2k",
+  "name": "2K",
+  "india_jobs": 1,
+  "total_jobs": 81
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "5ca",
+  "name": "5CA",
+  "india_jobs": 1,
+  "total_jobs": 9
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Acumatica",
+  "name": "Acumatica",
+  "india_jobs": 1,
+  "total_jobs": 26
+ },
+ {
+  "ats": "workable",
+  "slug": "aerones",
+  "name": "Aerones",
+  "india_jobs": 1,
+  "total_jobs": 25
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "ajboggs",
+  "name": "AJ Boggs/ProPower",
+  "india_jobs": 1,
+  "total_jobs": 7
+ },
+ {
+  "ats": "ashby",
+  "slug": "amplitude",
+  "name": "Amplitude",
+  "india_jobs": 1,
+  "total_jobs": 48
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "anteriad",
+  "name": "Anteriad",
+  "india_jobs": 1,
+  "total_jobs": 8
+ },
+ {
+  "ats": "workable",
+  "slug": "aperture-london",
+  "name": "Aperture",
+  "india_jobs": 1,
+  "total_jobs": 40
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "appdirect",
+  "name": "AppDirect",
+  "india_jobs": 1,
+  "total_jobs": 37
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "onarchipelago",
+  "name": "Archipelago Analytics Inc.",
+  "india_jobs": 1,
+  "total_jobs": 3
+ },
+ {
+  "ats": "workable",
+  "slug": "arcsen",
+  "name": "Arcsen",
+  "india_jobs": 1,
+  "total_jobs": 19
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "arenaclub",
+  "name": "Arena Club",
+  "india_jobs": 1,
+  "total_jobs": 4
+ },
+ {
+  "ats": "ashby",
+  "slug": "atob",
+  "name": "Atob",
+  "india_jobs": 1,
+  "total_jobs": 7
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Averna1",
+  "name": "Averna",
+  "india_jobs": 1,
+  "total_jobs": 40
+ },
+ {
+  "ats": "ashby",
+  "slug": "avoca",
+  "name": "Avoca",
+  "india_jobs": 1,
+  "total_jobs": 10
+ },
+ {
+  "ats": "workable",
+  "slug": "awesomemotive",
+  "name": "Awesome Motive",
+  "india_jobs": 1,
+  "total_jobs": 3
+ },
+ {
+  "ats": "workable",
+  "slug": "azeus-convene",
+  "name": "Azeus Convene",
+  "india_jobs": 1,
+  "total_jobs": 53
+ },
+ {
+  "ats": "workable",
+  "slug": "beamng",
+  "name": "BeamNG GmbH",
+  "india_jobs": 1,
+  "total_jobs": 5
+ },
+ {
+  "ats": "recruitee",
+  "slug": "bitfinex",
+  "name": "Bitfinex",
+  "india_jobs": 1,
+  "total_jobs": 32
+ },
+ {
+  "ats": "workable",
+  "slug": "blast",
+  "name": "Blast",
+  "india_jobs": 1,
+  "total_jobs": 11
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "brave",
+  "name": "Brave",
+  "india_jobs": 1,
+  "total_jobs": 11
+ },
+ {
+  "ats": "workable",
+  "slug": "quistor",
+  "name": "Broadpin",
+  "india_jobs": 1,
+  "total_jobs": 43
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "bswiftindia",
+  "name": "bswift India",
+  "india_jobs": 1,
+  "total_jobs": 1
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "bugcrowd",
+  "name": "Bugcrowd",
+  "india_jobs": 1,
+  "total_jobs": 10
+ },
+ {
+  "ats": "workable",
+  "slug": "carazo-enterprise-sl",
+  "name": "Carazo Enterprise SL",
+  "india_jobs": 1,
+  "total_jobs": 65
+ },
+ {
+  "ats": "recruitee",
+  "slug": "castolin",
+  "name": "Castolin Eutectic",
+  "india_jobs": 1,
+  "total_jobs": 24
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "catawiki",
+  "name": "Catawiki",
+  "india_jobs": 1,
+  "total_jobs": 30
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "CAVISTA",
+  "name": "Cavista",
+  "india_jobs": 1,
+  "total_jobs": 8
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "celigo",
+  "name": "Celigo",
+  "india_jobs": 1,
+  "total_jobs": 13
+ },
+ {
+  "ats": "workable",
+  "slug": "cequens",
+  "name": "Cequens",
+  "india_jobs": 1,
+  "total_jobs": 12
+ },
+ {
+  "ats": "ashby",
+  "slug": "chainalysis-careers",
+  "name": "Chainalysis",
+  "india_jobs": 1,
+  "total_jobs": 54
+ },
+ {
+  "ats": "workable",
+  "slug": "itsacheckmate-dot-com",
+  "name": "Checkmate",
+  "india_jobs": 1,
+  "total_jobs": 3
+ },
+ {
+  "ats": "workable",
+  "slug": "chemin",
+  "name": "Chemin",
+  "india_jobs": 1,
+  "total_jobs": 123
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "cialfo",
+  "name": "Cialfo",
+  "india_jobs": 1,
+  "total_jobs": 2
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "cleo",
+  "name": "Cleo",
+  "india_jobs": 1,
+  "total_jobs": 15
+ },
+ {
+  "ats": "ashby",
+  "slug": "clipbook",
+  "name": "Clipbook",
+  "india_jobs": 1,
+  "total_jobs": 17
+ },
+ {
+  "ats": "workable",
+  "slug": "codeninjapk",
+  "name": "CodeNinja",
+  "india_jobs": 1,
+  "total_jobs": 13
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "convoso",
+  "name": "Convoso",
+  "india_jobs": 1,
+  "total_jobs": 5
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "CowbellCyber",
+  "name": "Cowbell Cyber Inc.",
+  "india_jobs": 1,
+  "total_jobs": 3
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "cresta",
+  "name": "Cresta",
+  "india_jobs": 1,
+  "total_jobs": 70
+ },
+ {
+  "ats": "ashby",
+  "slug": "darkroom",
+  "name": "Darkroom",
+  "india_jobs": 1,
+  "total_jobs": 37
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "acryldata",
+  "name": "DataHub",
+  "india_jobs": 1,
+  "total_jobs": 3
+ },
+ {
+  "ats": "ashby",
+  "slug": "Deepgram",
+  "name": "Deepgram",
+  "india_jobs": 1,
+  "total_jobs": 40
+ },
+ {
+  "ats": "ashby",
+  "slug": "delinea",
+  "name": "Delinea",
+  "india_jobs": 1,
+  "total_jobs": 72
+ },
+ {
+  "ats": "ashby",
+  "slug": "demandbase",
+  "name": "Demandbase",
+  "india_jobs": 1,
+  "total_jobs": 9
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "dominodatalab",
+  "name": "Domino",
+  "india_jobs": 1,
+  "total_jobs": 15
+ },
+ {
+  "ats": "lever",
+  "slug": "doola",
+  "name": "Doola",
+  "india_jobs": 1,
+  "total_jobs": 7
+ },
+ {
+  "ats": "ashby",
+  "slug": "duck-duck-go",
+  "name": "Duck Duck Go",
+  "india_jobs": 1,
+  "total_jobs": 8
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "duolingo",
+  "name": "Duolingo",
+  "india_jobs": 1,
+  "total_jobs": 55
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "EdviconInternational",
+  "name": "Edvicon International",
+  "india_jobs": 1,
+  "total_jobs": 1
+ },
+ {
+  "ats": "workable",
+  "slug": "eandd",
+  "name": "Elevate and Delegate",
+  "india_jobs": 1,
+  "total_jobs": 102
+ },
+ {
+  "ats": "ashby",
+  "slug": "emerald-ai",
+  "name": "Emerald Ai",
+  "india_jobs": 1,
+  "total_jobs": 10
+ },
+ {
+  "ats": "ashby",
+  "slug": "encord",
+  "name": "Encord",
+  "india_jobs": 1,
+  "total_jobs": 32
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "eqtpartners",
+  "name": "EQT Group",
+  "india_jobs": 1,
+  "total_jobs": 15
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "evolver",
+  "name": "Evolver",
+  "india_jobs": 1,
+  "total_jobs": 17
+ },
+ {
+  "ats": "ashby",
+  "slug": "exa",
+  "name": "Exa",
+  "india_jobs": 1,
+  "total_jobs": 78
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "extenteam",
+  "name": "Extenteam Client Roles",
+  "india_jobs": 1,
+  "total_jobs": 17
+ },
+ {
+  "ats": "ashby",
+  "slug": "fal-ai",
+  "name": "Fal Ai",
+  "india_jobs": 1,
+  "total_jobs": 50
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "financialtechnologypartners",
+  "name": "Financial Technology Partners",
+  "india_jobs": 1,
+  "total_jobs": 23
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "forwardnetworks",
+  "name": "Forward",
+  "india_jobs": 1,
+  "total_jobs": 20
+ },
+ {
+  "ats": "ashby",
+  "slug": "Fourier",
+  "name": "Fourier",
+  "india_jobs": 1,
+  "total_jobs": 4
+ },
+ {
+  "ats": "workable",
+  "slug": "fundingsocieties",
+  "name": "Funding Societies | Modalku Group",
+  "india_jobs": 1,
+  "total_jobs": 84
+ },
+ {
+  "ats": "ashby",
+  "slug": "GigaML",
+  "name": "GigaML",
+  "india_jobs": 1,
+  "total_jobs": 32
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "girleffect",
+  "name": "Girl Effect",
+  "india_jobs": 1,
+  "total_jobs": 3
+ },
+ {
+  "ats": "workable",
+  "slug": "goglobal",
+  "name": "GoGlobal",
+  "india_jobs": 1,
+  "total_jobs": 104
+ },
+ {
+  "ats": "workable",
+  "slug": "gomining",
+  "name": "GoMining",
+  "india_jobs": 1,
+  "total_jobs": 156
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "grafanalabs",
+  "name": "Grafana Labs",
+  "india_jobs": 1,
+  "total_jobs": 139
+ },
+ {
+  "ats": "ashby",
+  "slug": "gratia",
+  "name": "Gratia",
+  "india_jobs": 1,
+  "total_jobs": 5
+ },
+ {
+  "ats": "ashby",
+  "slug": "grvt",
+  "name": "Grvt",
+  "india_jobs": 1,
+  "total_jobs": 14
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "HarvardUniversity",
+  "name": "Harvard University",
+  "india_jobs": 1,
+  "total_jobs": 365
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "hasbro",
+  "name": "Hasbro",
+  "india_jobs": 1,
+  "total_jobs": 94
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "hootsuite",
+  "name": "Hootsuite",
+  "india_jobs": 1,
+  "total_jobs": 16
+ },
+ {
+  "ats": "ashby",
+  "slug": "hyphenate",
+  "name": "Hyphenate",
+  "india_jobs": 1,
+  "total_jobs": 15
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "vynamic",
+  "name": "Inizio Ignite | Vynamic",
+  "india_jobs": 1,
+  "total_jobs": 21
+ },
+ {
+  "ats": "ashby",
+  "slug": "interface-ai",
+  "name": "Interface Ai",
+  "india_jobs": 1,
+  "total_jobs": 20
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "IOTAGROUP",
+  "name": "IOTA GROUP",
+  "india_jobs": 1,
+  "total_jobs": 122
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "itd",
+  "name": "itD Tech",
+  "india_jobs": 1,
+  "total_jobs": 36
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "iterativehealth",
+  "name": "Iterative Health",
+  "india_jobs": 1,
+  "total_jobs": 56
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "just-global",
+  "name": "Just Global",
+  "india_jobs": 1,
+  "total_jobs": 2
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "karat",
+  "name": "Karat",
+  "india_jobs": 1,
+  "total_jobs": 11
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "kardfinancialinc",
+  "name": "Kard Financial, Inc.",
+  "india_jobs": 1,
+  "total_jobs": 4
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "kayzen",
+  "name": "Kayzen",
+  "india_jobs": 1,
+  "total_jobs": 12
+ },
+ {
+  "ats": "recruitee",
+  "slug": "kinly",
+  "name": "Kinly",
+  "india_jobs": 1,
+  "total_jobs": 35
+ },
+ {
+  "ats": "ashby",
+  "slug": "kognitos",
+  "name": "Kognitos",
+  "india_jobs": 1,
+  "total_jobs": 3
+ },
+ {
+  "ats": "ashby",
+  "slug": "kraken.com",
+  "name": "Kraken.Com",
+  "india_jobs": 1,
+  "total_jobs": 92
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "labelbox",
+  "name": "Labelbox",
+  "india_jobs": 1,
+  "total_jobs": 14
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "lastminutecom",
+  "name": "lastminute.com",
+  "india_jobs": 1,
+  "total_jobs": 16
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "liberis",
+  "name": "Liberis",
+  "india_jobs": 1,
+  "total_jobs": 26
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "lighthouse",
+  "name": "Lighthouse",
+  "india_jobs": 1,
+  "total_jobs": 33
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "listengagellc",
+  "name": "ListEngage, LLC",
+  "india_jobs": 1,
+  "total_jobs": 8
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "map",
+  "name": "MAP",
+  "india_jobs": 1,
+  "total_jobs": 36
+ },
+ {
+  "ats": "workable",
+  "slug": "measured",
+  "name": "Measured",
+  "india_jobs": 1,
+  "total_jobs": 4
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "menaconsultant",
+  "name": "MENA Consultant",
+  "india_jobs": 1,
+  "total_jobs": 50
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "mesh",
+  "name": "Mesh",
+  "india_jobs": 1,
+  "total_jobs": 22
+ },
+ {
+  "ats": "workable",
+  "slug": "mm-coaching-limited",
+  "name": "MM Coaching Limited",
+  "india_jobs": 1,
+  "total_jobs": 68
+ },
+ {
+  "ats": "lever-eu",
+  "slug": "mobileye",
+  "name": "Mobileye",
+  "india_jobs": 1,
+  "total_jobs": 174
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "moduscreate",
+  "name": "Modus Create",
+  "india_jobs": 1,
+  "total_jobs": 17
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "moloco",
+  "name": "Moloco",
+  "india_jobs": 1,
+  "total_jobs": 52
+ },
+ {
+  "ats": "workable",
+  "slug": "mozn-ai",
+  "name": "Mozn",
+  "india_jobs": 1,
+  "total_jobs": 22
+ },
+ {
+  "ats": "workable",
+  "slug": "nacrecapital",
+  "name": "Nacre Capital",
+  "india_jobs": 1,
+  "total_jobs": 18
+ },
+ {
+  "ats": "recruitee",
+  "slug": "newlawbusinessmodel",
+  "name": "New Law Business Model",
+  "india_jobs": 1,
+  "total_jobs": 3
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "highmetric",
+  "name": "NewRocket",
+  "india_jobs": 1,
+  "total_jobs": 34
+ },
+ {
+  "ats": "workable",
+  "slug": "niva-health-2",
+  "name": "NIVA Health",
+  "india_jobs": 1,
+  "total_jobs": 98
+ },
+ {
+  "ats": "ashby",
+  "slug": "novo",
+  "name": "Novo",
+  "india_jobs": 1,
+  "total_jobs": 3
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "nozominetworks",
+  "name": "Nozomi Networks",
+  "india_jobs": 1,
+  "total_jobs": 30
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "ocrolusinc",
+  "name": "Ocrolus Inc.",
+  "india_jobs": 1,
+  "total_jobs": 5
+ },
+ {
+  "ats": "workable",
+  "slug": "packtpublishing",
+  "name": "Packt",
+  "india_jobs": 1,
+  "total_jobs": 1
+ },
+ {
+  "ats": "workable",
+  "slug": "pairedrecruiting",
+  "name": "Paired",
+  "india_jobs": 1,
+  "total_jobs": 152
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "pantheonpublic",
+  "name": "Pantheon Ventures",
+  "india_jobs": 1,
+  "total_jobs": 10
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "patronusaiinc",
+  "name": "Patronus AI, Inc.",
+  "india_jobs": 1,
+  "total_jobs": 20
+ },
+ {
+  "ats": "ashby",
+  "slug": "paxos",
+  "name": "Paxos",
+  "india_jobs": 1,
+  "total_jobs": 25
+ },
+ {
+  "ats": "lever",
+  "slug": "penumbrainc",
+  "name": "Penumbrainc",
+  "india_jobs": 1,
+  "total_jobs": 78
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "phizenix",
+  "name": "Phizenix",
+  "india_jobs": 1,
+  "total_jobs": 16
+ },
+ {
+  "ats": "workable",
+  "slug": "pixelogicmedia",
+  "name": "Pixelogic Media Partners, LLC",
+  "india_jobs": 1,
+  "total_jobs": 31
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "hostanalytics",
+  "name": "Planful",
+  "india_jobs": 1,
+  "total_jobs": 9
+ },
+ {
+  "ats": "workable",
+  "slug": "platinum-list",
+  "name": "Platinumlist",
+  "india_jobs": 1,
+  "total_jobs": 14
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "praxisprecisionmedicines",
+  "name": "Praxis Precision Medicines, Inc.",
+  "india_jobs": 1,
+  "total_jobs": 140
+ },
+ {
+  "ats": "ashby",
+  "slug": "prelude",
+  "name": "Prelude",
+  "india_jobs": 1,
+  "total_jobs": 16
+ },
+ {
+  "ats": "recruitee",
+  "slug": "qualifyzegmbh",
+  "name": "Qualifyze GmbH",
+  "india_jobs": 1,
+  "total_jobs": 13
+ },
+ {
+  "ats": "ashby",
+  "slug": "Redesign Health",
+  "name": "Redesign Health",
+  "india_jobs": 1,
+  "total_jobs": 16
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "roller",
+  "name": "Roller",
+  "india_jobs": 1,
+  "total_jobs": 15
+ },
+ {
+  "ats": "ashby",
+  "slug": "Runbook",
+  "name": "Runbook",
+  "india_jobs": 1,
+  "total_jobs": 7
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "salesloft",
+  "name": "Salesloft",
+  "india_jobs": 1,
+  "total_jobs": 21
+ },
+ {
+  "ats": "workable",
+  "slug": "salvo-software",
+  "name": "Salvo Software",
+  "india_jobs": 1,
+  "total_jobs": 15
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "sandtechholdingslimited",
+  "name": "Sand Tech Holdings Limited",
+  "india_jobs": 1,
+  "total_jobs": 38
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "sandler",
+  "name": "Sandler",
+  "india_jobs": 1,
+  "total_jobs": 1
+ },
+ {
+  "ats": "workable",
+  "slug": "sangoma-3",
+  "name": "Sangoma",
+  "india_jobs": 1,
+  "total_jobs": 1
+ },
+ {
+  "ats": "ashby",
+  "slug": "sardine",
+  "name": "Sardine",
+  "india_jobs": 1,
+  "total_jobs": 40
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "scaleai",
+  "name": "Scale AI",
+  "india_jobs": 1,
+  "total_jobs": 161
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "seekout",
+  "name": "SeekOut",
+  "india_jobs": 1,
+  "total_jobs": 4
+ },
+ {
+  "ats": "ashby",
+  "slug": "sensor-tower",
+  "name": "Sensor Tower",
+  "india_jobs": 1,
+  "total_jobs": 74
+ },
+ {
+  "ats": "workable",
+  "slug": "seosherpa",
+  "name": "SEO Sherpa",
+  "india_jobs": 1,
+  "total_jobs": 5
+ },
+ {
+  "ats": "lever",
+  "slug": "shakudo",
+  "name": "Shakudo",
+  "india_jobs": 1,
+  "total_jobs": 8
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Silvaco1",
+  "name": "Silvaco",
+  "india_jobs": 1,
+  "total_jobs": 16
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "simpplr",
+  "name": "Simpplr",
+  "india_jobs": 1,
+  "total_jobs": 1
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "skillsoft",
+  "name": "Skillsoft",
+  "india_jobs": 1,
+  "total_jobs": 10
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "smartlyio",
+  "name": "Smartly",
+  "india_jobs": 1,
+  "total_jobs": 72
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "somfygroup",
+  "name": "SOMFY Group",
+  "india_jobs": 1,
+  "total_jobs": 144
+ },
+ {
+  "ats": "lever",
+  "slug": "spotify",
+  "name": "Spotify",
+  "india_jobs": 1,
+  "total_jobs": 90
+ },
+ {
+  "ats": "ashby",
+  "slug": "Spoton",
+  "name": "Spoton",
+  "india_jobs": 1,
+  "total_jobs": 68
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "springboardmentors",
+  "name": "Springboard",
+  "india_jobs": 1,
+  "total_jobs": 9
+ },
+ {
+  "ats": "workable",
+  "slug": "steer-health",
+  "name": "Steer Health",
+  "india_jobs": 1,
+  "total_jobs": 5
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "stratainformationgroup",
+  "name": "Strata Information Group",
+  "india_jobs": 1,
+  "total_jobs": 9
+ },
+ {
+  "ats": "workable",
+  "slug": "centralapp",
+  "name": "Stride",
+  "india_jobs": 1,
+  "total_jobs": 7
+ },
+ {
+  "ats": "ashby",
+  "slug": "summation",
+  "name": "Summation",
+  "india_jobs": 1,
+  "total_jobs": 7
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "supplyhouse",
+  "name": "SupplyHouse.com",
+  "india_jobs": 1,
+  "total_jobs": 26
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "systemiq",
+  "name": "Systemiq",
+  "india_jobs": 1,
+  "total_jobs": 13
+ },
+ {
+  "ats": "workable",
+  "slug": "talentgratorjobs",
+  "name": "Talentgrator",
+  "india_jobs": 1,
+  "total_jobs": 30
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "talonone",
+  "name": "Talon.One",
+  "india_jobs": 1,
+  "total_jobs": 29
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "linkedinjobs",
+  "name": "Talon.One LinkedIn",
+  "india_jobs": 1,
+  "total_jobs": 27
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "teads1",
+  "name": "Teads",
+  "india_jobs": 1,
+  "total_jobs": 45
+ },
+ {
+  "ats": "workable",
+  "slug": "terabase-energy",
+  "name": "Terabase Energy",
+  "india_jobs": 1,
+  "total_jobs": 56
+ },
+ {
+  "ats": "workable",
+  "slug": "ciff",
+  "name": "The Children's Investment Fund Foundation",
+  "india_jobs": 1,
+  "total_jobs": 8
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "thetradedesk",
+  "name": "The Trade Desk",
+  "india_jobs": 1,
+  "total_jobs": 133
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "thoropass",
+  "name": "Thoropass",
+  "india_jobs": 1,
+  "total_jobs": 8
+ },
+ {
+  "ats": "workable",
+  "slug": "tjm-labs-1",
+  "name": "TJM Labs",
+  "india_jobs": 1,
+  "total_jobs": 11
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "TMSLLC",
+  "name": "TMS LLC",
+  "india_jobs": 1,
+  "total_jobs": 10
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "Tomra",
+  "name": "Tomra",
+  "india_jobs": 1,
+  "total_jobs": 174
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "toplegal",
+  "name": "top.legal",
+  "india_jobs": 1,
+  "total_jobs": 1
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "toradex",
+  "name": "Toradex",
+  "india_jobs": 1,
+  "total_jobs": 17
+ },
+ {
+  "ats": "recruitee",
+  "slug": "trackman",
+  "name": "Trackman A/S",
+  "india_jobs": 1,
+  "total_jobs": 36
+ },
+ {
+  "ats": "ashby",
+  "slug": "trm-labs",
+  "name": "Trm Labs",
+  "india_jobs": 1,
+  "total_jobs": 116
+ },
+ {
+  "ats": "lever",
+  "slug": "tryjeeves",
+  "name": "Tryjeeves",
+  "india_jobs": 1,
+  "total_jobs": 90
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "TurnitinLLC",
+  "name": "Turnitin, LLC",
+  "india_jobs": 1,
+  "total_jobs": 34
+ },
+ {
+  "ats": "workable",
+  "slug": "tyk-technologies",
+  "name": "Tyk Technologies",
+  "india_jobs": 1,
+  "total_jobs": 22
+ },
+ {
+  "ats": "lever",
+  "slug": "unlimit",
+  "name": "Unlimit",
+  "india_jobs": 1,
+  "total_jobs": 46
+ },
+ {
+  "ats": "workable",
+  "slug": "updraft",
+  "name": "Updraft",
+  "india_jobs": 1,
+  "total_jobs": 8
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "vercel",
+  "name": "Vercel",
+  "india_jobs": 1,
+  "total_jobs": 86
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "verifone",
+  "name": "Verifone",
+  "india_jobs": 1,
+  "total_jobs": 27
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "verve",
+  "name": "Verve",
+  "india_jobs": 1,
+  "total_jobs": 38
+ },
+ {
+  "ats": "lever",
+  "slug": "viseven",
+  "name": "Viseven",
+  "india_jobs": 1,
+  "total_jobs": 43
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "wallstreetprep",
+  "name": "Wall Street Prep",
+  "india_jobs": 1,
+  "total_jobs": 14
+ },
+ {
+  "ats": "workable",
+  "slug": "waterorg",
+  "name": "Water.org",
+  "india_jobs": 1,
+  "total_jobs": 2
+ },
+ {
+  "ats": "recruitee",
+  "slug": "wordbank",
+  "name": "Wordbank",
+  "india_jobs": 1,
+  "total_jobs": 4
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "workera",
+  "name": "Workera AI",
+  "india_jobs": 1,
+  "total_jobs": 3
+ },
+ {
+  "ats": "workable",
+  "slug": "commercial-lending",
+  "name": "World Business Lenders, LLC",
+  "india_jobs": 1,
+  "total_jobs": 44
+ },
+ {
+  "ats": "workable",
+  "slug": "writesonic",
+  "name": "Writesonic",
+  "india_jobs": 1,
+  "total_jobs": 2
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "xometryeurope",
+  "name": "Xometry Europe",
+  "india_jobs": 1,
+  "total_jobs": 46
+ },
+ {
+  "ats": "smartrecruiters",
+  "slug": "XPPower2",
+  "name": "XP Power",
+  "india_jobs": 1,
+  "total_jobs": 102
+ },
+ {
+  "ats": "ashby",
+  "slug": "zapier",
+  "name": "Zapier",
+  "india_jobs": 1,
+  "total_jobs": 8
+ },
+ {
+  "ats": "lever",
+  "slug": "zurichinstruments",
+  "name": "Zurichinstruments",
+  "india_jobs": 1,
+  "total_jobs": 9
+ },
+ {
+  "ats": "greenhouse",
+  "slug": "zyngaearlycareers",
+  "name": "Zynga Early",
+  "india_jobs": 1,
+  "total_jobs": 12
+ }
+]

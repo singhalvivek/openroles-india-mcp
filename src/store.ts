@@ -1,0 +1,556 @@
+/**
+ * The index, in Postgres: every India job posted in the last 90 days, open or closed, with the
+ * fields src/extract.ts works out when a job is saved; each board's company boilerplate, stored
+ * once; the company list's read status; and refresh runs. Search queries are in src/search.ts.
+ */
+import { openDb, type Db, type Row } from "./db.ts";
+import {
+  boardBoilerplate,
+  boardKey,
+  boilerTest,
+  extract,
+  splitText,
+  type Extracted,
+  type IsBoiler,
+  type Level,
+} from "./extract.ts";
+import { canonicalCity } from "./india.ts";
+import { experienceText, isoOf, placeFilters, search, summary, SUMMARY_COLUMNS, terms, type JobSummary, type SearchFilter, type SearchResult } from "./search.ts";
+import type { AtsId, Board, Job, Workplace } from "./types.ts";
+
+/** Jobs posted (or, where a board gives no date, first seen) longer ago than this are dropped. */
+export const KEEP_DAYS = 90;
+const DAY = 86_400_000;
+export const windowStart = (now: Date) => new Date(now.getTime() - KEEP_DAYS * DAY);
+/** Is a job recent enough to keep? A job with no posting date counts from when it was first seen. */
+export const inWindow = (publishedAt: string | null, firstSeen: string, now: Date) => Date.parse(publishedAt ?? firstSeen) >= windowStart(now).getTime();
+
+const SCHEMA_VERSION = 1;
+/** The board name under which paragraphs common to many boards are kept. */
+const COMMON = "*";
+
+const SCHEMA = `
+create table if not exists schema_info (version integer not null);
+create table if not exists companies (
+  ats text not null, slug text not null, name text not null,
+  india_jobs integer not null default 0, total_jobs integer not null default 0,
+  checked_at timestamptz, error text,
+  primary key (ats, slug));
+create table if not exists jobs (
+  id text primary key, ats text not null, slug text not null, company text not null, title text not null,
+  location text not null, cities text[] not null, department text, seniority text, salary text,
+  -- As the board sent them; the rules read them, so they are kept for reading again.
+  board_workplace text, board_employment_type text,
+  -- Worked out by the rules (src/extract.ts), each with the rule that produced it.
+  workplace text, workplace_source text, employment_type text,
+  level text, level_source text, exp_min real, exp_max real, exp_source text,
+  roles text[] not null, related_roles text[] not null, tech boolean not null, role_source text,
+  skills text[] not null, skills_required text[] not null, skills_nice text[] not null, skills_text text not null,
+  has_headings boolean not null,
+  published_at timestamptz, first_seen timestamptz not null, last_seen timestamptz not null, closed_at timestamptz,
+  url text not null, apply_url text not null,
+  -- The posting as read; own_text and requirements leave the company's boilerplate out.
+  description text not null, own_text text not null, requirements text not null, preview text not null,
+  fold_key text not null, rules_version integer not null,
+  -- Searchable words: the whole job for finding matches, weighted title > skills > requirements >
+  -- rest, and each part for ranking. Company boilerplate is in none of them.
+  doc tsvector generated always as (
+    setweight(to_tsvector('english', title), 'A') || setweight(to_tsvector('english', skills_text), 'B') ||
+    setweight(to_tsvector('english', requirements), 'C') || setweight(to_tsvector('english', own_text), 'D')) stored,
+  title_tsv tsvector generated always as (to_tsvector('english', title)) stored,
+  req_tsv tsvector generated always as (to_tsvector('english', skills_text || ' ' || requirements)) stored,
+  own_tsv tsvector generated always as (to_tsvector('english', own_text)) stored);
+create index if not exists jobs_board on jobs (ats, slug);
+create index if not exists jobs_lower_id on jobs (lower(id));
+create index if not exists jobs_search on jobs using gin (doc);
+create index if not exists jobs_posted on jobs ((coalesce(published_at, first_seen)));
+create index if not exists jobs_first_seen on jobs (first_seen);
+create index if not exists jobs_closed on jobs (closed_at);
+create index if not exists jobs_cities on jobs using gin (cities);
+create index if not exists jobs_roles on jobs using gin (roles);
+create index if not exists jobs_related on jobs using gin (related_roles);
+create index if not exists jobs_skills on jobs using gin (skills);
+-- Each board's boilerplate paragraphs (board "ats/slug"), and those common to many boards (board "*").
+create table if not exists company_text (board text not null, paragraph text not null);
+create index if not exists company_text_board on company_text (board);
+create table if not exists runs (
+  id integer generated always as identity primary key, kind text not null,
+  started_at timestamptz not null, finished_at timestamptz not null, stats jsonb not null);
+`;
+
+const COLUMNS = [
+  "id", "ats", "slug", "company", "title", "location", "cities", "department", "seniority", "salary",
+  "board_workplace", "board_employment_type", "workplace", "workplace_source", "employment_type",
+  "level", "level_source", "exp_min", "exp_max", "exp_source", "roles", "related_roles", "tech", "role_source",
+  "skills", "skills_required", "skills_nice", "skills_text", "has_headings",
+  "published_at", "first_seen", "last_seen", "url", "apply_url",
+  "description", "own_text", "requirements", "preview", "fold_key", "rules_version",
+] as const;
+const KEEP_ON_UPDATE = new Set(["id", "ats", "slug", "first_seen"]);
+const UPSERT_SET = [...COLUMNS.filter((c) => !KEEP_ON_UPDATE.has(c)).map((c) => `${c} = excluded.${c}`), "closed_at = null"].join(", ");
+/** Rows per insert: 40 columns each, well under Postgres' 65,535 parameters. */
+const CHUNK = 100;
+
+const PREVIEW_CHARS = 240;
+/** A whole number for a LIMIT or OFFSET written into the SQL. */
+const int = (v: unknown, dflt: number) => (Number.isFinite(Number(v)) ? Math.max(0, Math.trunc(Number(v))) : dflt);
+
+/** A job as get_job shows it: the posting's own text and its company's text apart, with the fields read from it. */
+export interface JobView {
+  id: string;
+  ats: AtsId;
+  slug: string;
+  company: string;
+  title: string;
+  location: string;
+  cities: string[];
+  workplace: Workplace | null;
+  employment_type: string | null;
+  department: string | null;
+  level: Level | null;
+  experience: string | null;
+  experience_min: number | null;
+  experience_max: number | null;
+  roles: string[];
+  skills: { required: string[]; nice_to_have: string[]; mentioned: string[] };
+  salary: string | null;
+  published_at: string | null;
+  first_seen: string | null;
+  last_seen: string | null;
+  closed_at: string | null;
+  url: string;
+  apply_url: string;
+  /** The job's own text, in the posting's order. */
+  text: string;
+  /** Paragraphs the company repeats across its postings ("About us", benefits, notices). */
+  company_text: string;
+}
+
+export interface CompanySummary {
+  ats: AtsId;
+  slug: string;
+  name: string;
+  open_jobs: number;
+  latest_posted: string | null;
+  checked_at: string | null;
+  error: string | null;
+}
+
+export interface SyncResult {
+  added: number;
+  reopened: number;
+  closed: number;
+  open: number;
+}
+
+function jobOf(r: Row): Job {
+  return {
+    id: String(r.id),
+    ats: r.ats as AtsId,
+    slug: String(r.slug),
+    company: String(r.company),
+    title: String(r.title),
+    location: String(r.location),
+    cities: (r.cities as string[]) ?? [],
+    remote: r.workplace === "remote",
+    workplace: (r.board_workplace as Workplace | null) ?? null,
+    employment_type: (r.board_employment_type as string | null) ?? null,
+    department: (r.department as string | null) ?? null,
+    seniority: (r.seniority as string | null) ?? null,
+    experience_min: (r.exp_min as number | null) ?? null,
+    experience_max: (r.exp_max as number | null) ?? null,
+    salary: (r.salary as string | null) ?? null,
+    published_at: isoOf(r.published_at),
+    url: String(r.url),
+    apply_url: String(r.apply_url),
+    description: String(r.description),
+  };
+}
+
+export class Store {
+  #common: Set<string> | null = null;
+
+  private constructor(
+    readonly db: Db,
+    /** The clock every default "now" comes from; tests and the eval fix it. */
+    readonly now: () => Date,
+  ) {}
+
+  /** A Postgres URL, a PGlite folder, or ":memory:". */
+  static async open(target: string, opts: { now?: () => Date } = {}): Promise<Store> {
+    const db = await openDb(target);
+    try {
+      const [t] = await db.query(`select to_regclass('public.schema_info') as info, to_regclass('public.jobs') as jobs`);
+      if (t?.jobs && !t.info)
+        throw new Error("this database already has a jobs table from another schema (the prototype's?): use an empty database, or drop its tables first");
+      await db.exec(SCHEMA);
+      const [v] = await db.query<{ version: number }>(`select version from schema_info`);
+      if (!v) await db.query(`insert into schema_info (version) values ($1)`, [SCHEMA_VERSION]);
+      else if (v.version !== SCHEMA_VERSION) throw new Error(`database schema version ${v.version}, this code needs ${SCHEMA_VERSION}`);
+    } catch (e) {
+      await db.close();
+      throw e;
+    }
+    return new Store(db, opts.now ?? (() => new Date()));
+  }
+
+  // ---------- boilerplate ----------
+
+  /** Paragraphs common to many boards (equal-opportunity and privacy notices), as last worked out. */
+  private async common(db: Db = this.db): Promise<Set<string>> {
+    if (!this.#common) this.#common = new Set((await db.query(`select paragraph from company_text where board = $1`, [COMMON])).map((r) => String(r.paragraph)));
+    return this.#common;
+  }
+
+  /** Replaces the paragraphs common to many boards; boards synced from now on are read with them. */
+  async setCommonText(paragraphs: Set<string>) {
+    await this.db.tx(async (db) => {
+      await db.query(`delete from company_text where board = $1`, [COMMON]);
+      await insertText(db, COMMON, [...paragraphs]);
+    });
+    this.#common = new Set(paragraphs);
+  }
+
+  /** The boilerplate test for one board, from what is stored. */
+  private async boilerFor(board: string, db: Db = this.db): Promise<IsBoiler> {
+    const own = new Set((await db.query(`select paragraph from company_text where board = $1`, [board])).map((r) => String(r.paragraph)));
+    return boilerTest(new Map([[board, own]]), await this.common(db));
+  }
+
+  /** Descriptions of open jobs in the window, by board, leaving out the boards named. */
+  async descriptionsByBoard(except: Set<string> = new Set()): Promise<Map<string, string[]>> {
+    const rows = await this.db.query(
+      `select ats || '/' || slug as board, description from jobs where closed_at is null and coalesce(published_at, first_seen) >= $1::timestamptz`,
+      [windowStart(this.now()).toISOString()],
+    );
+    const out = new Map<string, string[]>();
+    for (const r of rows) {
+      const b = String(r.board);
+      if (!except.has(b)) out.set(b, [...(out.get(b) ?? []), String(r.description)]);
+    }
+    return out;
+  }
+
+  // ---------- writing ----------
+
+  private row(j: Job, x: Extracted, preview: string, firstSeen: string, now: string): unknown[] {
+    const v: Record<(typeof COLUMNS)[number], unknown> = {
+      id: j.id,
+      ats: j.ats,
+      slug: j.slug,
+      company: j.company,
+      title: j.title,
+      location: j.location,
+      cities: j.cities,
+      department: j.department,
+      seniority: j.seniority,
+      salary: j.salary,
+      board_workplace: j.workplace,
+      board_employment_type: j.employment_type,
+      workplace: x.workplace,
+      workplace_source: x.workplace_source,
+      employment_type: x.employment_type,
+      level: x.level,
+      level_source: x.level_source,
+      exp_min: x.exp_min,
+      exp_max: x.exp_max,
+      exp_source: x.exp_source,
+      roles: x.roles,
+      related_roles: x.related_roles,
+      tech: x.tech,
+      role_source: x.role_source,
+      skills: x.skills,
+      skills_required: x.skills_required,
+      skills_nice: x.skills_nice,
+      skills_text: x.skills.join(" "),
+      has_headings: x.has_headings,
+      published_at: j.published_at,
+      first_seen: firstSeen,
+      last_seen: now,
+      url: j.url,
+      apply_url: j.apply_url,
+      description: j.description,
+      own_text: x.own_text,
+      requirements: x.requirements,
+      preview,
+      fold_key: x.fold_key,
+      rules_version: x.rules_version,
+    };
+    return COLUMNS.map((c) => v[c] ?? null);
+  }
+
+  private async upsert(db: Db, rows: unknown[][]) {
+    for (let i = 0; i < rows.length; i += CHUNK) {
+      const chunk = rows.slice(i, i + CHUNK);
+      const params: unknown[] = [];
+      const values = chunk.map((r) => `(${r.map((v) => (params.push(v), `$${params.length}`)).join(",")})`);
+      await db.query(`insert into jobs (${COLUMNS.join(",")}) values ${values.join(",")} on conflict (id) do update set ${UPSERT_SET}`, params);
+    }
+  }
+
+  private prepare(j: Job, isBoiler: IsBoiler, firstSeen: string, now: string): unknown[] {
+    const x = extract(j, isBoiler);
+    const preview = splitText(boardKey(j), j.description, isBoiler).text.slice(0, PREVIEW_CHARS);
+    return this.row(j, x, preview, firstSeen, now);
+  }
+
+  /**
+   * A board's India jobs as just read: new ones are added, known ones updated (reopened if they
+   * had closed), and open ones no longer listed are closed. Jobs older than the window are dropped.
+   * The board's boilerplate is worked out from these jobs. Call only after a successful read.
+   */
+  async syncBoard(board: Board, jobs: Job[], total: number, now: Date = this.now()): Promise<SyncResult> {
+    const key = boardKey(board);
+    const nowIso = now.toISOString();
+    const result = await this.db.tx(async (db) => {
+      const prev = new Map(
+        (await db.query(`select id, closed_at, description, first_seen from jobs where ats = $1 and slug = $2`, [board.ats, board.slug])).map((r) => [String(r.id), r]),
+      );
+      const firstSeen = (j: Job) => isoOf(prev.get(j.id)?.first_seen) ?? nowIso;
+      // A job listed without its description (not fetched this time) keeps the one saved.
+      const kept = jobs
+        .filter((j) => inWindow(j.published_at, firstSeen(j), now))
+        .map((j) => ({ ...j, description: j.description || String(prev.get(j.id)?.description ?? "") }));
+      const own = boardBoilerplate(kept.map((j) => j.description));
+      const isBoiler = boilerTest(new Map([[key, own]]), await this.common(db));
+      await this.upsert(
+        db,
+        kept.map((j) => this.prepare(j, isBoiler, firstSeen(j), nowIso)),
+      );
+      await db.query(`delete from jobs where ats = $1 and slug = $2 and coalesce(published_at, first_seen) < $3::timestamptz`, [
+        board.ats,
+        board.slug,
+        windowStart(now).toISOString(),
+      ]);
+      const closed = await db.query(
+        `update jobs set closed_at = $3::timestamptz where ats = $1 and slug = $2 and closed_at is null and not (id = any($4::text[])) returning id`,
+        [board.ats, board.slug, nowIso, kept.map((j) => j.id)],
+      );
+      await db.query(`delete from company_text where board = $1`, [key]);
+      await insertText(db, key, [...own]);
+      await db.query(
+        `insert into companies (ats, slug, name, india_jobs, total_jobs, checked_at, error) values ($1, $2, $3, $4, $5, $6, null)
+         on conflict (ats, slug) do update set name = excluded.name, india_jobs = excluded.india_jobs, total_jobs = excluded.total_jobs,
+           checked_at = excluded.checked_at, error = null`,
+        [board.ats, board.slug, board.name, kept.length, total, nowIso],
+      );
+      return {
+        added: kept.filter((j) => !prev.has(j.id)).length,
+        reopened: kept.filter((j) => prev.get(j.id)?.closed_at).length,
+        closed: closed.length,
+        open: kept.length,
+      };
+    });
+    return result;
+  }
+
+  /** A board that could not be read keeps its jobs as they were. */
+  async boardError(board: Board, error: string, now: Date = this.now()) {
+    await this.db.query(
+      `insert into companies (ats, slug, name, checked_at, error) values ($1, $2, $3, $4, $5)
+       on conflict (ats, slug) do update set checked_at = excluded.checked_at, error = excluded.error`,
+      [board.ats, board.slug, board.name, now.toISOString(), error],
+    );
+  }
+
+  /** Saves one job read live, without touching the rest of its board. */
+  async saveJob(j: Job, now: Date = this.now()) {
+    const nowIso = now.toISOString();
+    await this.db.tx(async (db) => {
+      const [prev] = await db.query(`select description, first_seen from jobs where id = $1`, [j.id]);
+      const job = { ...j, description: j.description || String(prev?.description ?? "") };
+      await this.upsert(db, [this.prepare(job, await this.boilerFor(boardKey(j), db), isoOf(prev?.first_seen) ?? nowIso, nowIso)]);
+    });
+  }
+
+  /** Drops every job older than the window, open or closed, from boards still listed or not. */
+  async prune(now: Date = this.now()): Promise<number> {
+    const rows = await this.db.query(`delete from jobs where coalesce(published_at, first_seen) < $1::timestamptz returning id`, [windowStart(now).toISOString()]);
+    return rows.length;
+  }
+
+  async closeJob(id: string, now: Date = this.now()) {
+    await this.db.query(`update jobs set closed_at = $2::timestamptz where lower(id) = lower($1) and closed_at is null`, [id, now.toISOString()]);
+  }
+
+  // ---------- reading ----------
+
+  /** What a refresh reuses rather than fetching again: each saved job's description and full links. */
+  async savedJobs(board: Board): Promise<Map<string, { description: string; url: string; apply_url: string }>> {
+    const rows = await this.db.query(`select id, description, url, apply_url from jobs where ats = $1 and slug = $2`, [board.ats, board.slug]);
+    return new Map(rows.map((r) => [String(r.id), { description: String(r.description), url: String(r.url), apply_url: String(r.apply_url) }]));
+  }
+
+  /** One stored job as get_job shows it; ids match case-insensitively. */
+  async job(id: string): Promise<JobView | null> {
+    const [r] = await this.db.query(`select * from jobs where lower(id) = lower($1)`, [id]);
+    if (!r) return null;
+    return this.view(jobOf(r), { first_seen: isoOf(r.first_seen), last_seen: isoOf(r.last_seen), closed_at: isoOf(r.closed_at) });
+  }
+
+  /** A job (stored or read live) as get_job shows it, read with its board's stored boilerplate. */
+  async view(j: Job, seen: { first_seen: string | null; last_seen: string | null; closed_at: string | null } = { first_seen: null, last_seen: null, closed_at: null }): Promise<JobView> {
+    const isBoiler = await this.boilerFor(boardKey(j));
+    const x = extract(j, isBoiler);
+    const split = splitText(boardKey(j), j.description, isBoiler);
+    return {
+      id: j.id,
+      ats: j.ats,
+      slug: j.slug,
+      company: j.company,
+      title: j.title,
+      location: j.location,
+      cities: j.cities,
+      workplace: x.workplace,
+      employment_type: x.employment_type,
+      department: j.department,
+      level: x.level,
+      experience: experienceText(x.exp_min, x.exp_max),
+      experience_min: x.exp_min,
+      experience_max: x.exp_max,
+      roles: x.roles,
+      skills: {
+        required: x.skills_required,
+        nice_to_have: x.skills_nice,
+        mentioned: x.skills.filter((s) => !x.skills_required.includes(s) && !x.skills_nice.includes(s)),
+      },
+      salary: j.salary,
+      published_at: j.published_at,
+      ...seen,
+      url: j.url,
+      apply_url: j.apply_url,
+      text: split.text,
+      company_text: split.company_text,
+    };
+  }
+
+  search(f: SearchFilter): Promise<SearchResult> {
+    return search(this.db, f, this.now());
+  }
+
+  /** Jobs first seen, and jobs closed, since a moment, optionally narrowed like a search (every word must appear). */
+  async since(sinceIso: string, f: { query?: string; city?: string; company?: string; remote?: boolean; limit?: number }) {
+    const params: unknown[] = [];
+    const p = (v: unknown) => (params.push(v), `$${params.length}`);
+    const where = placeFilters(f, p).where;
+    const ts = terms(f.query);
+    if (ts.length) where.push(`doc @@ (${ts.map((t) => `phraseto_tsquery('english', ${p(t)}::text)`).join(" && ")})`);
+    const since = `${p(sinceIso)}::timestamptz`;
+    const limit = f.limit ?? 50;
+    const run = async (extra: string, order: string) => {
+      const cond = [...where, extra].join(" and ");
+      const [c] = await this.db.query(`select count(*) as n from jobs where ${cond}`, params);
+      const rows = await this.db.query(`select ${SUMMARY_COLUMNS} from jobs where ${cond} order by ${order} desc, id limit ${int(limit, 50)}`, params);
+      return { count: Number(c?.n ?? 0), jobs: rows.map(summary) };
+    };
+    return {
+      new: await run(`closed_at is null and first_seen >= ${since}`, "first_seen"),
+      closed: await run(`closed_at >= ${since}`, "closed_at"),
+    };
+  }
+
+  async companies(f: { query?: string; city?: string; ats?: AtsId; min_open_jobs?: number; limit?: number; offset?: number } = {}): Promise<{
+    total: number;
+    companies: CompanySummary[];
+  }> {
+    const params: unknown[] = [];
+    const p = (v: unknown) => (params.push(v), `$${params.length}`);
+    const jobCond = ["j.closed_at is null"];
+    if (f.city) {
+      const canon = canonicalCity(f.city);
+      jobCond.push(canon ? `${p(canon)}::text = any(j.cities)` : `j.location ilike ${p(`%${f.city.trim()}%`)}::text`);
+    }
+    const where: string[] = [];
+    if (f.query) where.push(`(c.name ilike ${p(`%${f.query.trim()}%`)}::text or c.slug ilike ${p(`%${f.query.trim().toLowerCase()}%`)}::text)`);
+    if (f.ats) where.push(`c.ats = ${p(f.ats)}::text`);
+    const min = p(f.min_open_jobs ?? 1);
+    const base = `select c.ats, c.slug, c.name, c.checked_at, c.error, count(j.id) as open_jobs, max(coalesce(j.published_at, j.first_seen)) as latest_posted
+      from companies c left join jobs j on j.ats = c.ats and j.slug = c.slug and ${jobCond.join(" and ")}
+      ${where.length ? `where ${where.join(" and ")}` : ""} group by c.ats, c.slug having count(j.id) >= ${min}::int`;
+    const [t] = await this.db.query(`select count(*) as n from (${base}) x`, params);
+    const rows = await this.db.query(`${base} order by open_jobs desc, c.name limit ${int(f.limit, 50)} offset ${int(f.offset, 0)}`, params);
+    return {
+      total: Number(t?.n ?? 0),
+      companies: rows.map((r) => ({
+        ats: r.ats as AtsId,
+        slug: String(r.slug),
+        name: String(r.name),
+        open_jobs: Number(r.open_jobs),
+        latest_posted: isoOf(r.latest_posted),
+        checked_at: isoOf(r.checked_at),
+        error: (r.error as string | null) ?? null,
+      })),
+    };
+  }
+
+  /** Index boards by name, for find_company. */
+  async boardsNamed(name: string): Promise<CompanySummary[]> {
+    return (await this.companies({ query: name, min_open_jobs: 0, limit: 20 })).companies;
+  }
+
+  async recordRun(kind: string, started: Date, finished: Date, stats: unknown) {
+    await this.db.query(`insert into runs (kind, started_at, finished_at, stats) values ($1, $2, $3, $4)`, [
+      kind,
+      started.toISOString(),
+      finished.toISOString(),
+      JSON.stringify(stats),
+    ]);
+  }
+
+  async lastRun(kind: string): Promise<{ started_at: string; finished_at: string; stats: unknown } | null> {
+    const [r] = await this.db.query(`select * from runs where kind = $1 order by id desc limit 1`, [kind]);
+    return r ? { started_at: isoOf(r.started_at)!, finished_at: isoOf(r.finished_at)!, stats: r.stats } : null;
+  }
+
+  async status() {
+    const week = new Date(this.now().getTime() - 7 * DAY).toISOString();
+    const [s] = await this.db.query(
+      `select (select count(*) from companies) as companies,
+        (select count(*) from (select distinct ats, slug from jobs where closed_at is null) x) as companies_hiring,
+        count(*) filter (where closed_at is null) as open_jobs,
+        count(*) filter (where closed_at is null and coalesce(published_at, first_seen) >= $1::timestamptz) as posted_last_7_days,
+        count(*) filter (where closed_at is null and workplace = 'remote') as remote_jobs,
+        count(*) filter (where closed_at is not null) as closed_jobs,
+        (select count(*) from companies where error is not null) as boards_failing
+       from jobs`,
+      [week],
+    );
+    const byAts = await this.db.query(`select ats, count(*) as open_jobs from jobs where closed_at is null group by ats order by open_jobs desc, ats`);
+    const last = await this.lastRun("refresh");
+    const n = (k: string) => Number(s?.[k] ?? 0);
+    return {
+      companies: n("companies"),
+      companies_hiring: n("companies_hiring"),
+      open_jobs: n("open_jobs"),
+      posted_last_7_days: n("posted_last_7_days"),
+      remote_jobs: n("remote_jobs"),
+      closed_jobs: n("closed_jobs"),
+      boards_failing: n("boards_failing"),
+      by_ats: byAts.map((r) => ({ ats: String(r.ats), open_jobs: Number(r.open_jobs) })),
+      last_refresh: last ? last.finished_at : null,
+      kept_days: KEEP_DAYS,
+    };
+  }
+
+  /** Open jobs per canonical city, most first. */
+  async cityCounts(limit = 15): Promise<{ city: string; open_jobs: number }[]> {
+    const rows = await this.db.query(
+      `select c as city, count(*) as n from jobs, unnest(cities) c where closed_at is null group by c order by n desc, c limit $1`,
+      [limit],
+    );
+    return rows.map((r) => ({ city: String(r.city), open_jobs: Number(r.n) }));
+  }
+
+  close() {
+    return this.db.close();
+  }
+}
+
+async function insertText(db: Db, board: string, paragraphs: string[]) {
+  for (let i = 0; i < paragraphs.length; i += 500) {
+    const chunk = paragraphs.slice(i, i + 500);
+    await db.query(`insert into company_text (board, paragraph) values ${chunk.map((_, k) => `($1, $${k + 2})`).join(",")}`, [board, ...chunk]);
+  }
+}
+
+export type { JobSummary, SearchFilter, SearchResult };

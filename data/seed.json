@@ -1,0 +1,21 @@
+{
+ "_note": "Inputs to npm run discover: employer names tried on every ATS, and known board names checked as they are; a git-ignored data/seed.local.json is merged in when present. Add freely; only boards with a job in India reach companies.json.",
+ "names": [],
+ "boards": {
+  "greenhouse": [],
+  "lever": [],
+  "lever-eu": [],
+  "ashby": [],
+  "smartrecruiters": []
+ },
+ "exclude": {
+  "lever/jobgether": "aggregator: reposts other employers' jobs (checked 2026-11-23)",
+  "workable/apna": "Apna, a job board, posting its clients' jobs: not the employer (checked 2026-11-23)",
+  "lever/linkedin": "a test account: \"Deauth Test\", \"Anirban jobReq 3\" (checked 2026-11-23)",
+  "workable/weekday-1": "job board posting its partners' jobs, mostly without naming the employer (checked 2026-12-02)",
+  "smartrecruiters/jobsforhumanity": "aggregator: reposts other employers' jobs (checked 2026-12-02)",
+  "workable/next-job-abroad": "aggregator: overseas job listings (checked 2026-12-02)",
+  "recruitee/transperfect4": "same 84 jobs as recruitee/transperfect (checked 2026-12-02)",
+  "recruitee/tgs": "same 84 jobs as recruitee/transperfect (checked 2026-12-02)"
+ }
+}

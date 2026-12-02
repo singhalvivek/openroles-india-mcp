@@ -1,0 +1,21 @@
+name: tests
+# Typecheck and unit tests on every push and pull request. No network, no database server:
+# the tests use PGlite in memory. (The eval needs the frozen jobs, which are not in the repo.)
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test

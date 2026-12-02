@@ -1,0 +1,27 @@
+{
+ "_note": "The maintainer's own verdicts (1 on target, 0.5 acceptable, 0 not), given on 2026-12-02 on the baseline results; they take precedence over every judge.",
+ "q01": {
+  "workable:richpanel-1:A77CD637AC": 0,
+  "smartrecruiters:INDEGENELIMITED:6000000001610631": 0,
+  "smartrecruiters:boschgroup:744000161220364": 0,
+  "greenhouse:capco:8336309": 0.5,
+  "greenhouse:capco:8333208": 0.5,
+  "greenhouse:purestorage:8212406": 0.5,
+  "greenhouse:gitlab:8890971002": 1,
+  "ashby:certifyos:c107e265-1479-470e-85a3-911536adaa89": 0,
+  "ashby:pramaana-labs:07e93dce-ec07-4ce8-b4b1-e166f3b9c2bc": 1,
+  "greenhouse:gitlab:8956660002": 0
+ },
+ "q02": {
+  "lever:brillio-2:0aa83771-4fc6-4ed0-8898-dc79d718d9f6": 1,
+  "smartrecruiters:boschgroup:744000159553918": 1,
+  "workable:prox-works:B0D43EA6B2": 1,
+  "smartrecruiters:NECSWS:744000162452839": 1,
+  "smartrecruiters:Eurofins:744000161732359": 1,
+  "workable:capgemini-insurance:2A55D04617": 1,
+  "smartrecruiters:boschgroup:744000160600719": 1,
+  "smartrecruiters:endava:744000162668429": 1,
+  "workable:supportyourapp:1C3E8E25DA": 1,
+  "lever:weloglobal:8ca2e39c-ee06-48ef-9f41-e3ddb7e5bd1a": 1
+ }
+}

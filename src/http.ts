@@ -1,0 +1,130 @@
+export interface HttpInit {
+  method?: string;
+  headers?: Record<string, string>;
+  body?: string;
+}
+
+export interface HttpResult {
+  status: number;
+  url: string;
+  text: string;
+  json<T = unknown>(): T | null;
+}
+
+/** All network access goes through this, so tests can hand in recorded answers. */
+export interface Http {
+  request(url: string, init?: HttpInit): Promise<HttpResult>;
+}
+
+export class HttpError extends Error {
+  constructor(
+    message: string,
+    readonly url: string,
+    readonly code?: string,
+  ) {
+    super(message);
+  }
+}
+
+export const result = (status: number, text: string, url: string): HttpResult => ({
+  status,
+  url,
+  text,
+  json<T>() {
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      return null;
+    }
+  },
+});
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
+
+interface Slot {
+  active: number;
+  next: number;
+  waiting: (() => void)[];
+}
+
+/**
+ * fetch with manners. At most `perHost` requests in flight to one host, their starts spaced
+ * `gapMs` apart; 429 and 5xx are retried, honouring Retry-After up to 60 s, and so are dropped
+ * connections. These are other companies' servers: a refresh must never look like an attack.
+ */
+export class FetchHttp implements Http {
+  private slots = new Map<string, Slot>();
+  private perHost: number;
+  private gapMs: number;
+  private timeoutMs: number;
+  private retries: number;
+  private userAgent: string;
+
+  constructor(opts: { perHost?: number; gapMs?: number; timeoutMs?: number; retries?: number; userAgent?: string } = {}) {
+    this.perHost = opts.perHost ?? 3;
+    this.gapMs = opts.gapMs ?? 150;
+    // Long enough for a whole board with descriptions: Greenhouse sends megabytes for a large employer.
+    this.timeoutMs = opts.timeoutMs ?? 60_000;
+    this.retries = opts.retries ?? 2;
+    this.userAgent = opts.userAgent ?? "openroles-india-mcp";
+  }
+
+  async request(url: string, init: HttpInit = {}): Promise<HttpResult> {
+    const host = new URL(url).host;
+    let slot = this.slots.get(host);
+    if (!slot) this.slots.set(host, (slot = { active: 0, next: 0, waiting: [] }));
+    while (slot.active >= this.perHost) await new Promise<void>((r) => slot.waiting.push(r));
+    slot.active++;
+    try {
+      return await this.attempt(url, init, slot, 0);
+    } finally {
+      slot.active--;
+      slot.waiting.shift()?.();
+    }
+  }
+
+  private async attempt(url: string, init: HttpInit, slot: Slot, tries: number): Promise<HttpResult> {
+    const now = Date.now();
+    const at = Math.max(now, slot.next);
+    slot.next = at + this.gapMs;
+    if (at > now) await sleep(at - now);
+
+    let res: Response;
+    let text: string;
+    try {
+      res = await fetch(url, {
+        method: init.method ?? "GET",
+        body: init.body,
+        headers: { "user-agent": this.userAgent, accept: "application/json", ...init.headers },
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+      if (RETRY_STATUS.has(res.status) && tries < this.retries) {
+        const after = Number(res.headers.get("retry-after"));
+        await res.body?.cancel();
+        await sleep(Math.min(Number.isFinite(after) && after > 0 ? after * 1000 : 2000 * 2 ** tries, 60_000));
+        return this.attempt(url, init, slot, tries + 1);
+      }
+      // Inside the try: the timeout also covers reading the body, and a big board can run out of it there.
+      text = await res.text();
+    } catch (e) {
+      const code = String((e as { cause?: { code?: string } }).cause?.code ?? (e as Error).name);
+      // A name that does not resolve will not resolve on a retry either (Recruitee boards are subdomains).
+      if (code === "ENOTFOUND" || tries >= this.retries) throw new HttpError(`${code} on ${url}`, url, code);
+      await sleep(2000 * 2 ** tries);
+      return this.attempt(url, init, slot, tries + 1);
+    }
+    return result(res.status, text, res.url || url);
+  }
+}
+
+/** Runs `fn` over `items`, at most `limit` at a time, keeping order. */
+export async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    for (let i = next++; i < items.length; i = next++) out[i] = await fn(items[i] as T);
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}

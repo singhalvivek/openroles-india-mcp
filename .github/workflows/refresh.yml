@@ -1,0 +1,42 @@
+name: refresh
+# Reads every board in data/companies.json into the index in the Postgres server named by the
+# repository secret DATABASE_URL (Supabase once hosting starts; a database on a home PC is not
+# reachable from GitHub). Daily at 02:00 IST, and by hand from the Actions tab. Until the secret
+# exists, a run only says so and succeeds. Scheduled runs start once this file is on main.
+on:
+  schedule:
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    # The first full load took 30 minutes; later ones fetch descriptions only for new jobs.
+    timeout-minutes: 120
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Database secret
+        id: db
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::notice::No DATABASE_URL secret yet: nothing to refresh."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.db.outputs.ready == 'true'
+        uses: actions/checkout@v5
+      - if: steps.db.outputs.ready == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.db.outputs.ready == 'true'
+        run: npm ci --omit=dev
+      - if: steps.db.outputs.ready == 'true'
+        run: npm run refresh

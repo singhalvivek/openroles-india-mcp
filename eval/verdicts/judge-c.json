@@ -1,0 +1,49 @@
+{
+ "q01": {
+  "ashby:qlub:e343c096-12d0-4ab7-9d88-f9975a5ea85d": 0.5,
+  "ashby:uptimeai:2d02ff39-06e4-43d8-a6fe-1410d6ccc903": 0
+ },
+ "q02": {
+  "lever:weloglobal:0316fd7c-6dcd-455a-8f6c-cc2fb986be95": 1,
+  "workable:prox-works:0BB5551910": 0.5
+ },
+ "q05": {
+  "greenhouse:lynxanalytics:8873951002": 0.5,
+  "greenhouse:lynxanalytics:8956192002": 0.5,
+  "recruitee:clanx:2827779": 1,
+  "smartrecruiters:NemetschekSE2:744000161674299": 0,
+  "smartrecruiters:SAPITBusinessSysteme:744000163749359": 1,
+  "smartrecruiters:boschgroup:744000163675569": 1
+ },
+ "q06": {
+  "lever:hevodata:21fbe701-e71b-4f45-b865-a497a62a6482": 1,
+  "recruitee:transperfect:2829755": 0,
+  "smartrecruiters:Aumovio:744000160529329": 0,
+  "smartrecruiters:Entain:744000164482140": 1,
+  "smartrecruiters:Ramboll3:744000163852185": 0,
+  "smartrecruiters:aristanetworks:744000162708414": 0,
+  "smartrecruiters:boschgroup:744000161763598": 1,
+  "workable:volga-partners:518F65BD4B": 0
+ },
+ "q07": {
+  "smartrecruiters:LinkedIn3:744000164480416": 0
+ },
+ "q11": {
+  "greenhouse:6sense:8403278": 1,
+  "lever:brillio-2:c961e873-d567-4bec-8ff5-25addc2a86a5": 1,
+  "smartrecruiters:INDEGENELIMITED:6000000001610631": 1,
+  "smartrecruiters:SAPITBusinessSysteme:744000163749359": 1,
+  "smartrecruiters:SAPITBusinessSysteme:744000163749850": 1,
+  "smartrecruiters:endava:744000163857099": 0
+ },
+ "q25": {
+  "greenhouse:wpp:8929712002": 1
+ },
+ "q28": {
+  "greenhouse:landor:8349420": 1,
+  "greenhouse:landor:8354831": 1,
+  "greenhouse:landor:8398450": 1,
+  "workable:lakshyadigitalglobal:C00D380D98": 1,
+  "workable:lakshyadigitalglobal:FA8AC4767E": 1
+ }
+}

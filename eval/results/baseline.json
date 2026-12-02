@@ -1,0 +1,317 @@
+{
+ "q01": [
+  "workable:richpanel-1:A77CD637AC",
+  "smartrecruiters:INDEGENELIMITED:6000000001610631",
+  "smartrecruiters:boschgroup:744000161220364",
+  "greenhouse:capco:8336309",
+  "greenhouse:capco:8333208",
+  "greenhouse:purestorage:8212406",
+  "greenhouse:gitlab:8890971002",
+  "ashby:certifyos:c107e265-1479-470e-85a3-911536adaa89",
+  "ashby:pramaana-labs:07e93dce-ec07-4ce8-b4b1-e166f3b9c2bc",
+  "greenhouse:gitlab:8956660002"
+ ],
+ "q02": [
+  "lever:brillio-2:0aa83771-4fc6-4ed0-8898-dc79d718d9f6",
+  "smartrecruiters:boschgroup:744000159553918",
+  "workable:prox-works:B0D43EA6B2",
+  "smartrecruiters:NECSWS:744000162452839",
+  "smartrecruiters:Eurofins:744000161732359",
+  "workable:capgemini-insurance:2A55D04617",
+  "smartrecruiters:boschgroup:744000160600719",
+  "smartrecruiters:endava:744000162668429",
+  "workable:supportyourapp:1C3E8E25DA",
+  "lever:weloglobal:8ca2e39c-ee06-48ef-9f41-e3ddb7e5bd1a"
+ ],
+ "q03": [
+  "smartrecruiters:miratech1:744000164328050",
+  "smartrecruiters:miratech1:744000164331232",
+  "smartrecruiters:miratech1:744000164331309",
+  "lever:spreetail:2619f170-0cf6-4d68-8e82-bd43a1d69f02",
+  "ashby:secfix:583140f4-b26c-47b4-a9be-c7a88dc3c0f5",
+  "workable:flatgigs:8EB0D411FD",
+  "ashby:sardine:2524d206-42cb-4202-8d85-59e47c72d704",
+  "ashby:freehand:99739dc4-cbbf-4584-a100-1747e5fc3418",
+  "workable:platinum-list:34422D223A",
+  "ashby:skylo:908a159a-1178-4c72-968d-373cdf96f35b"
+ ],
+ "q04": [
+  "ashby:opengov:fffdfe9a-14f2-41af-86c9-5fce9e272537"
+ ],
+ "q05": [
+  "workable:interpath-advisory:6F6D72E3B6",
+  "smartrecruiters:NielsenIQ:744000163292094",
+  "recruitee:clanx:2825191",
+  "workable:cynet-corp:092C642F9E",
+  "greenhouse:capco:8146628",
+  "workable:platinum-list:34422D223A",
+  "ashby:atlys:bef534e3-4ab4-4c61-a93c-5182d1d70e8c",
+  "workable:pavago:704AC18A49",
+  "workable:volga-partners:61F7CCDF5B",
+  "recruitee:clanx:2817666"
+ ],
+ "q06": [
+  "smartrecruiters:boschgroup:744000161025665",
+  "smartrecruiters:qadinc:744000160141899",
+  "smartrecruiters:boschgroup:744000162713203",
+  "smartrecruiters:NemetschekSE2:744000161224389",
+  "lever:brillio-2:a3728cfb-ccbc-43bc-b501-ed4cd2a0cb84",
+  "recruitee:tether:2797907",
+  "greenhouse:connectwise:4752774005",
+  "greenhouse:connectwise:4752770005",
+  "greenhouse:workatbackbase:8395260",
+  "greenhouse:connectwise:4725592005"
+ ],
+ "q07": [
+  "recruitee:aftershoot:2584087",
+  "greenhouse:sumologic:8352350",
+  "greenhouse:connectwise:4755193005"
+ ],
+ "q08": [
+  "smartrecruiters:mattelinc:744000162013195",
+  "smartrecruiters:servicenow:744000161804448",
+  "smartrecruiters:SGS:744000162678324",
+  "lever:pditechnologies:5803b1bb-43da-4816-84ae-3cdbce98f7ec",
+  "smartrecruiters:servicenow:744000162683609",
+  "greenhouse:zscaler:5271542007",
+  "greenhouse:sureify:5490369008"
+ ],
+ "q09": [
+  "greenhouse:capco:8398413",
+  "lever-eu:westernacher:b28319c7-3b6f-4d49-a0e1-28b7fda46b84",
+  "lever:brillio-2:a2dd5a37-46f5-4e80-a2a8-792e05f295b5",
+  "greenhouse:capco:8428745",
+  "greenhouse:capco:8401847"
+ ],
+ "q10": [
+  "workable:capgemini-insurance:A1027F6EA3",
+  "smartrecruiters:METROMAKRO:744000164018479",
+  "smartrecruiters:SyngentaGroup:744000163643054",
+  "smartrecruiters:unifydots:744000164609895"
+ ],
+ "q11": [
+  "greenhouse:sigmoid:8951153002",
+  "greenhouse:commerceiq:8045882003",
+  "greenhouse:sigmoid:8011986002",
+  "smartrecruiters:TheNielsenCompany:3743990017122296",
+  "greenhouse:emergenceai:4512009009",
+  "smartrecruiters:TheNielsenCompany:3743990017029026",
+  "lever:brillio-2:e168008b-a47e-410a-9dad-a11a3d0170ee",
+  "smartrecruiters:boschgroup:744000161066448",
+  "smartrecruiters:boschgroup:744000161724733",
+  "smartrecruiters:boschgroup:744000161725173"
+ ],
+ "q12": [
+  "greenhouse:cordance:5493504008",
+  "workable:gsstech-group:3519E12249",
+  "greenhouse:capco:8401849",
+  "greenhouse:nice:5047936101",
+  "greenhouse:pointwild:5474748008",
+  "ashby:encord:4028d589-6973-42ab-919d-4b8e625b4913",
+  "greenhouse:okta:8255907",
+  "lever:entrata:485b5793-ef4c-43d0-9069-e9a8b0c295d1",
+  "ashby:uptimeai:29a206e1-146e-4348-8b73-3fe7f9fcdca2",
+  "smartrecruiters:SopraSteria1:744000161439379"
+ ],
+ "q13": [
+  "greenhouse:capco:8428892",
+  "ashby:netgear:2c7b16ce-6d42-4dbc-8489-43112d0de34b",
+  "lever:pditechnologies:5fb10596-0b99-407e-b650-cd4cfc3b620f"
+ ],
+ "q14": [
+  "greenhouse:epickids:8163295003",
+  "recruitee:clanx:2836935",
+  "recruitee:clanx:2836905",
+  "ashby:bjakcareer:763c619d-c688-41e0-bf11-155220e86c03",
+  "ashby:bjakcareer:8ae8267f-b14a-4762-af95-0a933eea9fcf",
+  "smartrecruiters:Avaloq1:744000160163080",
+  "smartrecruiters:ixigo:744000161996199",
+  "workable:prox-works:3DC4E89B57",
+  "ashby:bjakcareer:99aee288-831b-459f-af68-cc50ef6f7b6f",
+  "ashby:bjakcareer:8999725a-64ae-4645-adbc-b7e9e8806f4d"
+ ],
+ "q15": [
+  "workable:gsstech-group:DE8B6109B2",
+  "smartrecruiters:boschgroup:744000159306370",
+  "smartrecruiters:boschgroup:744000159306299",
+  "recruitee:clanx:2836935",
+  "recruitee:clanx:2836905",
+  "ashby:atlys:b890cae8-aed2-4c4c-be41-53843662f947",
+  "workable:prox-works:3A307C4453",
+  "workable:youtrip:780EB04619",
+  "ashby:gen-digital:17ade73e-17cd-4d21-a8ba-91368fefef13",
+  "greenhouse:epickids:8163295003"
+ ],
+ "q16": [
+  "workable:prox-works:DB79068E4F",
+  "smartrecruiters:SIXT:744000162221019",
+  "smartrecruiters:Version1:744000161287079",
+  "greenhouse:purestorage:8130107",
+  "greenhouse:connectwise:4752766005",
+  "greenhouse:connectwise:4752768005",
+  "workable:youtrip:1B9B879C80",
+  "greenhouse:connectwise:4752770005",
+  "smartrecruiters:miratech1:744000163230895",
+  "ashby:sardine:2524d206-42cb-4202-8d85-59e47c72d704"
+ ],
+ "q17": [
+  "smartrecruiters:nagarro1:744000163284429",
+  "greenhouse:armorcode:5299215007",
+  "smartrecruiters:miratech1:744000163093159",
+  "greenhouse:mongodb:8358101",
+  "greenhouse:neuraflash:6249909004",
+  "greenhouse:anaplan:8926294002",
+  "greenhouse:mongodb:8332696",
+  "workable:sago-group:D536B3361B",
+  "workable:teleport-careers:878A07AD45",
+  "greenhouse:equalexperts:8924909002"
+ ],
+ "q18": [
+  "workable:proarch-3:6ABE2F7842",
+  "ashby:qlub:acca7830-c6b1-46e2-ac39-d9cae1adc885",
+  "greenhouse:gruve:5478920008",
+  "greenhouse:axicorpfinancialservicesptyltd:5295914007",
+  "greenhouse:energyexemplarllc:5497368008",
+  "workable:gramian:8365B863CD",
+  "workable:gramian:4AC4895EB9",
+  "greenhouse:abacusinsights:8925405002",
+  "workable:caxton:01E405D8CC",
+  "lever:entrata:485b5793-ef4c-43d0-9069-e9a8b0c295d1"
+ ],
+ "q19": [
+  "smartrecruiters:boschgroup:744000162664319",
+  "smartrecruiters:boschgroup:744000161025665",
+  "smartrecruiters:boschgroup:744000159545819",
+  "smartrecruiters:boschgroup:744000163963208",
+  "smartrecruiters:boschgroup:744000163963178",
+  "smartrecruiters:boschgroup:744000161786424",
+  "smartrecruiters:boschgroup:744000159551134",
+  "smartrecruiters:boschgroup:744000160127819",
+  "smartrecruiters:boschgroup:744000160126673",
+  "smartrecruiters:boschgroup:744000161785289"
+ ],
+ "q20": [
+  "greenhouse:capco:8348693",
+  "smartrecruiters:endava:744000162665439",
+  "workable:horizontal-digital:8EF85D5BD9",
+  "greenhouse:neuraflash:6270164004",
+  "greenhouse:valtech:5001647101",
+  "greenhouse:purestorage:8212406",
+  "smartrecruiters:mattelinc:744000162455829",
+  "greenhouse:gleanwork:4746981005",
+  "greenhouse:neuraflash:6231611004",
+  "workable:keywords-intl1:F42F288E85"
+ ],
+ "q21": [
+  "recruitee:clanx:2817712",
+  "recruitee:transperfect:2828342",
+  "lever:brillio-2:d9912bf2-59f5-4d15-84e5-ff6ad4ff6773",
+  "lever:meesho:bb950ba6-dd50-4caf-9c52-00d5168a59a5",
+  "ashby:uptimeai:2d5e4fe6-2cc0-4203-b534-071645cbc6f8",
+  "lever:meesho:1c0052a9-6664-4602-9aad-0e250d9c0980",
+  "smartrecruiters:NemetschekSE2:744000161732595",
+  "greenhouse:arcanaanalytics:4511045009",
+  "greenhouse:gomotive:8924862002",
+  "greenhouse:xendit:8204621003"
+ ],
+ "q22": [
+  "smartrecruiters:Sia:744000164019165",
+  "smartrecruiters:Version1:744000161287079"
+ ],
+ "q23": [
+  "smartrecruiters:AccorHotel:744000164488599",
+  "greenhouse:thirdbridge:5053561101",
+  "greenhouse:thirdbridge:5053562101",
+  "greenhouse:thirdbridge:5053434101",
+  "greenhouse:thirdbridge:5053438101",
+  "greenhouse:picoquantitativetrading:4729768006",
+  "greenhouse:mintel:8345492",
+  "smartrecruiters:DrReddysLaboratoriesLimited:744000160825496",
+  "greenhouse:castrol:5033061101",
+  "workable:2070health:B5F6B275AF"
+ ],
+ "q24": [
+  "lever:paytm:7da888f0-9a71-4941-a0c9-db906eb89447",
+  "greenhouse:airbnb:8305593",
+  "greenhouse:icgmedical:5032143101",
+  "greenhouse:mongodb:8381898",
+  "lever:paytm:c6b86cd8-7f07-4469-992b-8968ed92739e",
+  "smartrecruiters:cielo2:744000161367279",
+  "greenhouse:icgmedical:5049464101",
+  "greenhouse:mongodb:8328316",
+  "greenhouse:mongodb:8328355",
+  "greenhouse:payoneer:8344671"
+ ],
+ "q25": [
+  "smartrecruiters:Coface:744000159542199",
+  "workable:enermech:E2214098CA",
+  "greenhouse:jensenhughes:5478030008",
+  "smartrecruiters:qadinc:744000161996879",
+  "smartrecruiters:RedBull:744000162178789",
+  "smartrecruiters:AccorHotel:744000162288075",
+  "greenhouse:thirdbridge:5036701101",
+  "smartrecruiters:RHG:744000163613289",
+  "recruitee:newlawbusinessmodel:2826060",
+  "smartrecruiters:WNSGlobalServices144:744000164558224"
+ ],
+ "q26": [
+  "greenhouse:freshprints:6266168004",
+  "greenhouse:freshprints:6266167004",
+  "workable:pavago:7C0B1309A4",
+  "workable:pricelabs:0131EB9118",
+  "smartrecruiters:boschgroup:744000164268719",
+  "workable:volga-partners:18C0B4CD9A",
+  "lever:jumpcloud:e4495403-691b-40ad-bd71-040a36b0ac36",
+  "lever:jumpcloud:55f817ff-84bc-4662-8d2f-ad895c0e8135",
+  "workable:sideinc:F318015C58",
+  "lever:viseven:dce4934c-f16b-41ae-a934-dd6c92170e2a"
+ ],
+ "q27": [
+  "workable:lokal-app:1467D35A8B",
+  "workable:lokal-app:03B083C5B3",
+  "workable:lokal-app:E41BDE358A",
+  "workable:lokal-app:DA7660B645",
+  "workable:lokal-app:BBDA34F4D0",
+  "workable:lokal-app:D155DB5C6F",
+  "workable:lokal-app:7361C65E24",
+  "workable:lokal-app:1E27920B1E",
+  "workable:lokal-app:405F6336D8",
+  "greenhouse:xometry:5303301007"
+ ],
+ "q28": [
+  "recruitee:clanx:2844701",
+  "workable:richpanel-1:A77CD637AC",
+  "recruitee:clanx:2844706",
+  "greenhouse:landor:8354827",
+  "greenhouse:sambanovasystems:6270729004",
+  "lever:paytm:7da888f0-9a71-4941-a0c9-db906eb89447",
+  "recruitee:clanx:2844704",
+  "greenhouse:rubrik:8345283",
+  "greenhouse:cloudsek:6272361004",
+  "lever:paytm:c6b86cd8-7f07-4469-992b-8968ed92739e"
+ ],
+ "q29": [
+  "ashby:allwyn-corp:74924229-2526-444a-bc94-be544acd455a",
+  "workable:avomind:FCCA969836",
+  "workable:accurant:4262A31F3E",
+  "ashby:allwyn-corp:1412f5b3-df8e-4f31-8d10-746f940c5449",
+  "ashby:coderabbit:2ac28238-d1e4-423c-82ae-03dc826bee40",
+  "recruitee:tether:2797907",
+  "workable:partner-one-capital:36A3E5888D",
+  "workable:pavago:CF79D91699",
+  "workable:surglobal:9544EE4644",
+  "ashby:certifyos:0bcadb51-f3a0-4bfb-8dd7-be3f283c55a7"
+ ],
+ "q30": [
+  "lever:meesho:1d628f96-a365-441f-967d-11e647d2f587",
+  "recruitee:clanx:2827776",
+  "smartrecruiters:boschgroup:744000162447108",
+  "smartrecruiters:boschgroup:744000162446968",
+  "recruitee:clanx:2780767",
+  "workable:creativechaos:92964CDE70",
+  "workable:prox-works:74E3C3B7B4",
+  "workable:flatgigs:8EB0D411FD",
+  "ashby:coderabbit:2ac28238-d1e4-423c-82ae-03dc826bee40",
+  "smartrecruiters:renesaselectronics:744000162369219"
+ ]
+}
