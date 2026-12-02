@@ -1,6 +1,7 @@
 name: tests
-# Typecheck and unit tests on every push and pull request. No network, no database server:
-# the tests use PGlite in memory. (The eval needs the frozen jobs, which are not in the repo.)
+# Typecheck, unit tests and the website's build on every push and pull request. No database server:
+# the tests use PGlite in memory, and the site builds with empty pages when it cannot read an index.
+# (The eval needs the frozen jobs, which are not in the repo.)
 on:
   push:
   pull_request:
@@ -19,3 +20,6 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
