@@ -1,0 +1,44 @@
+.head {
+  padding: 14px 0 22px;
+  max-width: 72ch;
+}
+.title {
+  font-size: clamp(1.8rem, 1.3rem + 2vw, 2.6rem);
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  font-variation-settings: "wdth" 84;
+  margin: 2px 0 0.35em;
+}
+.desc {
+  font-size: 1.1rem;
+}
+.count {
+  color: var(--ink-2);
+}
+.count strong {
+  color: var(--ink);
+}
+.views {
+  margin: 0;
+}
+
+.related {
+  margin-top: 36px;
+}
+.relatedTitle {
+  font-size: 1.15rem;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+}
+.related ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.related a {
+  display: inline-block;
+  padding: 7px 0;
+}
