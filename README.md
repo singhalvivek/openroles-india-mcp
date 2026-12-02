@@ -38,7 +38,8 @@ fetch descriptions only for new jobs. The plan, decisions and open questions are
 
 Needs Node 22.13 or later. The index is Postgres: set `DATABASE_URL` to a Postgres server (a local
 PostgreSQL, or Supabase), or leave it unset to use PGlite, the same Postgres running inside Node,
-with its data in `data/pgdata` (or `PGLITE_DIR`).
+with its data in `data/pgdata` (or `PGLITE_DIR`). Set it in the environment, or in a git-ignored
+`.env` in the repo (copy `.env.example`); the environment wins, and the tests never read `.env`.
 
 ```bash
 npm install

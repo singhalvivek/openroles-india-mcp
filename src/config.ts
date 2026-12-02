@@ -1,10 +1,25 @@
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseEnv } from "node:util";
 import { isPostgresUrl } from "./db.ts";
 
 export const VERSION = "0.1.0";
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const DATA = resolve(ROOT, "data");
+
+/**
+ * Settings from a git-ignored `.env` in the repo (DATABASE_URL and the like; see `.env.example`).
+ * A variable already set in the environment wins, even an empty one. Never read under the test
+ * runner, so no test can reach a real database.
+ */
+export function loadEnvFile(path: string, env: Record<string, string | undefined> = process.env) {
+  if (!existsSync(path)) return;
+  for (const [k, v] of Object.entries(parseEnv(readFileSync(path, "utf8")))) env[k] ??= v;
+}
+/** Under `node --test`: in a test file's own process (NODE_TEST_CONTEXT) or in the runner's. */
+export const underTest = !!process.env.NODE_TEST_CONTEXT || process.execArgv.includes("--test");
+if (!underTest) loadEnvFile(resolve(ROOT, ".env"));
 /**
  * Where the index lives: a Postgres server when DATABASE_URL is set (the local PostgreSQL while
  * building, Supabase in production), else PGlite, the same Postgres running inside Node, keeping its

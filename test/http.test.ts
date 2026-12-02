@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { once } from "node:events";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { databaseFor, ROOT } from "../src/config.ts";
+import { databaseFor, loadEnvFile, ROOT, underTest } from "../src/config.ts";
 import { serveHttp } from "../src/http-server.ts";
 import { Store } from "../src/store.ts";
 import { FakeHttp, job } from "./helpers.ts";
@@ -20,11 +23,24 @@ test("hosted mode needs DATABASE_URL; tests and local runs fall back to PGlite",
   assert.equal(databaseFor({ hosted: false, db: "/tmp/other", env: { DATABASE_URL: url } }), "/tmp/other");
 
   // The real entry point: started hosted without DATABASE_URL, it exits before opening anything.
-  const env = { ...process.env };
-  delete env.DATABASE_URL;
+  // An empty DATABASE_URL also keeps a .env from filling one in: this must never reach a real database.
+  assert.ok(underTest, "under the test runner, .env is never read");
+  const env = { ...process.env, DATABASE_URL: "" };
   const r = spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", "--import", "tsx", "src/main.ts", "--http", "--port", "0"], { cwd: ROOT, env, encoding: "utf8", timeout: 60_000 });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /not started: the hosted mode \(--http\) needs DATABASE_URL/);
+});
+
+test(".env settings fill in what the environment does not set", () => {
+  const dir = mkdtempSync(join(tmpdir(), "env-"));
+  const path = join(dir, ".env");
+  writeFileSync(path, "# a comment\nDATABASE_URL=postgresql://u:p%40ss@db.example:5432/jobs\nPORT=9000\n");
+  const env: Record<string, string | undefined> = { PORT: "8080" };
+  loadEnvFile(path, env);
+  assert.equal(env.DATABASE_URL, "postgresql://u:p%40ss@db.example:5432/jobs");
+  assert.equal(env.PORT, "8080", "the environment wins");
+  loadEnvFile(join(dir, "missing"), env);
+  rmSync(dir, { recursive: true });
 });
 
 test("hosted mode: /health, the API key, and tools over Streamable HTTP", async () => {

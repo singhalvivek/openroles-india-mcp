@@ -197,8 +197,9 @@ Recommendations are mine; nothing here is decided until you answer.
     before any model is run on all jobs.
 34. ~~How were the judges' verdicts saved?~~ Answered 2026-12-02: given in input order and matched to
     job ids by `work\import-judge.mjs`; future judging happens in this repo.
-35. ~~Local Postgres access?~~ Answered 2026-12-02: the maintainer sets `DATABASE_URL`; credentials
-    are never written into a file. Database `india_careers` created on the local PostgreSQL 17.
+35. ~~Local Postgres access?~~ Answered 2026-12-02: the maintainer sets `DATABASE_URL`, in the
+    git-ignored `.env` of the repo (his choice; the code reads it, the tests never do). Database
+    `india_careers` created on the local PostgreSQL 17.
 27. **When to rewrite the ranking?** Search code has two parts. The first reads each job and works
     out its experience, seniority, role and skills: plain code that works with any database. The
     second sorts the results, and is written in the database's own query language, which differs
