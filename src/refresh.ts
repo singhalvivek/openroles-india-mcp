@@ -29,6 +29,8 @@ export interface RefreshStats {
   pruned: number;
   /** Boards that suddenly listed no India jobs: their jobs stay open until the next read agrees. */
   held: string[];
+  /** Jobs written: new, reopened or changed. Unchanged jobs are left alone. */
+  written: number;
   descriptions_fetched: number;
   seconds: number;
 }
@@ -43,7 +45,7 @@ export interface RefreshStats {
 export async function refresh(store: Store, boards: Board[], http: Http, opts: { concurrency?: number; log?: (m: string) => void } = {}): Promise<RefreshStats> {
   const started = store.now();
   const clock = Date.now();
-  const stats: RefreshStats = { boards: boards.length, read: 0, failed: [], open_jobs: 0, added: 0, closed: 0, reopened: 0, pruned: 0, held: [], descriptions_fetched: 0, seconds: 0 };
+  const stats: RefreshStats = { boards: boards.length, read: 0, failed: [], open_jobs: 0, added: 0, closed: 0, reopened: 0, pruned: 0, held: [], written: 0, descriptions_fetched: 0, seconds: 0 };
   const fail = async (b: Board, e: unknown) => {
     const error = (e as Error).message;
     await store.boardError(b, error);
@@ -91,6 +93,7 @@ export async function refresh(store: Store, boards: Board[], http: Http, opts: {
       stats.added += s.added;
       stats.closed += s.closed;
       stats.reopened += s.reopened;
+      stats.written += s.written;
       if (s.held) stats.held.push(`${r.board.ats}/${r.board.slug} (${s.held} jobs)`);
     } catch (e) {
       await fail(r.board, e);

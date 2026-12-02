@@ -218,8 +218,8 @@ Recommendations are mine; nothing here is decided until you answer.
 38. ~~First refresh into the local PostgreSQL?~~ Answered 2026-12-02: a second database,
     `india_careers_v2`, and the refresh runs there; the prototype's `india_careers` is deleted once
     the new one works. *Overtaken the same day:* the first refresh went into Supabase instead, and
-    works; `india_careers_v2` was never created. The prototype's local `india_careers` can now be
-    dropped; that needs the local Postgres password (the maintainer's step).
+    works; `india_careers_v2` was never created. The prototype's local `india_careers` (its 9,503
+    jobs, also in the eval's frozen file) was dropped on 2026-12-02 at the maintainer's request.
 39. ~~Skill names not on the list?~~ Answered 2026-12-02: keep looking for them as words in the
     posting, with a note in the reply.
 40. ~~Storage for the new schema?~~ Answered 2026-12-02: keep design A plus the full description for

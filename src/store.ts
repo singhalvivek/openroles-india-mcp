@@ -3,12 +3,15 @@
  * fields src/extract.ts works out when a job is saved; each board's company boilerplate, stored
  * once; the company list's read status; and refresh runs. Search queries are in src/search.ts.
  */
+import { createHash } from "node:crypto";
 import { openDb, type Db, type Row } from "./db.ts";
 import {
   boardBoilerplate,
   boardKey,
   boilerTest,
   extract,
+  paragraphs,
+  RULES_VERSION,
   splitText,
   type Extracted,
   type IsBoiler,
@@ -79,6 +82,10 @@ create index if not exists company_text_board on company_text (board);
 create table if not exists runs (
   id integer generated always as identity primary key, kind text not null,
   started_at timestamptz not null, finished_at timestamptz not null, stats jsonb not null);
+-- A job's row is rewritten only when what it is built from changes (its fingerprint), and an open
+-- job's last sighting is its board's last successful read.
+alter table jobs add column if not exists fingerprint text;
+alter table companies add column if not exists read_at timestamptz;
 -- Row-level security with no policies: a login that does not own the tables (Supabase's web API,
 -- for one) reads and writes nothing unless a policy allows it. The owner, which this code uses, is
 -- not affected.
@@ -104,14 +111,31 @@ const COLUMNS = [
   "level", "level_source", "exp_min", "exp_max", "exp_source", "roles", "related_roles", "tech", "role_source",
   "skills", "skills_required", "skills_nice", "skills_text", "has_headings",
   "published_at", "first_seen", "last_seen", "url", "apply_url",
-  "description", "own_text", "requirements", "preview", "fold_key", "rules_version",
+  "description", "own_text", "requirements", "preview", "fold_key", "rules_version", "fingerprint",
 ] as const;
 const KEEP_ON_UPDATE = new Set(["id", "ats", "slug", "first_seen"]);
 const UPSERT_SET = [...COLUMNS.filter((c) => !KEEP_ON_UPDATE.has(c)).map((c) => `${c} = excluded.${c}`), "closed_at = null"].join(", ");
-/** Rows per insert: 40 columns each, well under Postgres' 65,535 parameters. */
+/** Rows per insert: 41 columns each, well under Postgres' 65,535 parameters. */
 const CHUNK = 100;
 
 const PREVIEW_CHARS = 240;
+/** Bump when how a row is built from a job changes (other than the rules), so every job is written again. */
+const ROW_VERSION = 1;
+
+/**
+ * What a job's row is built from: the posting as read, the rules version, and which of its
+ * paragraphs count as its company's text (the rest is its own text). Equal fingerprints mean equal
+ * rows, so the job is not written again. The dates a board sends are just part of the posting:
+ * nothing here trusts them to say whether a job changed.
+ */
+export function fingerprint(j: Job, isBoiler: IsBoiler): string {
+  const board = boardKey(j);
+  const companyText = paragraphs(j.description).filter((p) => isBoiler(board, p));
+  const inputs = [ROW_VERSION, RULES_VERSION, j.company, j.title, j.location, j.cities, j.department, j.seniority, j.salary,
+    j.workplace, j.employment_type, j.published_at, j.url, j.apply_url, j.description, companyText];
+  return createHash("sha1").update(JSON.stringify(inputs)).digest("base64url");
+}
+const latest = (...isos: (string | null)[]) => isos.filter((d): d is string => !!d).sort().at(-1) ?? null;
 /** A whole number for a LIMIT or OFFSET written into the SQL. */
 const int = (v: unknown, dflt: number) => (Number.isFinite(Number(v)) ? Math.max(0, Math.trunc(Number(v))) : dflt);
 
@@ -163,6 +187,8 @@ export interface SyncResult {
   open: number;
   /** Open jobs kept open because the board suddenly listed none: closed only if the next read agrees. */
   held: number;
+  /** Jobs written: new, reopened, or changed in what their row is built from. The rest are left alone. */
+  written: number;
 }
 
 function jobOf(r: Row): Job {
@@ -226,6 +252,8 @@ export class Store {
 
   /** Replaces the paragraphs common to many boards; boards synced from now on are read with them. */
   async setCommonText(paragraphs: Set<string>) {
+    const now = await this.common();
+    if (now.size === paragraphs.size && [...paragraphs].every((p) => now.has(p))) return;
     await this.db.tx(async (db) => {
       await db.query(`delete from company_text where board = $1`, [COMMON]);
       await insertText(db, COMMON, [...paragraphs]);
@@ -255,7 +283,7 @@ export class Store {
 
   // ---------- writing ----------
 
-  private row(j: Job, x: Extracted, preview: string, firstSeen: string, now: string): unknown[] {
+  private row(j: Job, x: Extracted, preview: string, firstSeen: string, now: string, print: string): unknown[] {
     const v: Record<(typeof COLUMNS)[number], unknown> = {
       id: j.id,
       ats: j.ats,
@@ -297,6 +325,7 @@ export class Store {
       preview,
       fold_key: x.fold_key,
       rules_version: x.rules_version,
+      fingerprint: print,
     };
     return COLUMNS.map((c) => v[c] ?? null);
   }
@@ -310,15 +339,16 @@ export class Store {
     }
   }
 
-  private prepare(j: Job, isBoiler: IsBoiler, firstSeen: string, now: string): unknown[] {
+  private prepare(j: Job, isBoiler: IsBoiler, firstSeen: string, now: string, print = fingerprint(j, isBoiler)): unknown[] {
     const x = extract(j, isBoiler);
     const preview = splitText(boardKey(j), j.description, isBoiler).text.slice(0, PREVIEW_CHARS);
-    return this.row(j, x, preview, firstSeen, now);
+    return this.row(j, x, preview, firstSeen, now, print);
   }
 
   /**
-   * A board's India jobs as just read: new ones are added, known ones updated (reopened if they
-   * had closed), and open ones no longer listed are closed. Jobs older than the window are dropped.
+   * A board's India jobs as just read: new ones are added, reopened ones and ones whose posting (or
+   * reading of it) changed are rewritten, unchanged ones are left alone, and open ones no longer
+   * listed are closed. Jobs older than the window are dropped.
    * The board's boilerplate is worked out from these jobs. Call only after a successful read.
    * A board with open jobs that suddenly lists none is not believed the first time (a feed can
    * glitch): its jobs stay open, and close only if the next read lists none either.
@@ -329,7 +359,7 @@ export class Store {
     const jobs = onePerId(listed);
     const result = await this.db.tx(async (db) => {
       const prev = new Map(
-        (await db.query(`select id, closed_at, description, first_seen, published_at from jobs where ats = $1 and slug = $2`, [board.ats, board.slug])).map((r) => [String(r.id), r]),
+        (await db.query(`select id, closed_at, description, first_seen, published_at, fingerprint from jobs where ats = $1 and slug = $2`, [board.ats, board.slug])).map((r) => [String(r.id), r]),
       );
       const firstSeen = (j: Job) => isoOf(prev.get(j.id)?.first_seen) ?? nowIso;
       // A job listed without its description (not fetched this time) keeps the one saved.
@@ -341,14 +371,19 @@ export class Store {
         const [c] = await db.query(`select empty_reads from companies where ats = $1 and slug = $2`, [board.ats, board.slug]);
         if (Number(c?.empty_reads ?? 0) < 1) {
           await db.query(`update companies set empty_reads = empty_reads + 1, checked_at = $3::timestamptz where ats = $1 and slug = $2`, [board.ats, board.slug, nowIso]);
-          return { added: 0, reopened: 0, closed: 0, open: openBefore, held: openBefore };
+          return { added: 0, reopened: 0, closed: 0, open: openBefore, held: openBefore, written: 0 };
         }
       }
       const own = boardBoilerplate(kept.map((j) => j.description));
       const isBoiler = boilerTest(new Map([[key, own]]), await this.common(db));
+      const prints = new Map(kept.map((j) => [j.id, fingerprint(j, isBoiler)]));
+      const changed = kept.filter((j) => {
+        const p = prev.get(j.id);
+        return !p || p.closed_at || p.fingerprint !== prints.get(j.id);
+      });
       await this.upsert(
         db,
-        kept.map((j) => this.prepare(j, isBoiler, firstSeen(j), nowIso)),
+        changed.map((j) => this.prepare(j, isBoiler, firstSeen(j), nowIso, prints.get(j.id))),
       );
       await db.query(`delete from jobs where ats = $1 and slug = $2 and coalesce(published_at, first_seen) < $3::timestamptz`, [
         board.ats,
@@ -359,12 +394,15 @@ export class Store {
         `update jobs set closed_at = $3::timestamptz where ats = $1 and slug = $2 and closed_at is null and not (id = any($4::text[])) returning id`,
         [board.ats, board.slug, nowIso, kept.map((j) => j.id)],
       );
-      await db.query(`delete from company_text where board = $1`, [key]);
-      await insertText(db, key, [...own]);
+      const storedText = new Set((await db.query(`select paragraph from company_text where board = $1`, [key])).map((r) => String(r.paragraph)));
+      if (storedText.size !== own.size || [...own].some((p) => !storedText.has(p))) {
+        await db.query(`delete from company_text where board = $1`, [key]);
+        await insertText(db, key, [...own]);
+      }
       await db.query(
-        `insert into companies (ats, slug, name, india_jobs, total_jobs, checked_at, error) values ($1, $2, $3, $4, $5, $6, null)
+        `insert into companies (ats, slug, name, india_jobs, total_jobs, checked_at, read_at, error) values ($1, $2, $3, $4, $5, $6, $6, null)
          on conflict (ats, slug) do update set name = excluded.name, india_jobs = excluded.india_jobs, total_jobs = excluded.total_jobs,
-           checked_at = excluded.checked_at, error = null, empty_reads = 0`,
+           checked_at = excluded.checked_at, read_at = excluded.read_at, error = null, empty_reads = 0`,
         [board.ats, board.slug, board.name, kept.length, total, nowIso],
       );
       return {
@@ -373,6 +411,7 @@ export class Store {
         closed: closed.length,
         open: kept.length,
         held: 0,
+        written: changed.length,
       };
     });
     return result;
@@ -417,9 +456,14 @@ export class Store {
 
   /** One stored job as get_job shows it; ids match case-insensitively. */
   async job(id: string): Promise<JobView | null> {
-    const [r] = await this.db.query(`select * from jobs where lower(id) = lower($1)`, [id]);
+    const [r] = await this.db.query(
+      `select j.*, c.read_at from jobs j left join companies c on c.ats = j.ats and c.slug = j.slug where lower(j.id) = lower($1)`,
+      [id],
+    );
     if (!r) return null;
-    return this.view(jobOf(r), { first_seen: isoOf(r.first_seen), last_seen: isoOf(r.last_seen), closed_at: isoOf(r.closed_at) });
+    // An open job was listed at its board's last successful read, written or not.
+    const lastSeen = r.closed_at ? isoOf(r.last_seen) : latest(isoOf(r.last_seen), isoOf(r.read_at));
+    return this.view(jobOf(r), { first_seen: isoOf(r.first_seen), last_seen: lastSeen, closed_at: isoOf(r.closed_at) });
   }
 
   /** A job (stored or read live) as get_job shows it, read with its board's stored boilerplate. */

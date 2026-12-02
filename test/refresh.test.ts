@@ -37,6 +37,7 @@ test("refresh: boards read into the index; a failing board keeps its jobs", asyn
   assert.equal(second.failed.length, 1);
   assert.match(second.failed[0]!.error, /HTTP 500/);
   assert.equal(second.closed, 0);
+  assert.equal(second.written, 0, "the boards read again list the same jobs: nothing is rewritten");
   assert.equal((await store.job(`lever:acme:${F.LEVER_ID}`))?.closed_at, null);
   assert.equal(second.descriptions_fetched, 0);
   assert.ok(!http.calls.includes(`${F.SR}/acme/postings/2000`));

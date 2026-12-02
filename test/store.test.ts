@@ -11,20 +11,21 @@ const T2 = new Date("2026-11-22T00:00:00.000Z");
 const clock = (iso: string) => () => new Date(iso);
 const ids = (r: { jobs: { id: string }[] }) => r.jobs.map((j) => j.id);
 
+const SEED = [
+  job({ id: "greenhouse:acme:1", title: "Backend Engineer (Java)", description: "Spring Boot and Kafka. 2-4 years of experience." }),
+  job({ id: "greenhouse:acme:2", title: "Frontend Engineer", location: "Pune", cities: ["Pune"], workplace: "remote", description: "React. 6+ years of experience." }),
+  job({ id: "greenhouse:acme:3", title: "Data Scientist", location: "Gurgaon", cities: ["Gurugram"], published_at: null, description: "Python and ML." }),
+];
+
 async function seeded() {
   const s = await Store.open(":memory:", { now: clock("2026-11-23T00:00:00Z") });
-  await s.syncBoard(
-    board,
-    [
-      job({ id: "greenhouse:acme:1", title: "Backend Engineer (Java)", description: "Spring Boot and Kafka. 2-4 years of experience." }),
-      job({ id: "greenhouse:acme:2", title: "Frontend Engineer", location: "Pune", cities: ["Pune"], workplace: "remote", description: "React. 6+ years of experience." }),
-      job({ id: "greenhouse:acme:3", title: "Data Scientist", location: "Gurgaon", cities: ["Gurugram"], published_at: null, description: "Python and ML." }),
-    ],
-    10,
-    T1,
-  );
+  await s.syncBoard(board, SEED, 10, T1);
   return s;
 }
+
+/** Each stored row's version: Postgres gives a rewritten row a new one. */
+const versions = async (s: Store, table = "jobs") =>
+  (await s.db.query<{ x: string }>(`select xmin::text as x from ${table} order by 1`)).map((r) => r.x).join(",");
 
 test("terms: words and quoted phrases; OR, AND and NOT are dropped", () => {
   assert.deepEqual(terms('java OR kotlin "spring boot"'), ["java", "kotlin", "spring boot"]);
@@ -71,10 +72,45 @@ test("each result is a strong or partial match, with why; strong ones first", as
   await s.close();
 });
 
+test("a refresh writes only jobs that changed; an open job's last sighting is its board's last read", async () => {
+  const s = await seeded();
+  const before = await versions(s);
+  const T3 = new Date("2026-11-23T00:00:00.000Z");
+  assert.deepEqual(await s.syncBoard(board, SEED, 10, T2), { added: 0, reopened: 0, closed: 0, open: 3, held: 0, written: 0 });
+  assert.equal(await versions(s), before, "no row rewritten");
+  assert.equal((await s.job("greenhouse:acme:1"))!.last_seen, T2.toISOString(), "seen at the read, though not written");
+  assert.equal((await s.job("greenhouse:acme:1"))!.first_seen, T1.toISOString());
+
+  // One posting edited by its employer: that job alone is written.
+  const edited = SEED.map((j) => (j.id === "greenhouse:acme:2" ? { ...j, description: "React and TypeScript. 6+ years of experience." } : j));
+  assert.equal((await s.syncBoard(board, edited, 10, T3)).written, 1);
+  assert.match((await s.job("greenhouse:acme:2"))!.text, /TypeScript/);
+
+  // A new rules version re-reads every job (simulated: the stored fingerprints no longer match).
+  await s.db.query(`update jobs set fingerprint = 'rules v0'`);
+  assert.equal((await s.syncBoard(board, edited, 10, T3)).written, 3);
+  await s.close();
+});
+
+test("company text that appears or changes re-reads the jobs it touches, and is itself rewritten only then", async () => {
+  const s = await Store.open(":memory:", { now: clock("2026-11-23T00:00:00Z") });
+  const about = "About Acme: we build payment systems for banks and merchants across the whole of Asia.";
+  const a = job({ id: "greenhouse:acme:1", title: "Account Executive", description: `${about}\nSell to banks.` });
+  const b = job({ id: "greenhouse:acme:2", title: "Backend Engineer", description: `${about}\nBuild payment APIs.` });
+  await s.syncBoard(board, [a], 1, T1);
+  assert.match((await s.job(a.id))!.text, /About Acme/, "one posting: nothing repeats, so all of it is the job's own");
+  assert.equal((await s.syncBoard(board, [a, b], 2, T2)).written, 2, "the repeat makes it company text: the first job is read again");
+  assert.equal((await s.job(a.id))!.text, "Sell to banks.");
+  const text = await versions(s, "company_text");
+  assert.equal((await s.syncBoard(board, [a, b], 2, new Date("2026-11-23T00:00:00Z"))).written, 0);
+  assert.equal(await versions(s, "company_text"), text, "unchanged company text is not rewritten");
+  await s.close();
+});
+
 test("a refresh closes jobs no longer listed, reopens returning ones, and keeps saved descriptions", async () => {
   const s = await seeded();
   const r = await s.syncBoard(board, [job({ id: "greenhouse:acme:1", description: "" }), job({ id: "greenhouse:acme:4", title: "SRE" })], 10, T2);
-  assert.deepEqual(r, { added: 1, reopened: 0, closed: 2, open: 2, held: 0 });
+  assert.deepEqual(r, { added: 1, reopened: 0, closed: 2, open: 2, held: 0, written: 2 });
   assert.equal((await s.job("greenhouse:acme:2"))?.closed_at, T2.toISOString());
   assert.match((await s.job("greenhouse:acme:1"))!.text, /Kafka/, "an empty description does not overwrite a saved one");
   assert.equal((await s.job("greenhouse:acme:1"))!.first_seen, T1.toISOString());
@@ -103,13 +139,13 @@ test("a job listed twice by its board is written once, with both places", async 
 
 test("a board that suddenly lists nothing keeps its jobs until a second read agrees", async () => {
   const s = await seeded();
-  assert.deepEqual(await s.syncBoard(board, [], 10, T2), { added: 0, reopened: 0, closed: 0, open: 3, held: 3 }, "one empty read could be a glitch");
+  assert.deepEqual(await s.syncBoard(board, [], 10, T2), { added: 0, reopened: 0, closed: 0, open: 3, held: 3, written: 0 }, "one empty read could be a glitch");
   assert.equal((await s.status()).open_jobs, 3);
   // A normal read in between starts the count again.
   await s.syncBoard(board, [job({ id: "greenhouse:acme:1" })], 10, T2);
   assert.equal((await s.syncBoard(board, [], 10, T2)).held, 1);
   const agreed = await s.syncBoard(board, [], 10, new Date("2026-11-23T00:00:00Z"));
-  assert.deepEqual(agreed, { added: 0, reopened: 0, closed: 1, open: 0, held: 0 }, "two empty reads in a row close the jobs");
+  assert.deepEqual(agreed, { added: 0, reopened: 0, closed: 1, open: 0, held: 0, written: 0 }, "two empty reads in a row close the jobs");
   assert.equal((await s.status()).open_jobs, 0);
   await s.close();
 });
