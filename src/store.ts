@@ -15,7 +15,7 @@ import {
   type Level,
 } from "./extract.ts";
 import { canonicalCity } from "./india.ts";
-import { experienceText, isoOf, placeFilters, search, summary, SUMMARY_COLUMNS, terms, type JobSummary, type SearchFilter, type SearchResult } from "./search.ts";
+import { experienceText, isoOf, MAX_TERMS, placeFilters, search, summary, SUMMARY_COLUMNS, terms, type JobSummary, type SearchFilter, type SearchResult } from "./search.ts";
 import type { AtsId, Board, Job, Workplace } from "./types.ts";
 
 /** Jobs posted (or, where a board gives no date, first seen) longer ago than this are dropped. */
@@ -35,7 +35,10 @@ create table if not exists companies (
   ats text not null, slug text not null, name text not null,
   india_jobs integer not null default 0, total_jobs integer not null default 0,
   checked_at timestamptz, error text,
+  -- Reads in a row that listed no India jobs while some were open: the first is not trusted.
+  empty_reads integer not null default 0,
   primary key (ats, slug));
+alter table companies add column if not exists empty_reads integer not null default 0;
 create table if not exists jobs (
   id text primary key, ats text not null, slug text not null, company text not null, title text not null,
   location text not null, cities text[] not null, department text, seniority text, salary text,
@@ -141,6 +144,8 @@ export interface SyncResult {
   reopened: number;
   closed: number;
   open: number;
+  /** Open jobs kept open because the board suddenly listed none: closed only if the next read agrees. */
+  held: number;
 }
 
 function jobOf(r: Row): Job {
@@ -298,19 +303,29 @@ export class Store {
    * A board's India jobs as just read: new ones are added, known ones updated (reopened if they
    * had closed), and open ones no longer listed are closed. Jobs older than the window are dropped.
    * The board's boilerplate is worked out from these jobs. Call only after a successful read.
+   * A board with open jobs that suddenly lists none is not believed the first time (a feed can
+   * glitch): its jobs stay open, and close only if the next read lists none either.
    */
   async syncBoard(board: Board, jobs: Job[], total: number, now: Date = this.now()): Promise<SyncResult> {
     const key = boardKey(board);
     const nowIso = now.toISOString();
     const result = await this.db.tx(async (db) => {
       const prev = new Map(
-        (await db.query(`select id, closed_at, description, first_seen from jobs where ats = $1 and slug = $2`, [board.ats, board.slug])).map((r) => [String(r.id), r]),
+        (await db.query(`select id, closed_at, description, first_seen, published_at from jobs where ats = $1 and slug = $2`, [board.ats, board.slug])).map((r) => [String(r.id), r]),
       );
       const firstSeen = (j: Job) => isoOf(prev.get(j.id)?.first_seen) ?? nowIso;
       // A job listed without its description (not fetched this time) keeps the one saved.
       const kept = jobs
         .filter((j) => inWindow(j.published_at, firstSeen(j), now))
         .map((j) => ({ ...j, description: j.description || String(prev.get(j.id)?.description ?? "") }));
+      const openBefore = [...prev.values()].filter((r) => !r.closed_at && inWindow(isoOf(r.published_at), isoOf(r.first_seen)!, now)).length;
+      if (!kept.length && openBefore > 0) {
+        const [c] = await db.query(`select empty_reads from companies where ats = $1 and slug = $2`, [board.ats, board.slug]);
+        if (Number(c?.empty_reads ?? 0) < 1) {
+          await db.query(`update companies set empty_reads = empty_reads + 1, checked_at = $3::timestamptz where ats = $1 and slug = $2`, [board.ats, board.slug, nowIso]);
+          return { added: 0, reopened: 0, closed: 0, open: openBefore, held: openBefore };
+        }
+      }
       const own = boardBoilerplate(kept.map((j) => j.description));
       const isBoiler = boilerTest(new Map([[key, own]]), await this.common(db));
       await this.upsert(
@@ -331,7 +346,7 @@ export class Store {
       await db.query(
         `insert into companies (ats, slug, name, india_jobs, total_jobs, checked_at, error) values ($1, $2, $3, $4, $5, $6, null)
          on conflict (ats, slug) do update set name = excluded.name, india_jobs = excluded.india_jobs, total_jobs = excluded.total_jobs,
-           checked_at = excluded.checked_at, error = null`,
+           checked_at = excluded.checked_at, error = null, empty_reads = 0`,
         [board.ats, board.slug, board.name, kept.length, total, nowIso],
       );
       return {
@@ -339,6 +354,7 @@ export class Store {
         reopened: kept.filter((j) => prev.get(j.id)?.closed_at).length,
         closed: closed.length,
         open: kept.length,
+        held: 0,
       };
     });
     return result;
@@ -433,7 +449,7 @@ export class Store {
     const params: unknown[] = [];
     const p = (v: unknown) => (params.push(v), `$${params.length}`);
     const where = placeFilters(f, p).where;
-    const ts = terms(f.query);
+    const ts = terms(f.query).slice(0, MAX_TERMS);
     if (ts.length) where.push(`doc @@ (${ts.map((t) => `phraseto_tsquery('english', ${p(t)}::text)`).join(" && ")})`);
     const since = `${p(sinceIso)}::timestamptz`;
     const limit = f.limit ?? 50;

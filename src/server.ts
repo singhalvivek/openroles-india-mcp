@@ -75,12 +75,13 @@ export function buildServer({ store, http }: Deps): McpServer {
       inputSchema: {
         query: z
           .string()
+          .max(200)
           .optional()
           .describe(
             'Words matched in the job\'s own text (company boilerplate is not searched); they count most in the title, then skills, then requirements, then the rest. A job matching more of them ranks higher. "Quoted phrases" work.',
           ),
-        role: z.union([roleEnum, z.array(roleEnum)]).optional().describe(ROLE_HELP),
-        skills: z.array(z.string()).optional().describe(SKILL_HELP),
+        role: z.union([roleEnum, z.array(roleEnum).max(10)]).optional().describe(ROLE_HELP),
+        skills: z.array(z.string().max(40)).max(15).optional().describe(SKILL_HELP),
         level: z
           .union([levelEnum, z.array(levelEnum)])
           .optional()
@@ -95,9 +96,9 @@ export function buildServer({ store, http }: Deps): McpServer {
             "The person's years of experience. A job whose stated minimum is within it is a strong match, one year over a partial one; a job stating none is judged by its level. Internships are left out from 1 year up.",
           ),
         employment_type: z.enum(EMPLOYMENT_TYPES).optional().describe("From the title and the board's field."),
-        city: z.string().optional().describe(`An Indian city. Old and alternative names work (Bangalore, Gurgaon, Bombay). Known: ${CITY_NAMES.slice(0, 12).join(", ")}…`),
+        city: z.string().max(60).optional().describe(`An Indian city. Old and alternative names work (Bangalore, Gurgaon, Bombay). Known: ${CITY_NAMES.slice(0, 12).join(", ")}…`),
         remote: z.boolean().optional().describe("true: only remote jobs; false: only jobs that are not remote. From the board's workplace field, else the title and location."),
-        company: z.string().optional().describe("Part of the employer's name."),
+        company: z.string().max(100).optional().describe("Part of the employer's name."),
         ats: z.enum(ATS_IDS).optional().describe("Only jobs from one applicant tracking system."),
         posted_within_days: z
           .number()
@@ -127,8 +128,8 @@ export function buildServer({ store, http }: Deps): McpServer {
       description:
         'One job in full: the job\'s own text (text) apart from its company\'s boilerplate (company_text: the "About us", benefits and notices it repeats across postings), with location, workplace, level, experience, roles, required / nice-to-have / mentioned skills, pay where stated, and the apply link. Takes a job id from search_jobs, or a careers link from a supported ATS (also jobs not yet in the index). With check_live it re-reads the employer\'s board to confirm the job is still open.',
       inputSchema: {
-        id: z.string().optional().describe("A job id from search_jobs, e.g. greenhouse:databricks:7654321."),
-        url: z.string().optional().describe("Or a careers link, e.g. https://jobs.lever.co/cred/<id>."),
+        id: z.string().max(300).optional().describe("A job id from search_jobs, e.g. greenhouse:databricks:7654321."),
+        url: z.string().max(500).optional().describe("Or a careers link, e.g. https://jobs.lever.co/cred/<id>."),
         check_live: z.boolean().default(false).describe("Re-read the board now (one request to the employer's ATS)."),
       },
       annotations: READ,
@@ -161,8 +162,8 @@ export function buildServer({ store, http }: Deps): McpServer {
       description:
         "The questions a job's application form asks, read live: label, required or not, type, options. Flags the ones that can rule a candidate out or need a decision (residency, work authorization, language, compensation, notice period, declarations, background checks, recorded interviews). Greenhouse, Lever, Ashby and Recruitee publish their forms; SmartRecruiters and Workable do not.",
       inputSchema: {
-        id: z.string().optional().describe("A job id from search_jobs."),
-        url: z.string().optional().describe("Or a careers link from a supported ATS."),
+        id: z.string().max(300).optional().describe("A job id from search_jobs."),
+        url: z.string().max(500).optional().describe("Or a careers link from a supported ATS."),
       },
       annotations: READ,
     },
@@ -184,10 +185,10 @@ export function buildServer({ store, http }: Deps): McpServer {
       title: "New and closed jobs since a date",
       description: `Jobs this index first saw since a date, and jobs that closed since then: for alerts, digests and dashboards. Narrow it like a search (every query word must appear). The index keeps ${KEEP_DAYS} days.`,
       inputSchema: {
-        since: z.string().describe("A date or time, e.g. 2026-11-20 or 2026-11-20T09:00:00Z."),
-        query: z.string().optional(),
-        city: z.string().optional(),
-        company: z.string().optional(),
+        since: z.string().max(40).describe("A date or time, e.g. 2026-11-20 or 2026-11-20T09:00:00Z."),
+        query: z.string().max(200).optional(),
+        city: z.string().max(60).optional(),
+        company: z.string().max(100).optional(),
         remote: z.boolean().optional(),
         limit: z.number().int().min(1).max(100).default(50),
       },
@@ -209,7 +210,7 @@ export function buildServer({ store, http }: Deps): McpServer {
       description:
         "Which ATS an employer uses, under what board name, and how many of its jobs are in India. Looks in the index first; with live (the default) it then tries the name on every supported ATS, which takes a few seconds.",
       inputSchema: {
-        name: z.string().min(2).describe("The employer's name, e.g. Razorpay."),
+        name: z.string().min(2).max(100).describe("The employer's name, e.g. Razorpay."),
         live: z.boolean().default(true),
       },
       annotations: READ,
@@ -235,8 +236,8 @@ export function buildServer({ store, http }: Deps): McpServer {
       title: "List companies",
       description: "Employers in the index with their open India jobs, most first. Filter by name, city or ATS.",
       inputSchema: {
-        query: z.string().optional().describe("Part of the name."),
-        city: z.string().optional().describe("Only count jobs in this city."),
+        query: z.string().max(100).optional().describe("Part of the name."),
+        city: z.string().max(60).optional().describe("Only count jobs in this city."),
         ats: z.enum(ATS_IDS).optional(),
         min_open_jobs: z.number().int().min(0).default(1),
         limit: z.number().int().min(1).max(200).default(50),

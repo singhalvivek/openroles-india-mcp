@@ -63,6 +63,9 @@ test("the MCP tools end to end", async () => {
     "equally strong: the newer first",
   );
   assert.deepEqual(backend.jobs[2].why, ["role: full-stack", "experience 4–6 years"], "one year over the limit is partial");
+  // Oversized input is refused before it reaches the database.
+  assert.match((await call("search_jobs", { query: "x".repeat(201) })).error, /200/);
+  assert.match((await call("search_jobs", { skills: Array.from({ length: 16 }, (_, i) => `s${i}`) })).error, /15/);
   assert.match((await call("search_jobs", { role: "baker" })).error, /Invalid/);
 
   const form = await call("get_application_form", { id: `lever:acme:${F.LEVER_ID}` });

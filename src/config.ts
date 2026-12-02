@@ -28,4 +28,6 @@ export const COMPANIES_PATH = process.env.COMPANIES_FILE || resolve(DATA, "compa
 export const SEED_PATH = resolve(DATA, "seed.json");
 /** More seed names and boards kept out of the repo (git-ignored), merged in when present. */
 export const SEED_LOCAL_PATH = resolve(DATA, "seed.local.json");
-export const USER_AGENT = process.env.USER_AGENT || `openroles-india-mcp/${VERSION}`;
+/** The public repo: sent with every request to employers' boards, so they know who reads and where to write. */
+export const REPO_URL = "https://github.com/singhalvivek/openroles-india-mcp";
+export const USER_AGENT = process.env.USER_AGENT || `openroles-india-mcp/${VERSION} (+${REPO_URL})`;

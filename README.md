@@ -133,8 +133,9 @@ These are employers' public job boards, so the refresh is built not to look like
   `get_application_form` and `find_company`'s live probe, one board each);
 - a board that fails keeps its jobs as they were: only a successful read can close a job.
 
-`USER_AGENT` sets the user agent the refresh sends (default `openroles-india-mcp/<version>`); put a
-contact address in it before running this at scale.
+`USER_AGENT` sets the user agent the refresh sends. The default, `openroles-india-mcp/<version>
+(+<repo URL>)`, tells employers' systems who is reading and where to write; a fork run at scale
+should name its own address.
 
 ## Notes on each source
 

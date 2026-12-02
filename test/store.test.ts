@@ -74,7 +74,7 @@ test("each result is a strong or partial match, with why; strong ones first", as
 test("a refresh closes jobs no longer listed, reopens returning ones, and keeps saved descriptions", async () => {
   const s = await seeded();
   const r = await s.syncBoard(board, [job({ id: "greenhouse:acme:1", description: "" }), job({ id: "greenhouse:acme:4", title: "SRE" })], 10, T2);
-  assert.deepEqual(r, { added: 1, reopened: 0, closed: 2, open: 2 });
+  assert.deepEqual(r, { added: 1, reopened: 0, closed: 2, open: 2, held: 0 });
   assert.equal((await s.job("greenhouse:acme:2"))?.closed_at, T2.toISOString());
   assert.match((await s.job("greenhouse:acme:1"))!.text, /Kafka/, "an empty description does not overwrite a saved one");
   assert.equal((await s.job("greenhouse:acme:1"))!.first_seen, T1.toISOString());
@@ -87,6 +87,27 @@ test("a refresh closes jobs no longer listed, reopens returning ones, and keeps 
   const back = await s.syncBoard(board, [job({ id: "greenhouse:acme:2" })], 10, new Date("2026-11-23T00:00:00.000Z"));
   assert.equal(back.reopened, 1);
   assert.equal((await s.job("greenhouse:acme:2"))?.closed_at, null);
+  await s.close();
+});
+
+test("a board that suddenly lists nothing keeps its jobs until a second read agrees", async () => {
+  const s = await seeded();
+  assert.deepEqual(await s.syncBoard(board, [], 10, T2), { added: 0, reopened: 0, closed: 0, open: 3, held: 3 }, "one empty read could be a glitch");
+  assert.equal((await s.status()).open_jobs, 3);
+  // A normal read in between starts the count again.
+  await s.syncBoard(board, [job({ id: "greenhouse:acme:1" })], 10, T2);
+  assert.equal((await s.syncBoard(board, [], 10, T2)).held, 1);
+  const agreed = await s.syncBoard(board, [], 10, new Date("2026-11-23T00:00:00Z"));
+  assert.deepEqual(agreed, { added: 0, reopened: 0, closed: 1, open: 0, held: 0 }, "two empty reads in a row close the jobs");
+  assert.equal((await s.status()).open_jobs, 0);
+  await s.close();
+});
+
+test("only the first 12 words or phrases of a query count", async () => {
+  const s = await seeded();
+  const r = await s.search({ query: "a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 kafka" });
+  assert.equal(r.total, 0, "the 13th word is ignored");
+  assert.match(r.notes![0]!, /only the first 12 .* ignored: kafka/);
   await s.close();
 });
 

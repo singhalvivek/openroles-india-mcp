@@ -20,6 +20,8 @@ import { canonicalCity } from "./india.ts";
 import type { AtsId, Workplace } from "./types.ts";
 
 export const DEFAULT_POSTED_WITHIN_DAYS = 30;
+/** Words and phrases of a query that count; the rest are ignored, with a note. */
+export const MAX_TERMS = 12;
 
 export interface SearchFilter {
   query?: string;
@@ -252,7 +254,9 @@ export async function search(db: Db, f: SearchFilter, now: Date): Promise<Search
 
   // Words: each term's best place (title 3, skills or requirements 2, rest of own text 1), weighted
   // by how rare the term is among all jobs, so "backend" counts far more than "developer".
-  const ts = terms(f.query);
+  const allTerms = terms(f.query);
+  const ts = allTerms.slice(0, MAX_TERMS);
+  if (allTerms.length > MAX_TERMS) notes.push(`only the first ${MAX_TERMS} words or phrases of the query count; ignored: ${allTerms.slice(MAX_TERMS).join(" ")}`);
   const queries: string[] = [];
   if (ts.length) {
     const qs = ts.map((t) => (queries.push(`phraseto_tsquery('english', ${p(t)}::text)`), `q.q${queries.length - 1}`));
