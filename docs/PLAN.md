@@ -52,6 +52,7 @@ Bengaluru 1,631 jobs. The same 96 boards hold 23,407 jobs worldwide.
 | 2026-12-02 | A skill name not on the skills list is looked for as words in the posting, with a note in the reply (question 39). |
 | 2026-12-02 | Before going public: MIT licence; commits authored with the GitHub noreply address; private seed names and the private notes stay out of the repo, in git-ignored files (questions 13–15). |
 | 2026-12-02 | Name: `openroles-india-mcp` (question 17). It is published as a new public repo with a fresh history; the old repo stays private as the archive of the earlier history. |
+| 2026-12-02 | Guardrails before Supabase: a local leak check on every commit, `main` protected, Dependabot security updates, a board that suddenly lists nothing is not believed the first time, size limits on tool input, the repo's address in the user agent. Supabase and hosting guardrails follow with those steps (Tasks, "Guardrails"). |
 | 2026-12-02 | Storage: design A (stored search columns) plus the full description for now; measured after the first refresh, trimmed to design B or C if it nears Supabase's free 500 MB (question 40). |
 ## Next, after data and search (proposed 2026-12-02)
 
@@ -607,6 +608,33 @@ measured with question 38.
   (section 3).
 - Not done: the first refresh into a Postgres server (question 38), so the node-postgres path and
   the size of the new schema (question 40) are unmeasured. Committed on branch `postgres-search`.
+
+### Guardrails (2026-12-02)
+
+In place:
+- **Leaks:** a local pre-commit check (in `.git/hooks`, never pushed) refuses a commit that stages a
+  git-ignored private file, any email address but the GitHub noreply one, a non-noreply author, or
+  a personal detail from a git-ignored word list. On GitHub: secret scanning and push protection.
+- **The public history:** `main` cannot be force-pushed or deleted, by anyone.
+- **Dependencies:** vulnerability alerts and Dependabot security updates.
+- **Data:** a board with open jobs that suddenly lists none keeps them open for one read; they close
+  only if the next read lists none either (`held` in the refresh stats). A board that fails to read
+  keeps its jobs, as before.
+- **Callers:** tool input has size limits (query 200 characters, 15 skills, 10 roles, ids and links
+  500); only the first 12 words or phrases of a query count, with a note.
+- **Employers' sites:** at most 3 requests at once per site, spaced, retried with Retry-After, 60 s
+  timeout; the user agent names the public repo.
+
+To add with Supabase:
+- Row-level security on every table (Supabase serves tables in its default schema through an
+  automatic web API reachable with a key that is public by design); the server connects as owner.
+- Two database logins: the refresh writes, the public server only reads; `get_job`'s live check
+  stops writing on the public server.
+- A statement time limit (about 5 s) for the server's login.
+- `DATABASE_URL` only in GitHub and Vercel secrets.
+
+To add before the public endpoint (question 16): a rate limit per caller (Upstash), and a cap on,
+or no, live lookups (`find_company`, `check_live`, `get_application_form`).
 
 ### 3. Preview text
 The `snippet` is the first 240 characters of the description, usually the company's "About us"
