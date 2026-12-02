@@ -17,18 +17,28 @@
     "smoke": "node --disable-warning=ExperimentalWarning --import tsx src/cli/smoke.ts",
     "test": "node --disable-warning=ExperimentalWarning --import tsx --test --test-concurrency=1 \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "eval": "node --disable-warning=ExperimentalWarning --import tsx src/cli/eval.ts"
+    "eval": "node --disable-warning=ExperimentalWarning --import tsx src/cli/eval.ts",
+    "admin": "node --disable-warning=ExperimentalWarning --import tsx src/cli/admin.ts",
+    "dev": "next dev",
+    "build": "next build"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
     "@modelcontextprotocol/sdk": "^1.32.1",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
+    "next": "^16.5.0",
     "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsx": "^4.19.0",
     "zod": "^4.0.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "typescript": "^5.6.0"
   }
 }

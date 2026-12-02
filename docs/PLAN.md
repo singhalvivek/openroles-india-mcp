@@ -52,7 +52,11 @@ Bengaluru 1,631 jobs. The same 96 boards hold 23,407 jobs worldwide.
 | 2026-12-02 | A skill name not on the skills list is looked for as words in the posting, with a note in the reply (question 39). |
 | 2026-12-02 | Before going public: MIT licence; commits authored with the GitHub noreply address; private seed names and the private notes stay out of the repo, in git-ignored files (questions 13–15). |
 | 2026-12-02 | Name: `openroles-india-mcp` (question 17). It is published as a new public repo with a fresh history; the old repo stays private as the archive of the earlier history. |
-| 2026-12-02 | Refresh listings every few hours once testing is done (the GitHub refresh runs every 6 hours); back to back while testing (question 24). |
+| 2026-12-02 | Refresh listings every few hours once testing is done (the GitHub refresh runs every 6 hours); back to back while testing (question 24). *Changed the same day, next row.* |
+| 2026-12-02 | Refresh every **2 hours**, so the public server needs no live lookups: it answers from the index only. Rate limits per caller in **Upstash Redis** (questions 16, 18). |
+| 2026-12-02 | Public limits per caller: **10 tool calls a minute, 400 a day** (enough for one person's daily job search). Only tool calls count; connection set-up messages get a separate loose limit against floods. All limits live in the `settings` table, changeable without a redeploy. |
+| 2026-12-02 | Two servers: the public one on Vercel (read-only database login, public tools only, nothing that writes or fetches live) and the maintainer's own, run locally with every tool. Admin from the maintainer's PC (a CLI and Supabase), no admin page on the site. |
+| 2026-12-02 | The website offers one search in three views, so people can search however they like: a railway departure board, a newspaper "Situations Vacant" gazette, and a living map of India. |
 | 2026-12-02 | A refresh writes only jobs that changed, judged by a fingerprint of what each row is built from, not by the dates boards send (question 41). |
 | 2026-12-02 | Guardrails before Supabase: a local leak check on every commit, `main` protected, Dependabot security updates, a board that suddenly lists nothing is not believed the first time, size limits on tool input, the repo's address in the user agent. Supabase and hosting guardrails follow with those steps (Tasks, "Guardrails"). |
 | 2026-12-02 | Storage: design A (stored search columns) plus the full description for now; measured after the first refresh, trimmed to design B or C if it nears Supabase's free 500 MB (question 40). |
@@ -151,11 +155,11 @@ Recommendations are mine; nothing here is decided until you answer.
 14. ~~The author's email in commits?~~ Answered 2026-12-02: commits use the GitHub noreply address.
 15. ~~Publish the seed names?~~ Answered 2026-12-02: no; private seed names and boards stay in a
     git-ignored `data/seed.local.json`, which `npm run discover` merges in when present.
-16. **Protecting a free public endpoint:** no API key is needed, but the live lookups let anyone make
-    the server fetch from employers' sites in a loop. Per-person rate limit, or turn off live lookups
-    on the public version? A rate limit is the natural first use of Upstash Redis (see Tasks).
-18. **First use of Upstash Redis?** Recommended: the rate limit (question 16), then caching live
-    lookups. See Tasks, "Optional: Upstash Redis".
+16. ~~Protecting a free public endpoint?~~ Answered 2026-12-02: both. A per-caller rate limit, and
+    no live lookups on the public server at all: it answers from the index only, which the refresh
+    keeps fresh every 2 hours.
+18. ~~First use of Upstash Redis?~~ Answered 2026-12-02: Upstash Redis it is, for the rate limit;
+    the cache of answers and the usage counts follow in the same build (Tasks, "Public request flow").
 
 ### Company list (from round 1)
 19. **Start with all 958 companies?** Recommended: yes. They are found and load in 30 minutes; the
