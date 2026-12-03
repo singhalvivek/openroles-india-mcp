@@ -1,5 +1,5 @@
 /**
- * The maintainer's controls for the public site, run from his own PC with the owner login and the
+ * The maintainer's controls for the public site, run from the maintainer's own PC with the owner login and the
  * Upstash credentials in the git-ignored .env (docs/PUBLIC-SITE.md, Flow 4).
  *
  *   npm run admin -- status
@@ -12,7 +12,7 @@
  * Nothing here prints a connection string or a token.
  */
 import { spawnSync } from "node:child_process";
-import { DATABASE } from "../config.ts";
+import { DATABASE, REPO_URL } from "../config.ts";
 import { isPostgresUrl } from "../db.ts";
 import { INDEX_VERSION, openKv, REFRESH_LOCK, today, upstashEnv } from "../kv.ts";
 import { USAGE_NAMES } from "../public.ts";
@@ -122,7 +122,7 @@ if (cmd === "status") {
   const key = callerArg(sub);
   await change("blocked", (b) => Object.fromEntries(Object.entries(b).filter(([k]) => k !== key)), (b) => `unblocked ${key}; ${Object.keys(b).length} blocked in all`);
 } else if (cmd === "refresh-now") {
-  const r = spawnSync("gh", ["workflow", "run", "refresh.yml"], { stdio: "inherit" });
+  const r = spawnSync("gh", ["workflow", "run", "refresh.yml", "--repo", REPO_URL], { stdio: "inherit" });
   if (r.error || r.status !== 0) fail(`gh workflow run failed${r.error ? ` (${r.error.message}: is the GitHub CLI installed and signed in?)` : ""}`);
   say("refresh started on GitHub Actions: watch it with `gh run list --workflow refresh.yml`");
 } else if (cmd === "cache" && sub === "clear") {

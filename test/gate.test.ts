@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { callerKey, gate, MemoryLimiter } from "../src/gate.ts";
+import { callerAddress, callerKey, gate, MemoryLimiter } from "../src/gate.ts";
 import { MemoryKv, today } from "../src/kv.ts";
 import { DEFAULT_SETTINGS, mergeSettings, type Settings } from "../src/settings.ts";
 
@@ -21,6 +21,20 @@ test("caller key: a salted hash of the client's address, never the address", () 
   assert.notEqual(callerKey(new Headers({ "x-real-ip": "203.0.113.7" }), "salt-2"), key, "another salt, another key");
   assert.notEqual(callerKey(new Headers({ "x-real-ip": "203.0.113.8" }), "salt-1"), key);
   assert.equal(callerKey(new Headers(), "s"), callerKey(new Headers(), "s"), "no address: one shared key");
+});
+
+test("caller key: an IPv6 caller is its /64, so stepping through its own addresses gains nothing", () => {
+  assert.equal(callerAddress("203.0.113.7"), "203.0.113.7");
+  assert.equal(callerAddress("::ffff:203.0.113.7"), "203.0.113.7");
+  assert.equal(callerAddress("2001:db8:85a3:12::8a2e:370:7334"), "2001:db8:85a3:12::/64");
+  assert.equal(callerAddress("2001:0DB8:85a3:0012:ffff:ffff:ffff:ffff"), "2001:db8:85a3:12::/64");
+  assert.equal(callerAddress("2001:db8::1"), "2001:db8:0:0::/64");
+  assert.equal(callerAddress("[2001:db8::1]:443"), "2001:db8:0:0::/64");
+  assert.equal(callerAddress("fe80::1%eth0"), "fe80:0:0:0::/64");
+  assert.equal(callerAddress("64:ff9b::192.0.2.1"), "64:ff9b:0:0::/64");
+  const key = (ip: string) => callerKey(new Headers({ "x-real-ip": ip }), "salt-1");
+  assert.equal(key("2001:db8:85a3:12::1"), key("2001:db8:85a3:12:dead:beef:0:2"));
+  assert.notEqual(key("2001:db8:85a3:12::1"), key("2001:db8:85a3:13::1"));
 });
 
 test("gate: maintenance answers 503 with the notice; a blocked caller 403", async () => {

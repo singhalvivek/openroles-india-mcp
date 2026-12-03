@@ -27,7 +27,26 @@ const DAY = 86_400_000;
  */
 export function callerKey(headers: Headers, salt: string): string {
   const ip = headers.get("x-real-ip")?.trim() || headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  return createHash("sha256").update(`${ip}\n${salt}`).digest("hex").slice(0, 16);
+  return createHash("sha256").update(`${callerAddress(ip)}\n${salt}`).digest("hex").slice(0, 16);
+}
+
+/**
+ * The part of an address that names one caller: an IPv4 address whole, an IPv6 address by its
+ * first 64 bits. A home or a server is given a whole IPv6 /64 and can use any address in it, so
+ * counting full IPv6 addresses would let one caller step around every limit.
+ */
+export function callerAddress(ip: string): string {
+  const bare = ip.replace(/^\[|\](:\d+)?$/g, "").split("%")[0]!.toLowerCase();
+  const v4 = bare.match(/^(?:::ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (v4) return v4[1]!;
+  if (!bare.includes(":")) return bare;
+  // A dotted tail (64:ff9b::192.0.2.1) is the last two groups.
+  const hex = bare.replace(/(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/, (_, a, b, c, d) => `${((+a << 8) | +b).toString(16)}:${((+c << 8) | +d).toString(16)}`);
+  const [head = "", tail] = hex.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
 }
 
 /** Sliding windows in memory, exact (a log of call times): tests and local runs, or one server without Redis. */

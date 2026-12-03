@@ -8,7 +8,7 @@ the end as work lands.
 
 Host openroles-india-mcp publicly on Vercel: a website people can search, and a public MCP endpoint
 for Claude, ChatGPT, Cursor and other clients, both answering only from the index, with limits on
-what the public can trigger. The maintainer controls everything from his own PC.
+what the public can trigger. The maintainer controls everything from their own PC.
 
 ## Decisions (2026-12-02)
 
@@ -124,7 +124,7 @@ implementation of the same interface is used.
 - **Read-only** (`openroles_web`): the Vercel app. Transaction pooler (6543), one connection per
   server instance, `statement_timeout = 5s`, select on `jobs`, `companies`, `company_text`, `runs`,
   `settings`, `schema_info`; a select policy on each (row-level security is on). Created by
-  `db/web-login.sql`, run by the maintainer in the Supabase SQL editor with a password he chooses.
+  `db/web-login.sql`, run by the maintainer in the Supabase SQL editor with a password of their choosing.
   Vercel env: `DATABASE_URL` = that login's transaction-pooler string, `OPENROLES_READONLY=1`.
 - The public server never runs schema changes: `Store.open(target, { migrate: false })`.
 
@@ -237,7 +237,7 @@ full suite and the Next build.
 - [ ] Upstash: free account, one Redis database (Mumbai region if offered); put
       `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in `.env`, the Vercel project and the
       GitHub Actions secrets.
-- [ ] Supabase: run `db/web-login.sql` in the SQL editor with a password of his choice; put that
+- [ ] Supabase: run `db/web-login.sql` in the SQL editor with a password of their choice; put that
       login's transaction-pooler string into Vercel as `DATABASE_URL`.
 - [ ] Vercel: free account linked to GitHub; import `openroles-india-mcp`; set env vars
       (`DATABASE_URL`, `UPSTASH_*`, `CALLER_SALT`, `OPENROLES_READONLY=1`).
