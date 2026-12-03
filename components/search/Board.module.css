@@ -427,6 +427,12 @@
     font-size: 0.8125rem;
   }
 }
+/* The smallest phones: employer, city and experience, so the details keep to a line or two. */
+@media (max-width: 479px) {
+  .table tbody .posted {
+    display: none;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .row {

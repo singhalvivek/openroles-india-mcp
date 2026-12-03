@@ -22,7 +22,7 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 78vh;
+  max-height: 86vh;
   overflow: visible;
 }
 .fieldDot {
@@ -298,7 +298,9 @@
 
 /* Phones: a compact map above a list that scrolls. */
 @media (max-width: 899px) {
+  /* The width is set, not left to the content: a size container gives its content no width to lend. */
   .chart {
+    width: 100%;
     max-width: 460px;
     margin-inline: auto;
   }

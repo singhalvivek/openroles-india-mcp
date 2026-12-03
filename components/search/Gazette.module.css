@@ -2,7 +2,7 @@
 .paper {
   --focus: var(--gazette-ink);
   --focus-halo: #e8c374;
-  /* A notice's inner margin: the column rules sit halfway between two notices' text. */
+  /* A notice's inner margin beside a column rule. */
   --pad: clamp(12px, 1.6vw, 18px);
   background: var(--gazette-paper);
   color: var(--gazette-ink);
@@ -89,7 +89,7 @@
  */
 .notices {
   list-style: none;
-  margin: 0 calc(-1 * var(--pad));
+  margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -115,12 +115,22 @@
 .ad:first-child {
   border-top: 0;
 }
+/* The outer columns' text sits on the masthead's edges, so every rule ends where the masthead's do. */
+@media (max-width: 719.98px) {
+  .ad {
+    padding-inline: 0;
+  }
+}
 @media (min-width: 720px) and (max-width: 1099.98px) {
   .ad:nth-child(-n + 2) {
     border-top: 0;
   }
   .ad:nth-child(2n) {
     border-left: 1px solid var(--gazette-rule);
+    padding-right: 0;
+  }
+  .ad:nth-child(2n + 1) {
+    padding-left: 0;
   }
 }
 @media (min-width: 1100px) {
@@ -129,6 +139,12 @@
   }
   .ad:not(:nth-child(3n + 1)) {
     border-left: 1px solid var(--gazette-rule);
+  }
+  .ad:nth-child(3n + 1) {
+    padding-left: 0;
+  }
+  .ad:nth-child(3n) {
+    padding-right: 0;
   }
 }
 
@@ -231,12 +247,14 @@
 /* The ink circle: drawn along the loop's length when the notice is hovered or focused. */
 .circle {
   position: absolute;
-  inset: 2px 0 0 0;
-  width: 100%;
+  top: 2px;
+  left: -6px;
+  width: calc(100% + 12px);
   height: calc(100% - 4px);
   overflow: visible;
   pointer-events: none;
 }
+/* Hidden at rest, or the loop's round end would leave a dot of ink on every notice. */
 .circle path {
   fill: none;
   stroke: var(--gazette-red);
@@ -244,12 +262,15 @@
   stroke-linecap: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  opacity: 0.85;
-  transition: stroke-dashoffset 0.6s cubic-bezier(0.55, 0.1, 0.25, 1);
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.6s cubic-bezier(0.55, 0.1, 0.25, 1),
+    opacity 0.2s;
 }
 .ad:hover .circle path,
 .ad:focus-within .circle path {
   stroke-dashoffset: 0;
+  opacity: 0.85;
 }
 
 /* Phones and narrow windows: the ears go under the nameplate, side by side. */
@@ -264,7 +285,7 @@
   }
   .nameplate {
     white-space: normal;
-    font-size: clamp(1.6rem, 8.4vw, 2.4rem);
+    font-size: clamp(1.5rem, 7.6vw, 2.4rem);
   }
   .ear {
     border: 0;
