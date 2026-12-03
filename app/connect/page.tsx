@@ -9,7 +9,7 @@ import styles from "../prose.module.css";
 export const revalidate = 7200;
 
 export const metadata: Metadata = pageMeta({
-  title: "Use it from Claude, ChatGPT or Cursor",
+  title: "Add it to Claude, ChatGPT, Gemini or Cursor",
   description: `Add the OpenRoles India MCP server (${MCP_URL}) to Claude, ChatGPT, Cursor or Claude Code and ask for jobs in India in plain words. No sign-in, no key.`,
   path: "/connect",
 });
@@ -18,7 +18,9 @@ const SECTIONS = [
   { id: "claude", title: "Claude" },
   { id: "claude-code", title: "Claude Code" },
   { id: "chatgpt", title: "ChatGPT" },
+  { id: "gemini", title: "Gemini CLI" },
   { id: "cursor", title: "Cursor" },
+  { id: "vscode", title: "VS Code" },
   { id: "tools", title: "What it can do" },
   { id: "limits", title: "Limits" },
   { id: "ask", title: "Things to ask" },
@@ -28,12 +30,16 @@ export default function ConnectPage() {
   const desktopConfig = JSON.stringify({ mcpServers: { "openroles-india": { command: "npx", args: ["-y", "mcp-remote", MCP_URL] } } }, null, 2);
   const cursorConfig = JSON.stringify({ mcpServers: { "openroles-india": { url: MCP_URL } } }, null, 2);
   const claudeCode = `claude mcp add --transport http openroles-india ${MCP_URL}`;
+  const geminiCli = `gemini mcp add --transport http openroles-india ${MCP_URL}`;
+  const cursorInstall = `cursor://anysphere.cursor-deeplink/mcp/install?name=openroles-india&config=${Buffer.from(JSON.stringify({ url: MCP_URL })).toString("base64")}`;
+  const vscodeInstall = `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "openroles-india", type: "http", url: MCP_URL }))}`;
+  const vscodeConfig = JSON.stringify({ servers: { "openroles-india": { type: "http", url: MCP_URL } } }, null, 2);
 
   return (
     <div className={`wrap ${styles.page}`}>
       <header className={styles.head}>
         <p className="label">MCP server</p>
-        <h1 className={styles.title}>Use it from Claude, ChatGPT or Cursor</h1>
+        <h1 className={styles.title}>Add it to Claude, ChatGPT, Gemini or Cursor</h1>
         <p className={styles.lede}>
           The same job index answers as an MCP server. Add this one address to your assistant, then ask for jobs in plain words: it searches the
           index and gives you the employer&rsquo;s own links.
@@ -99,14 +105,29 @@ export default function ConnectPage() {
             </p>
           </section>
 
+          <section id="gemini" aria-labelledby="gemini-h" className={styles.section}>
+            <h2 id="gemini-h">Gemini CLI</h2>
+            <p>One command adds the server; then start <code>gemini</code> and ask. <code>/mcp</code> lists its tools.</p>
+            <CopyBlock text={geminiCli} what="the Gemini CLI command" label="Terminal" />
+          </section>
+
           <section id="cursor" aria-labelledby="cursor-h" className={styles.section}>
             <h2 id="cursor-h">Cursor</h2>
             <p>
-              Add the server to <code>~/.cursor/mcp.json</code> (every project) or <code>.cursor/mcp.json</code> in one project, then enable it under
+              <a href={cursorInstall}>Add to Cursor</a> opens Cursor and asks you to confirm. Or add the server to <code>~/.cursor/mcp.json</code> (every project) or <code>.cursor/mcp.json</code> in one project, then enable it under
               Cursor&rsquo;s MCP settings:
             </p>
             <CopyBlock text={cursorConfig} what="the Cursor configuration" label="mcp.json" />
             <p className={styles.small}>Any other client that speaks MCP over Streamable HTTP can use the same address.</p>
+          </section>
+
+          <section id="vscode" aria-labelledby="vscode-h" className={styles.section}>
+            <h2 id="vscode-h">VS Code</h2>
+            <p>
+              <a href={vscodeInstall}>Add to VS Code</a> opens VS Code and asks you to confirm; the tools then show in Copilot Chat&rsquo;s agent mode.
+              Or run <strong>MCP: Add Server</strong> from the command palette, or put this in <code>.vscode/mcp.json</code>:
+            </p>
+            <CopyBlock text={vscodeConfig} what="the VS Code configuration" label=".vscode/mcp.json" />
           </section>
 
           <section id="tools" aria-labelledby="tools-h" className={styles.section}>

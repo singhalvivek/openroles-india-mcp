@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AskDemo, type DemoExample } from "../components/home/AskDemo.tsx";
+import { ConnectPicker, type ConnectLinks } from "../components/home/ConnectPicker.tsx";
+import home from "../components/home/Home.module.css";
 import { JsonLd } from "../components/JsonLd.tsx";
 import { SearchApp } from "../components/search/SearchApp.tsx";
-import { findCity, getFilterOptions, getHomeStats, getLanding, searchForPage } from "../lib/data.ts";
-import { LISTED_DAYS, SOURCES } from "../lib/env.ts";
-import { fmtNum, fmtStamp, levelLabel, typeLabel } from "../lib/format.ts";
+import { findCity, getCities, getFilterOptions, getHomeStats, getLanding, getRoles, searchForPage } from "../lib/data.ts";
+import { LISTED_DAYS, MCP_URL } from "../lib/env.ts";
+import { experienceOrLevel, fmtDay, fmtNum, fmtStamp, levelLabel, placesText, postedOf, typeLabel } from "../lib/format.ts";
 import { itemListLd, organizationLd, websiteLd } from "../lib/jsonld.ts";
 import { lensFontVariables } from "../lib/lens-fonts.ts";
 import { pageMeta } from "../lib/meta.ts";
 import { fromLanding, fromSearch, NO_RESULTS, type Notice, type Results } from "../lib/results.ts";
 import { hasFilters, landingOnly, parseState, type FilterOptions, type SearchState } from "../lib/search-state.ts";
 import { roleLabel } from "../src/site.ts";
-import styles from "./page.module.css";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -43,6 +45,44 @@ async function firstResults(state: SearchState, options: FilterOptions): Promise
   const why = [400, 403, 503].includes(s.status) ? `${s.message.charAt(0).toUpperCase()}${s.message.slice(1).replace(/\.?$/, ".")}` : "The search could not run just now.";
   return { results, notice: { kind: "unavailable", text: `${why}${fallback ? " Showing the newest jobs instead." : ""}`, fallback } };
 }
+
+/** The questions the opening exchange shows; each answer is that city and role's newest jobs. */
+const DEMOS = [
+  { city: "pune", cityName: "Pune", role: "backend", prompt: "Show me backend jobs in Pune" },
+  { city: "bengaluru", cityName: "Bengaluru", role: "data-analytics", prompt: "Any data analyst openings in Bengaluru?" },
+  { city: "gurugram", cityName: "Gurugram", role: "product-project", prompt: "Product manager roles in Gurugram" },
+];
+
+async function demoExamples(): Promise<DemoExample[]> {
+  const found = await Promise.all(DEMOS.map(async (d) => ({ d, r: await getLanding({ city: d.city, role: d.role }) })));
+  return found.flatMap(({ d, r }) =>
+    r.landing && r.landing.jobs.length
+      ? [
+          {
+            prompt: d.prompt,
+            call: `role: "${d.role}", city: "${d.cityName}"`,
+            total: r.landing.total,
+            href: r.landing.path,
+            jobs: r.landing.jobs.slice(0, 3).map((j) => ({
+              title: j.title,
+              company: j.company,
+              place: placesText(j, 1),
+              experience: experienceOrLevel(j) ?? "",
+              posted: fmtDay(postedOf(j)),
+              url: j.url,
+            })),
+          },
+        ]
+      : [],
+  );
+}
+
+/** One-click installs: Cursor takes the config as base64 JSON, VS Code as URL-encoded JSON. */
+const connectLinks = (): ConnectLinks => ({
+  mcpUrl: MCP_URL,
+  cursorInstall: `cursor://anysphere.cursor-deeplink/mcp/install?name=openroles-india&config=${Buffer.from(JSON.stringify({ url: MCP_URL })).toString("base64")}`,
+  vscodeInstall: `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "openroles-india", type: "http", url: MCP_URL }))}`,
+});
 
 /** "Backend jobs in Pune, 2 years' experience, java" */
 function describe(state: SearchState, options: FilterOptions) {
@@ -82,37 +122,71 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 
 export default async function Home({ searchParams }: { searchParams: SearchParams }) {
   const { state, options } = await resolve(searchParams);
-  const [stats, first] = await Promise.all([getHomeStats(), firstResults(state, options)]);
+  const searching = hasFilters(state);
+  const [stats, first, demos, cities, roles] = await Promise.all([
+    getHomeStats(),
+    firstResults(state, options),
+    searching ? Promise.resolve([]) : demoExamples(),
+    getCities(12),
+    getRoles(),
+  ]);
+  const topRoles = roles.filter((r) => r.open > 0 && r.role !== "software").slice(0, 12);
 
   return (
     <div className={`wrap ${lensFontVariables}`}>
-      <JsonLd data={[websiteLd(), organizationLd(), itemListLd(hasFilters(state) ? describe(state, options) : "Newest jobs in India", first.results.jobs)]} />
-      <section className={styles.intro} aria-labelledby="intro-title">
-        <h1 id="intro-title" className={styles.title}>
-          Jobs in India, straight from employers&rsquo; own careers pages.
-        </h1>
-        <p className={styles.lede}>
-          {stats && stats.open > 0 ? (
-            <>
-              <strong>{fmtNum(stats.open)}</strong> open jobs posted in the last {LISTED_DAYS} days, at <strong>{fmtNum(stats.companies)}</strong>{" "}
-              employers in {fmtNum(stats.cities)} cities, read from their own {SOURCES.slice(0, -1).join(", ")} and {SOURCES.at(-1)} boards.
-            </>
-          ) : (
-            <>Open jobs read from employers&rsquo; own {SOURCES.slice(0, -1).join(", ")} and {SOURCES.at(-1)} boards.</>
-          )}{" "}
-          No reposts, no job portals, no sign-up.
-        </p>
-        <p className={styles.meta}>
-          Refreshed every 2 hours
-          {stats?.lastRefresh ? (
-            <>
-              ; last at <time dateTime={stats.lastRefresh}>{fmtStamp(stats.lastRefresh)}</time>
-            </>
-          ) : null}
-          {stats && stats.postedToday > 0 ? <>, with {fmtNum(stats.postedToday)} posted today</> : null}.{" "}
-          <Link href="/connect">Search it from Claude, ChatGPT or Cursor</Link>.
-        </p>
-      </section>
+      <JsonLd data={[websiteLd(), organizationLd(), itemListLd(searching ? describe(state, options) : "Newest jobs in India", first.results.jobs)]} />
+      {searching ? (
+        <section className={home.compact} aria-labelledby="intro-title">
+          <h1 id="intro-title">{describe(state, options)}</h1>
+          <p>
+            Or ask your AI for it: <Link href="/#connect-title">set it up in a minute</Link>.
+          </p>
+        </section>
+      ) : (
+        <section className={home.hero} aria-labelledby="intro-title">
+          <p className={home.kicker}>
+            {stats && stats.open > 0 ? (
+              <>
+                Free · no sign-up · {fmtNum(stats.open)} jobs from {fmtNum(stats.companies)} employers&rsquo; own careers pages
+              </>
+            ) : (
+              <>Free · no sign-up · jobs from employers&rsquo; own careers pages</>
+            )}
+          </p>
+          <h1 id="intro-title" className={home.title}>
+            Ask your AI for jobs in India.
+          </h1>
+          <p className={home.lede}>
+            OpenRoles India reads employers&rsquo; own careers pages every 2 hours. Add it to Claude, ChatGPT, Gemini or Cursor once, then ask in
+            plain words, the way you&rsquo;d ask a friend who knows who&rsquo;s hiring.
+          </p>
+          <div className={home.heroGrid}>
+            <AskDemo examples={demos} />
+            <ConnectPicker links={connectLinks()} />
+          </div>
+        </section>
+      )}
+
+      {searching ? null : (
+        <div className={home.searchHead}>
+          <h2 className={home.searchTitle}>Or search right here</h2>
+          <p className={home.searchMeta}>
+            {stats && stats.open > 0 ? (
+              <>
+                <strong>{fmtNum(stats.open)}</strong> open jobs posted in the last {LISTED_DAYS} days, from <strong>{fmtNum(stats.companies)}</strong>{" "}
+                employers in {fmtNum(stats.cities)} cities.{" "}
+              </>
+            ) : null}
+            Refreshed every 2 hours
+            {stats?.lastRefresh ? (
+              <>
+                ; last at <time dateTime={stats.lastRefresh}>{fmtStamp(stats.lastRefresh)}</time>
+              </>
+            ) : null}
+            {stats && stats.postedToday > 0 ? <>, with {fmtNum(stats.postedToday)} posted today</> : null}.
+          </p>
+        </div>
+      )}
 
       <SearchApp
         initialState={state}
@@ -123,6 +197,37 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         lastRefresh={stats?.lastRefresh ?? null}
         totals={stats ? { open: stats.open, companies: stats.companies } : null}
       />
+
+      {cities.length || topRoles.length ? (
+        <nav className={home.browse} aria-label="Browse jobs">
+          {cities.length ? (
+            <section aria-labelledby="by-city">
+              <h2 id="by-city">Jobs by city</h2>
+              <ul className={home.browseList}>
+                {cities.map((c) => (
+                  <li key={c.slug}>
+                    <Link href={`/jobs/${c.slug}`}>{c.city}</Link>
+                    <span>{fmtNum(c.open)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {topRoles.length ? (
+            <section aria-labelledby="by-role">
+              <h2 id="by-role">Jobs by role</h2>
+              <ul className={home.browseList}>
+                {topRoles.map((r) => (
+                  <li key={r.slug}>
+                    <Link href={`/roles/${r.slug}`}>{r.label}</Link>
+                    <span>{fmtNum(r.open)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </nav>
+      ) : null}
     </div>
   );
 }

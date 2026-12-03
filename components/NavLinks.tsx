@@ -6,7 +6,7 @@ import styles from "./SiteHeader.module.css";
 
 const LINKS = [
   { href: "/", label: "Search" },
-  { href: "/connect", label: "Use from AI" },
+  { href: "/connect", label: "Add to your AI" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/status", label: "Status" },
 ];

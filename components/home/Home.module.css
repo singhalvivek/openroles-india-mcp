@@ -1,0 +1,406 @@
+/* The home page's opening: ask your AI (a real exchange) and set it up (pick your assistant). */
+
+.hero {
+  padding: 36px 0 8px;
+}
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.kicker::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.title {
+  margin: 0 0 0.3em;
+  max-width: 15ch;
+  font-size: clamp(2.5rem, 1.3rem + 4.6vw, 4.75rem);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  font-variation-settings: "wdth" 78;
+}
+.lede {
+  max-width: 54ch;
+  margin: 0;
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  line-height: 1.45;
+}
+.heroGrid {
+  display: grid;
+  gap: 28px;
+  margin-top: 28px;
+}
+@media (min-width: 980px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+}
+
+/* ---------- the exchange ---------- */
+
+.demo {
+  margin: 0;
+  border: 2px solid var(--ink);
+  background: #fffdf8;
+}
+.demoTry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-2);
+}
+.demoChip {
+  font: inherit;
+  font-size: 0.92rem;
+  line-height: 1.25;
+  padding: 6px 10px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink-3);
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-align: left;
+}
+.demoChip:hover {
+  border-color: var(--ink);
+}
+.demoChip[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.transcript {
+  padding: 6px 20px 18px;
+}
+.who {
+  margin: 16px 0 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.said {
+  margin: 0;
+  min-height: 1.3em;
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+  font-weight: 650;
+  line-height: 1.25;
+  font-variation-settings: "wdth" 88;
+}
+.caret {
+  display: inline-block;
+  width: 0.5ch;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--ink);
+  animation: blink 0.9s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.call {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  font-family: var(--font-board), Consolas, Menlo, monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--accent-ink);
+  background: #f6efe3;
+  border-left: 3px solid var(--accent);
+}
+.callName {
+  font-weight: 700;
+}
+.call,
+.answer {
+  transition: opacity 0.25s ease;
+}
+.call[data-shown="false"],
+.answer[data-shown="false"] {
+  opacity: 0;
+}
+.answer p {
+  margin: 0 0 8px;
+}
+.answerJobs {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  counter-reset: job;
+}
+.answerJobs li {
+  counter-increment: job;
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  column-gap: 4px;
+  padding: 9px 0;
+  border-top: 1px solid var(--rule);
+}
+.answerJobs li::before {
+  content: counter(job) ".";
+  grid-row: span 2;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+.answerTitle {
+  font-weight: 650;
+  color: var(--ink);
+  text-decoration: none;
+}
+.answerTitle:hover,
+.answerTitle:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+.answerFacts {
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+.answerMore {
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
+.demoCaption {
+  padding: 8px 20px 10px;
+  font-size: 0.85rem;
+  color: var(--ink-3);
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- set it up ---------- */
+
+.connect {
+  min-width: 0;
+}
+.connectTitle {
+  margin: 0 0 6px;
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  font-weight: 760;
+  line-height: 1.1;
+  font-variation-settings: "wdth" 84;
+}
+.connectWhat {
+  margin: 0 0 16px;
+  color: var(--ink-2);
+}
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.pick {
+  font: inherit;
+  font-weight: 650;
+  padding: 8px 13px;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.pick:hover {
+  background: var(--paper-2);
+}
+.pick[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.how {
+  border-top: 2px solid var(--ink);
+  margin-top: 10px;
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+}
+.steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  column-gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.steps li::before {
+  content: counter(step);
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  font-variation-settings: "wdth" 80;
+}
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.address code {
+  flex: 1 1 16rem;
+  min-width: 0;
+  padding: 7px 9px;
+  font-family: var(--font-board), Consolas, Menlo, monospace;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+  background: #fff;
+  border: 1px solid var(--rule);
+}
+.install {
+  display: inline-block;
+  padding: 8px 14px;
+  font-weight: 650;
+  color: var(--paper);
+  background: var(--ink);
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+.install:hover,
+.install:focus-visible {
+  background: var(--accent-ink);
+}
+.starter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px dashed var(--ink-3);
+}
+.starterLabel {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.starterText {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.connectMore {
+  margin: 12px 0 0;
+  font-size: 0.95rem;
+}
+
+/* ---------- the way into the search ---------- */
+
+.searchHead {
+  margin-top: 48px;
+  padding-top: 18px;
+  border-top: 3px solid var(--ink);
+}
+.searchTitle {
+  margin: 0 0 4px;
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+  font-weight: 780;
+  line-height: 1.05;
+  font-variation-settings: "wdth" 82;
+}
+.searchMeta {
+  margin: 0;
+  color: var(--ink-2);
+}
+.searchMeta strong {
+  color: var(--ink);
+}
+
+/* A search arrived by link: the search first, the AI in one line. */
+.compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 18px 0 4px;
+}
+.compact h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem);
+  font-weight: 760;
+  font-variation-settings: "wdth" 84;
+}
+.compact p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* ---------- browse ---------- */
+
+.browse {
+  display: grid;
+  gap: 28px;
+  margin: 56px 0 24px;
+  padding-top: 18px;
+  border-top: 3px solid var(--ink);
+}
+@media (min-width: 820px) {
+  .browse {
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+}
+.browse h2 {
+  margin: 0 0 10px;
+  font-size: 1.35rem;
+  font-weight: 760;
+  font-variation-settings: "wdth" 86;
+}
+.browseList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2 12rem;
+  column-gap: 24px;
+}
+.browseList li {
+  break-inside: avoid;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.browseList a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.browseList a:hover,
+.browseList a:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+.browseList span {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
