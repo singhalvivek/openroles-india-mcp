@@ -1,18 +1,30 @@
-/* Lens 1: the departure board. Amber on charcoal, every character on its own flap. */
+/*
+ * Lens 1: the departure board. Plain text in the board's face on charcoal: the position in
+ * near-white, the employer and the remarks in amber, city, experience and date in a quieter amber.
+ * Split-flap tiles appear only while rows arrive or change (Flap.tsx).
+ */
 .board {
+  --b-text: #f3eee4;
+  --b-amber: var(--board-amber);
+  --b-dim: #d0a35c;
+  --b-quiet: #a59d8f;
+  --b-rule: #303136;
+  --b-lit: #222327;
   --focus: var(--board-amber);
   --focus-halo: transparent;
   overflow-x: auto;
   background: var(--board-bg);
-  color: var(--board-amber);
+  color: var(--b-dim);
   border-radius: 4px;
-  padding: 14px 16px 18px;
+  padding: 4px 18px 8px;
   box-shadow:
     inset 0 0 0 1px #000,
     inset 0 0 0 4px #222327,
     0 1px 0 rgba(0, 0, 0, 0.08);
   font-family: var(--font-board), Consolas, Menlo, monospace;
   font-variation-settings: "wdth" 75;
+  font-size: 0.9375rem;
+  line-height: 1.4;
 }
 
 .head {
@@ -21,14 +33,15 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 16px;
-  padding: 2px 2px 10px;
-  border-bottom: 2px solid var(--board-rule);
+  padding: 12px 2px 10px;
+  border-bottom: 2px solid var(--b-rule);
 }
 .title {
   margin: 0;
   display: flex;
   align-items: baseline;
-  gap: 0.7em;
+  gap: 0.6em;
+  color: var(--b-amber);
   font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -41,143 +54,265 @@
 }
 .clock {
   margin: 0;
-  color: var(--board-amber-2);
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  color: var(--b-dim);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
 }
 
 .table {
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 0.86rem;
+  border-collapse: collapse;
+  table-layout: fixed;
 }
+
+/* Column widths, for the face's wide letters: the position takes what the others leave. */
+.hCompany {
+  width: 16.5%;
+}
+.hCity {
+  width: 11%;
+}
+.hExp {
+  width: 8.5%;
+}
+.hPosted {
+  width: 7.5%;
+}
+.hRemark {
+  width: 13%;
+}
+.hApply {
+  width: 108px;
+}
+
 .table thead th {
   text-align: left;
-  font-size: 0.68rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--board-amber-2);
-  padding: 10px 6px 6px;
-  border-bottom: 1px solid var(--board-rule);
+  color: var(--b-dim);
+  padding: 12px 10px 8px;
+  border-bottom: 1px solid var(--b-rule);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .table tbody th,
 .table tbody td {
   text-align: left;
-  vertical-align: top;
+  vertical-align: baseline;
+  font-size: 0.875rem;
   font-weight: inherit;
-  padding: 8px 6px;
-  border-bottom: 1px solid var(--board-rule);
+  padding: 14px 10px 13px;
+  border-bottom: 1px solid var(--b-rule);
+  transition: background-color 0.12s;
+}
+.row:last-child > * {
+  border-bottom: 0;
 }
 .board[data-busy] tbody {
   opacity: 0.5;
   transition: opacity 0.2s;
 }
 
-.row {
-  animation: arrive 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
+/* The row in hand: lit, with an amber bar at its start, as a board marks the next departure. */
+.row:hover > *,
+.row:focus-within > * {
+  background: var(--b-lit);
+}
+.row:hover > :first-child,
+.row:focus-within > :first-child {
+  box-shadow: inset 3px 0 0 var(--b-amber);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row {
+    animation: arrive 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
 }
 @keyframes arrive {
   from {
     opacity: 0;
-    transform: translateY(-5px);
+    transform: translateY(-4px);
   }
 }
 
-/* The flaps */
-.flaps {
-  display: inline-flex;
-  flex-wrap: nowrap;
-  gap: 0 0.55em;
-  vertical-align: top;
-  text-transform: uppercase;
-  font-weight: 600;
+/* A cell's text, and the flaps that flip over it for a moment. */
+.flap {
+  position: relative;
+  display: block;
 }
-.word {
-  display: inline-flex;
-  gap: 1px;
+.text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.flap[data-flipping] > .text {
+  color: transparent;
+}
+.flaps {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transition: opacity 0.22s ease-out;
+}
+.flaps:empty {
+  display: none;
+}
+.flaps[data-fading] {
+  opacity: 0;
 }
 .tile {
-  position: relative;
-  display: inline-block;
-  width: 1.18ch;
-  padding: 0.12em 0;
-  text-align: center;
-  line-height: 1.3;
-  background: var(--board-tile);
-  color: var(--board-amber);
   border-radius: 1px;
-}
-.tile::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background: var(--board-seam);
+  background:
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--board-seam) calc(50% - 0.5px), var(--board-seam) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    var(--board-tile);
+  box-shadow: inset -1px 0 0 var(--board-bg);
 }
 .tile[data-moving] {
   color: #ffd27a;
 }
 
-/* Column widths come from the characters each column may hold (BoardLens), like a real board. */
-
+/* The columns */
+.table tbody .position {
+  color: var(--b-text);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.38;
+}
+.position .text {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
 .jobLink {
+  display: block;
   color: inherit;
   text-decoration: none;
-  display: inline-block;
-}
-.jobLink:hover .tile {
-  background: #34353a;
 }
 .jobLink:hover {
-  color: inherit;
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: var(--b-amber);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
 }
-
 .why {
   display: block;
   margin-top: 5px;
   font-family: var(--font-ui-stack);
   font-variation-settings: normal;
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
   line-height: 1.35;
-  color: var(--board-amber-2);
-  text-transform: none;
-  letter-spacing: 0;
-  max-width: 48ch;
-}
-
-.remark[data-match="strong"] .tile {
-  color: #ffe2a3;
-}
-
-.apply a {
-  color: var(--board-amber);
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  color: var(--b-quiet);
   white-space: nowrap;
-  text-underline-offset: 0.25em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.company {
+  color: var(--b-amber);
+  font-weight: 500;
+}
+.exp .text,
+.posted .text {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+.posted time {
+  display: block;
+}
+
+.remark {
+  color: var(--b-amber);
+  font-weight: 600;
+}
+/* A match lights a lamp beside its remark: full for strong, an outline for partial. */
+.remark[data-match] {
+  position: relative;
+  padding-left: 28px;
+}
+.remark[data-match]::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: calc(14px + 0.7em - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--b-amber);
+}
+.remark[data-match="strong"]::before {
+  background: var(--b-amber);
+  box-shadow: 0 0 6px rgba(255, 182, 39, 0.55);
+}
+.remark[data-match="partial"] {
+  color: var(--b-dim);
+}
+.remark[data-match="partial"]::before {
+  border-color: var(--b-dim);
+}
+
+.apply {
+  text-align: right;
+}
+.apply a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  min-height: 34px;
+  padding: 3px 11px;
+  border: 1px solid rgba(255, 182, 39, 0.55);
+  border-radius: 2px;
+  color: var(--b-amber);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
 }
 .apply a:hover {
-  color: #fff3d6;
+  background: var(--b-amber);
+  border-color: var(--b-amber);
+  color: var(--board-bg);
 }
 
-/* Phones, tablets and narrow windows: each row becomes a stacked block; the table stays a table for assistive tech (explicit roles). */
-@media (max-width: 1179px) {
+/* Middling windows: the same table, a little tighter. */
+@media (min-width: 1024px) and (max-width: 1179px) {
   .board {
-    padding: 12px 12px 14px;
+    padding-inline: 12px;
+  }
+  .table thead th,
+  .table tbody th,
+  .table tbody td {
+    padding-inline: 8px;
+  }
+  .table tbody td {
+    font-size: 0.8125rem;
+  }
+  .remark[data-match] {
+    padding-left: 24px;
+  }
+  .remark[data-match]::before {
+    left: 8px;
+  }
+}
+
+/* Narrow windows and phones: each row stacks; the table stays a table for assistive tech (explicit roles). */
+@media (max-width: 1023px) {
+  .board {
+    padding: 2px 14px 6px;
   }
   .table,
   .table tbody,
-  .table tr,
-  .table tbody th,
-  .table tbody td {
+  .table tr {
     display: block;
   }
   .table thead {
@@ -188,60 +323,117 @@
     clip-path: inset(50%);
   }
   .row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "position position"
-      "company company"
-      "city posted"
-      "exp remark"
-      "apply apply";
-    gap: 6px 12px;
-    padding: 12px 0 14px;
-    border-bottom: 1px solid var(--board-rule);
+    position: relative;
+    margin: 0 -10px;
+    padding: 13px 92px 13px 10px;
+    border-bottom: 1px solid var(--b-rule);
+  }
+  .row:last-child {
+    border-bottom: 0;
   }
   .table tbody th,
   .table tbody td {
     padding: 0;
     border: 0;
+    background: none;
   }
-  .position {
-    grid-area: position;
-    font-size: 1rem;
+  .row:hover,
+  .row:focus-within {
+    background: var(--b-lit);
+    box-shadow: inset 3px 0 0 var(--b-amber);
   }
-  .company {
-    grid-area: company;
+  .row:hover > :first-child,
+  .row:focus-within > :first-child {
+    box-shadow: none;
   }
-  .city {
-    grid-area: city;
+  .table tbody .position {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.9375rem;
   }
-  .posted {
-    grid-area: posted;
-    text-align: right;
+  /* Employer · city · experience · date, one line that wraps between values, never inside one. */
+  .table tbody .company,
+  .table tbody .city,
+  .table tbody .exp,
+  .table tbody .posted,
+  .table tbody .remark[data-match] {
+    display: inline;
+    font-size: 0.8125rem;
+    white-space: nowrap;
   }
-  .exp {
-    grid-area: exp;
+  .company .flap,
+  .city .flap,
+  .exp .flap,
+  .posted .flap,
+  .posted time,
+  .remark .flap,
+  .company .text,
+  .city .text,
+  .exp .text,
+  .posted .text,
+  .remark .text {
+    display: inline;
+  }
+  .table tbody .company {
+    white-space: normal;
   }
   .remark {
-    grid-area: remark;
-    text-align: right;
+    display: none;
+  }
+  /* Here only the position flips: the details run on as one line of text. */
+  .company .flaps,
+  .city .flaps,
+  .exp .flaps,
+  .posted .flaps,
+  .remark .flaps {
+    display: none;
+  }
+  .company .flap[data-flipping] > .text,
+  .city .flap[data-flipping] > .text,
+  .exp .flap[data-flipping] > .text,
+  .posted .flap[data-flipping] > .text,
+  .remark .flap[data-flipping] > .text {
+    color: inherit;
+  }
+  .remark[data-match] {
+    position: static;
+    padding-left: 0;
+  }
+  .city::before,
+  .exp::before,
+  .posted::before,
+  .remark[data-match]::before {
+    content: "";
+    position: static;
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin: 0 0.6em;
+    border: 0;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: none;
+    vertical-align: middle;
   }
   .apply {
-    grid-area: apply;
-    padding-top: 4px !important;
-  }
-  .flaps {
-    flex-wrap: wrap;
-    row-gap: 3px;
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
   }
   .apply a {
-    display: inline-block;
-    padding: 8px 0;
+    min-height: 44px;
+    padding: 4px 10px;
+    font-size: 0.8125rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .row {
     animation: none;
+  }
+  .table tbody th,
+  .table tbody td {
+    transition: none;
   }
 }

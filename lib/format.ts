@@ -26,10 +26,10 @@ export const fmtDay = (iso: string | null | undefined) => {
   const p = ist(iso);
   return p ? `${p.d} ${MONTHS[p.m]}` : "";
 };
-/** "03 DEC", for the departure board. */
+/** "03 Dec", for the departure board: two-digit days, so the column lines up. */
 export const fmtBoardDay = (iso: string | null | undefined) => {
   const p = ist(iso);
-  return p ? `${two(p.d)} ${MONTHS[p.m]!.toUpperCase()}` : "";
+  return p ? `${two(p.d)} ${MONTHS[p.m]}` : "";
 };
 /** "Wednesday, 3 December 2026" */
 export const fmtLongDay = (iso: string | null | undefined) => {
