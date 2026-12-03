@@ -91,6 +91,9 @@ export const dotRadius = (n: number, max: number) => Math.max(R_MIN, R_MAX * Mat
 export const LABEL_SIZE = 15;
 /** How many of the biggest cities may have a label at rest. */
 export const LABEL_MAX = 12;
+/** A small map (a phone's) is drawn at about half size, so it names fewer cities in bigger letters. */
+export const SMALL_LABEL_SIZE = 24;
+export const SMALL_LABEL_MAX = 5;
 
 export type Box = [x0: number, y0: number, x1: number, y1: number];
 export interface LabelSpot {
@@ -208,10 +211,13 @@ function spotAt(c: { x: number; y: number; r: number }, ux: number, uy: number, 
 /** How far a box is from a dot's edge. */
 const gapTo = (b: Box, c: { x: number; y: number; r: number }) => Math.sqrt((clamp(c.x, b[0], b[2]) - c.x) ** 2 + (clamp(c.y, b[1], b[3]) - c.y) ** 2) - c.r;
 
-/** Beside the dot if there is room, else a little further out on a short leader line; null if neither fits. */
-function placeLabel(c: MapCity, text: string, dots: MapCity[], taken: Box[], size: number): LabelSpot | null {
+/**
+ * Beside the dot if there is room, else a little further out on a short leader line; null if
+ * neither fits. A label that must be shown (the chosen city's) may go further out still.
+ */
+function placeLabel(c: MapCity, text: string, dots: MapCity[], taken: Box[], size: number, must = false): LabelSpot | null {
   const w = labelWidth(text, size);
-  for (const out of [4, 18]) {
+  for (const out of must ? [4, 18, 36, 56] : [4, 18]) {
     for (const [ux, uy] of DIRECTIONS) {
       const s = spotAt(c, ux, uy, out, w, size);
       const b = s.box;
@@ -269,7 +275,9 @@ export function layoutMap(items: { name: string; n: number; label: string | null
   for (const it of items) {
     const c = cities.get(it.name);
     if (!c || !it.label) continue;
-    c.label = placeLabel(c, it.label, all, taken, size);
+    // The first item is the chosen city when there is one: it is always named, if need be over its neighbours.
+    const must = it === items[0];
+    c.label = placeLabel(c, it.label, all, taken, size, must) ?? (must ? calloutSpot(c, it.label, size, 0) : null);
     if (c.label) {
       taken.push(c.label.box);
       if (c.label.leader) {
@@ -281,11 +289,15 @@ export function layoutMap(items: { name: string; n: number; label: string | null
   return all;
 }
 
-/** Where to name a city that has no label at rest (pointed at, or chosen in the list): beside its dot, inside the map. */
-export function calloutSpot(c: MapCity, text: string, size = LABEL_SIZE): LabelSpot {
-  const w = labelWidth(text, size) + 12;
+/**
+ * Where to name a city that has no room for a label at rest (pointed at, or chosen): beside its
+ * dot, inside the map, over whatever is there. `pad` leaves room for the paper tab drawn behind a
+ * callout's text.
+ */
+export function calloutSpot(c: MapCity, text: string, size = LABEL_SIZE, pad = 6): LabelSpot {
+  const w = labelWidth(text, size) + pad * 2;
   const east = c.x + c.r + 6 + w <= MAP_W - 2;
   const s = spotAt(c, east ? 1 : -1, 0, 6, w, size);
   const dy = clamp(s.box[1], 2, MAP_H - 2 - (s.box[3] - s.box[1])) - s.box[1];
-  return { ...s, x: round(s.x + (east ? 6 : -6)), y: round(s.y + dy), box: [s.box[0], s.box[1] + dy, s.box[2], s.box[3] + dy] };
+  return { ...s, x: round(s.x + (east ? pad : -pad)), y: round(s.y + dy), box: [s.box[0], s.box[1] + dy, s.box[2], s.box[3] + dy] };
 }

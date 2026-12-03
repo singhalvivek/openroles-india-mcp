@@ -1,7 +1,22 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { BOUNDS, calloutSpot, GRID_LATS, GRID_LONS, LABEL_MAX, layoutMap, MAP_H, MAP_W, project, type LabelSpot, type MapCity } from "../../lib/geo.ts";
+import {
+  BOUNDS,
+  calloutSpot,
+  GRID_LATS,
+  GRID_LONS,
+  LABEL_MAX,
+  LABEL_SIZE,
+  layoutMap,
+  MAP_H,
+  MAP_W,
+  project,
+  SMALL_LABEL_MAX,
+  SMALL_LABEL_SIZE,
+  type LabelSpot,
+  type MapCity,
+} from "../../lib/geo.ts";
 import { experienceOrLevel, fmtDay, fmtNum, isoOrEmpty, matchLabel, plural, postedOf, skillsOf } from "../../lib/format.ts";
 import type { ResultJob } from "../../lib/results.ts";
 import type { Option } from "../../lib/search-state.ts";
@@ -57,6 +72,43 @@ function Callout({ spot, name, n }: { spot: LabelSpot; name: string; n: number }
 }
 
 /**
+ * One set of names on the map: the resting labels with their leader lines, and the callout for the
+ * city in hand. The map carries two sets, for a full-size map and a phone's, and shows one.
+ */
+function Labels({ placed, chosen, hot, size, className }: { placed: MapCity[]; chosen: string | undefined; hot: MapCity | undefined; size: number; className?: string }) {
+  const hotSpot = hot ? (placed.find((c) => c.name === hot.name)?.label ?? calloutSpot(hot, `${hot.name} ${fmtNum(hot.n)}`, size)) : null;
+  return (
+    <g className={className}>
+      {placed.map((c) =>
+        c.label?.leader ? (
+          <line
+            key={`leader-${c.name}`}
+            x1={c.label.leader[0]}
+            y1={c.label.leader[1]}
+            x2={c.label.leader[2]}
+            y2={c.label.leader[3]}
+            className={styles.leader}
+            data-on={c.name === chosen || undefined}
+          />
+        ) : null,
+      )}
+      {placed.map((c) =>
+        c.label && c.name !== hot?.name ? (
+          <Named
+            key={`label-${c.name}`}
+            spot={c.label}
+            name={c.name}
+            n={c.name === chosen ? c.n : null}
+            className={c.name === chosen ? `${styles.cityLabel} ${styles.chosenLabel}` : styles.cityLabel}
+          />
+        ) : null,
+      )}
+      {hot && hotSpot ? <Callout spot={hotSpot} name={hot.name} n={hot.n} /> : null}
+    </g>
+  );
+}
+
+/**
  * Lens 3: cities placed by latitude and longitude on a plain field of dots, each dot's area
  * following its openings. No country or state outline is drawn: the dots and the cities' positions
  * carry the geography. Crowded dots (Delhi's, Mumbai's) are eased apart; the biggest cities are
@@ -95,16 +147,20 @@ export function MapLens({
   const cool = (name: string) => setHot((h) => (h === name ? null : h));
 
   const rankKey = ranked.map((c) => `${c.label}:${c.n}`).join("|");
-  const placed = useMemo(() => {
-    const items = ranked.map((c, i) => ({ name: c.label, n: c.n, label: i < LABEL_MAX ? c.label : null }));
-    if (selected) {
-      // The chosen city is named first, with its count, and drawn even when it has no openings here.
-      const at = items.findIndex((it) => it.name === selected.label);
-      const n = at >= 0 ? items[at]!.n : 0;
-      if (at >= 0) items.splice(at, 1);
-      items.unshift({ name: selected.label, n, label: n ? `${selected.label} ${fmtNum(n)}` : selected.label });
-    }
-    return layoutMap(items, max);
+  const [placed, placedSmall] = useMemo(() => {
+    const items = (most: number) => {
+      const out = ranked.map((c, i) => ({ name: c.label, n: c.n, label: i < most ? c.label : null }));
+      if (selected) {
+        // The chosen city is named first, with its count, and drawn even when it has no openings here.
+        const at = out.findIndex((it) => it.name === selected.label);
+        const n = at >= 0 ? out[at]!.n : 0;
+        if (at >= 0) out.splice(at, 1);
+        out.unshift({ name: selected.label, n, label: n ? `${selected.label} ${fmtNum(n)}` : selected.label });
+      }
+      return out;
+    };
+    // The dots land in the same places in both; only the names differ.
+    return [layoutMap(items(LABEL_MAX), max, LABEL_SIZE), layoutMap(items(SMALL_LABEL_MAX), max, SMALL_LABEL_SIZE)] as const;
     // ranked is rebuilt on every render; rankKey changes when its contents do.
   }, [rankKey, selected?.label, max]);
   const byName = new Map(placed.map((c) => [c.name, c]));
@@ -127,7 +183,6 @@ export function MapLens({
   // Biggest first, so the small dots stay on top and can be pointed at.
   const drawn = [...placed].sort((a, b) => b.r - a.r);
   const hotCity: MapCity | undefined = hot && hot !== selected?.label ? byName.get(hot) : undefined;
-  const hotSpot = hotCity ? (hotCity.label ?? calloutSpot(hotCity, `${hotCity.name} ${fmtNum(hotCity.n)}`)) : null;
 
   return (
     <div className={styles.map} data-mode={selected ? "city" : "all"}>
@@ -157,19 +212,6 @@ export function MapLens({
             );
           })}
 
-          {placed.map((c) =>
-            c.label?.leader ? (
-              <line
-                key={`leader-${c.name}`}
-                x1={c.label.leader[0]}
-                y1={c.label.leader[1]}
-                x2={c.label.leader[2]}
-                y2={c.label.leader[3]}
-                className={styles.leader}
-                data-on={c.name === selected?.label || undefined}
-              />
-            ) : null,
-          )}
 
           {drawn.map((c) => {
             const on = c.name === selected?.label;
@@ -191,19 +233,8 @@ export function MapLens({
             );
           })}
 
-          {placed.map((c) =>
-            c.label && c.name !== hotCity?.name ? (
-              <Named
-                key={`label-${c.name}`}
-                spot={c.label}
-                name={c.name}
-                n={c.name === selected?.label ? c.n : null}
-                className={c.name === selected?.label ? `${styles.cityLabel} ${styles.chosenLabel}` : styles.cityLabel}
-              />
-            ) : null,
-          )}
-
-          {hotCity && hotSpot ? <Callout spot={hotSpot} name={hotCity.name} n={hotCity.n} /> : null}
+          <Labels placed={placed} chosen={selected?.label} hot={hotCity} size={LABEL_SIZE} className={styles.labels} />
+          <Labels placed={placedSmall} chosen={selected?.label} hot={hotCity} size={SMALL_LABEL_SIZE} className={styles.labelsSmall} />
         </svg>
         <figcaption className={styles.legend}>{note}</figcaption>
       </figure>

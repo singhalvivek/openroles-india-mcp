@@ -301,7 +301,7 @@
   /* The width is set, not left to the content: a size container gives its content no width to lend. */
   .chart {
     width: 100%;
-    max-width: 460px;
+    max-width: 560px;
     margin-inline: auto;
   }
   .svg {
@@ -314,12 +314,33 @@
     overscroll-behavior: contain;
   }
 }
-/* A small map keeps only the chosen city's name and the one in hand; the list names the rest. */
-@container (max-width: 360px) {
+/*
+ * Two sets of names: the full map's, and a small map's (a phone's), which names only the five
+ * biggest cities but in letters big enough to read at that size. The list names the rest.
+ */
+.labelsSmall {
+  display: none;
+}
+.labelsSmall .cityLabel,
+.labelsSmall .calloutText {
+  font-size: 24px;
+}
+.labelsSmall .cityLabel {
+  stroke-width: 6px;
+}
+.labelsSmall .callout rect {
+  stroke-width: 1.6;
+}
+.labelsSmall .leader {
+  stroke-width: 1.6;
+}
+@container (max-width: 440px) {
   .grat,
-  .leader,
-  .cityLabel:not(.chosenLabel) {
+  .labels {
     display: none;
+  }
+  .labelsSmall {
+    display: inline;
   }
 }
 
