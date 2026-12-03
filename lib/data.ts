@@ -1,8 +1,8 @@
 /**
  * Every page reads the index through this module (server only). Reads go to src/site.ts with the
- * Store from publicDeps(), cached for 2 hours across requests; a failure (no database, the index
- * not reachable, a part not built yet) is logged once and becomes an empty answer, so the site
- * still builds and renders. Failures are never cached: the next request tries again.
+ * Store from publicDeps(), cached for 2 hours across requests; a failure (no database, missing
+ * settings, the index not reachable) is logged once and becomes an empty answer, so the site still
+ * builds and renders. Failures are never cached: the next request tries again.
  */
 import { unstable_cache } from "next/cache";
 import { headers } from "next/headers";
@@ -12,9 +12,8 @@ import { canonicalCity, CITY_NAMES } from "../src/india.ts";
 import { handleSearch, publicDeps } from "../src/public.ts";
 import type { SearchResult } from "../src/search.ts";
 import * as site from "../src/site.ts";
-import type { CityCount, CompanyCount, HomeStats, Landing, RoleCount } from "../src/site.ts";
+import { citySlug, roleLabel, type CityCount, type CompanyCount, type HomeStats, type Landing, type RoleCount } from "../src/site.ts";
 import { REVALIDATE_SECONDS, SITE_URL } from "./env.ts";
-import { roleLabel, slugify } from "./format.ts";
 import { apiParams, type FilterOptions, type Option, type SearchState } from "./search-state.ts";
 
 const logged = new Set<string>();
@@ -72,16 +71,6 @@ export async function getLanding(p: { city?: string; role?: string; company?: st
   return { landing: r.value, ok: r.ok };
 }
 
-/** schema.org JobPosting for one job, or null when it cannot be built. */
-export function jobJsonLd(job: Parameters<typeof site.jobPostingJsonLd>[0]): object | null {
-  try {
-    return site.jobPostingJsonLd(job);
-  } catch (e) {
-    logOnce("jobPostingJsonLd", e);
-    return null;
-  }
-}
-
 export function llmsText(stats: HomeStats | null): string | null {
   if (!stats) return null;
   try {
@@ -104,7 +93,7 @@ export async function getFilterOptions(): Promise<FilterOptions> {
     // Cities the index has no open jobs in still belong in the list, after the others.
     ...CITY_NAMES.filter((n) => !known.has(n))
       .sort()
-      .map((n) => ({ value: slugify(n), label: n })),
+      .map((n) => ({ value: citySlug(n), label: n })),
   ];
   // "Any software role" (the umbrella the search and landing pages understand) leads the list.
   const software = roles.find((r) => r.value === "software") ?? { value: "software", label: roleLabel("software") };
@@ -120,7 +109,7 @@ export async function getFilterOptions(): Promise<FilterOptions> {
 /** A city given as a slug or a name ("bangalore", "Navi Mumbai") → its option, if known. */
 export function findCity(cities: Option[], given: string): Option | undefined {
   if (!given) return undefined;
-  const slug = slugify(given);
+  const slug = citySlug(given);
   const bySlug = cities.find((c) => c.value === slug);
   if (bySlug) return bySlug;
   const canon = canonicalCity(given.replace(/-/g, " "));

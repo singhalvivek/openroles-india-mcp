@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { LandingView } from "../../../components/LandingView.tsx";
 import { getCompanies, getLanding } from "../../../lib/data.ts";
-import { pageMeta, thin } from "../../../lib/meta.ts";
+import { pageMeta } from "../../../lib/meta.ts";
 import { cleanSlug, companyName } from "../../../lib/names.ts";
 
 export const revalidate = 7200;
@@ -21,8 +21,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return pageMeta({
     title: landing?.title ?? `Jobs at ${name} in India`,
     description: landing?.description || `${name}'s open jobs in India, read straight from its own careers page and refreshed every 2 hours.`,
-    path: `/companies/${company}`,
-    index: !thin(landing),
+    path: landing?.path ?? `/companies/${company}`,
+    // Thin city and role pages (site.ts: indexable false) stay out of search engines.
+    index: landing?.indexable !== false,
   });
 }
 
@@ -39,7 +40,7 @@ export default async function CompanyPage({ params }: { params: Params }) {
       landing={landing}
       fallbackTitle={`Jobs at ${name} in India`}
       crumbs={[
-        { name: "Search", path: "/" },
+        { name: "Home", path: "/" },
         { name, path: `/companies/${company}` },
       ]}
       linkCompanies={false}

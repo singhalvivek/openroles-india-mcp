@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_NAME } from "./env.ts";
 
-/** A landing page too thin for search engines (site.ts marks it; the field is read with care). */
-export const thin = (landing: object | null) => (landing as { indexable?: boolean } | null)?.indexable === false;
-
 /** One page's metadata: title (the layout adds " · OpenRoles India"), description, canonical, cards. */
 export function pageMeta(p: { title: string; description: string; path: string; index?: boolean; absoluteTitle?: boolean }): Metadata {
   return {

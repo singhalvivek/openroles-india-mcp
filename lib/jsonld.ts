@@ -37,7 +37,22 @@ export const breadcrumbLd = (items: { name: string; path: string }[]) => ({
   itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: abs(it.path) })),
 });
 
-export const faqLd = (qa: { q: string; a: string }[]) => ({
+/**
+ * The jobs a page lists, as an ItemList of links to each employer's own posting. List pages carry
+ * this rather than JobPosting, which Google wants only on a job's own page.
+ */
+export const itemListLd = (name: string, jobs: { title: string; company: string; url: string }[]) =>
+  jobs.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name,
+        numberOfItems: jobs.length,
+        itemListElement: jobs.map((j, i) => ({ "@type": "ListItem", position: i + 1, name: `${j.title}, ${j.company}`, url: j.url })),
+      }
+    : null;
+
+export const faqLd =(qa: { q: string; a: string }[]) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: qa.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })),

@@ -27,10 +27,7 @@ export const fromLanding = (l: Landing): Results => ({
   kind: "newest",
   total: l.total,
   strong: null,
-  jobs: l.jobs.map((j) => {
-    const { match: _match, why: _why, ...job } = j as ResultJob;
-    return job;
-  }),
+  jobs: l.jobs.map(({ match: _match, why: _why, ...job }) => job),
   similar: [],
   notes: [],
 });

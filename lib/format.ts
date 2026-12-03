@@ -1,6 +1,6 @@
 /**
  * Small, pure helpers shared by server pages and the client search: dates in India time, numbers in
- * Indian grouping, labels for role tags and levels, slugs. No imports from src/, so the client
+ * Indian grouping, labels for levels and employment types. No imports from src/, so the client
  * bundle stays small.
  */
 
@@ -64,15 +64,6 @@ export const postedOf = (j: { published_at: string | null; first_seen: string })
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${fmtNum(n)} ${n === 1 ? one : many}`;
 
-/** Lowercase, hyphenated: "Navi Mumbai" → "navi-mumbai". */
-export const slugify = (s: string) =>
-  s
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-
 /** "navi-mumbai" → "Navi Mumbai" (a fallback when the index cannot name it). */
 export const unslug = (s: string) =>
   s
@@ -81,40 +72,7 @@ export const unslug = (s: string) =>
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
 
-/** Labels for the role tags of src/extract.ts, used when the index cannot supply its own. */
-export const ROLE_LABELS: Record<string, string> = {
-  software: "Any software role",
-  backend: "Backend",
-  frontend: "Frontend",
-  "full-stack": "Full stack",
-  mobile: "Mobile",
-  "data-engineering": "Data engineering",
-  "ml-ai": "Machine learning and AI",
-  "data-analytics": "Data and analytics",
-  "qa-testing": "QA and testing",
-  security: "Security",
-  "devops-cloud": "DevOps and cloud",
-  "embedded-hardware": "Embedded and hardware",
-  "enterprise-apps": "Enterprise apps",
-  "solutions-engineering": "Solutions and support engineering",
-  "software-general": "Software, general",
-  "engineering-non-software": "Engineering, non-software",
-  "product-project": "Product and project management",
-  design: "Design",
-  "sales-bd": "Sales and business development",
-  "marketing-content": "Marketing and content",
-  "hr-recruiting": "HR and recruiting",
-  "finance-accounting": "Finance and accounting",
-  "operations-supply-chain": "Operations and supply chain",
-  "customer-support": "Customer support",
-  "legal-compliance": "Legal and compliance",
-  "hospitality-retail": "Hospitality and retail",
-  "healthcare-life-sciences": "Healthcare and life sciences",
-  "education-training": "Education and training",
-  "consulting-strategy": "Consulting and strategy",
-  "admin-office": "Admin and office",
-};
-export const roleLabel = (tag: string) => ROLE_LABELS[tag] ?? unslug(tag);
+// Role labels and slugs come from src/site.ts (server side); the client gets labels in its options.
 
 export const LEVEL_LABELS: Record<string, string> = {
   intern: "Intern",

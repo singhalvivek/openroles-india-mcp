@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { JobPostings } from "../components/JobPostings.tsx";
 import { JsonLd } from "../components/JsonLd.tsx";
 import { SearchApp } from "../components/search/SearchApp.tsx";
 import { findCity, getFilterOptions, getHomeStats, getLanding, searchForPage } from "../lib/data.ts";
 import { LISTED_DAYS, SOURCES } from "../lib/env.ts";
-import { fmtNum, fmtStamp, levelLabel, roleLabel, typeLabel } from "../lib/format.ts";
-import { organizationLd, websiteLd } from "../lib/jsonld.ts";
+import { fmtNum, fmtStamp, levelLabel, typeLabel } from "../lib/format.ts";
+import { itemListLd, organizationLd, websiteLd } from "../lib/jsonld.ts";
 import { lensFontVariables } from "../lib/lens-fonts.ts";
 import { pageMeta } from "../lib/meta.ts";
 import { fromLanding, fromSearch, NO_RESULTS, type Notice, type Results } from "../lib/results.ts";
 import { hasFilters, landingOnly, parseState, type FilterOptions, type SearchState } from "../lib/search-state.ts";
+import { roleLabel } from "../src/site.ts";
 import styles from "./page.module.css";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -86,7 +86,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
 
   return (
     <div className={`wrap ${lensFontVariables}`}>
-      <JsonLd data={[websiteLd(), organizationLd()]} />
+      <JsonLd data={[websiteLd(), organizationLd(), itemListLd(hasFilters(state) ? describe(state, options) : "Newest jobs in India", first.results.jobs)]} />
       <section className={styles.intro} aria-labelledby="intro-title">
         <h1 id="intro-title" className={styles.title}>
           Jobs in India, straight from employers&rsquo; own careers pages.
@@ -119,10 +119,10 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         initialResults={first.results}
         initialNotice={first.notice}
         options={options}
+        listedDays={LISTED_DAYS}
         lastRefresh={stats?.lastRefresh ?? null}
         totals={stats ? { open: stats.open, companies: stats.companies } : null}
       />
-      <JobPostings jobs={first.results.jobs} />
     </div>
   );
 }

@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { LISTED_DAYS } from "../lib/env.ts";
-import { breadcrumbLd } from "../lib/jsonld.ts";
+import { breadcrumbLd, itemListLd } from "../lib/jsonld.ts";
 import { fmtNum, plural } from "../lib/format.ts";
 import { EMPTY_STATE, pageHref, VIEWS } from "../lib/search-state.ts";
 import type { Landing } from "../src/site.ts";
 import { Breadcrumbs } from "./Breadcrumbs.tsx";
 import { JobLedger } from "./JobLedger.tsx";
-import { JobPostings } from "./JobPostings.tsx";
 import { JsonLd } from "./JsonLd.tsx";
 import styles from "./LandingView.module.css";
 
@@ -27,6 +26,7 @@ export function LandingView({
   kicker: string;
   landing: Landing | null;
   fallbackTitle: string;
+  /** The breadcrumb trail when the index cannot be read (otherwise the landing gives its own). */
   crumbs: { name: string; path: string }[];
   /** The same jobs in the home page's search, when the search can express them. */
   search?: { city?: string; role?: string };
@@ -34,12 +34,12 @@ export function LandingView({
   linkCompanies?: boolean;
 }) {
   const searchState = search ? { ...EMPTY_STATE, city: search.city ?? "", role: search.role ?? "" } : null;
-  // site.ts names each listed employer's page; read with care, as the field is not in every version of the contract.
-  const companySlugs = linkCompanies ? ((landing as { companySlugs?: Record<string, string> } | null)?.companySlugs ?? {}) : {};
+  const companySlugs = linkCompanies && landing ? landing.companySlugs : {};
+  const trail = landing ? landing.breadcrumbs.map((b) => ({ name: b.label, path: b.href })) : crumbs;
   return (
     <div className="wrap">
-      <JsonLd data={breadcrumbLd(crumbs)} />
-      <Breadcrumbs items={crumbs} />
+      <JsonLd data={[breadcrumbLd(trail), landing ? itemListLd(landing.title, landing.jobs) : null]} />
+      <Breadcrumbs items={trail} />
       <header className={styles.head}>
         <p className="label">{kicker}</p>
         <h1 className={styles.title}>{landing?.title ?? fallbackTitle}</h1>
@@ -89,7 +89,6 @@ export function LandingView({
         </section>
       ) : null}
 
-      {landing ? <JobPostings jobs={landing.jobs} /> : null}
     </div>
   );
 }

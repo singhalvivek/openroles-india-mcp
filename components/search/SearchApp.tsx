@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LISTED_DAYS } from "../../lib/env.ts";
-import { fmtNum, plural, roleLabel } from "../../lib/format.ts";
+import { fmtNum, plural } from "../../lib/format.ts";
 import { fromSearch, type Notice, type Results } from "../../lib/results.ts";
 import { apiParams, EMPTY_STATE, filterKey, hasFilters, pageHref, type FilterOptions, type SearchState, type View } from "../../lib/search-state.ts";
 import type { SearchResult } from "../../src/search.ts";
@@ -21,6 +20,8 @@ export interface SearchAppProps {
   /** Set when the first render could not run the search as asked (rate limit, index down). */
   initialNotice: Notice | null;
   options: FilterOptions;
+  /** Counts cover open jobs posted in this many days (src/site.ts LISTED_DAYS). */
+  listedDays: number;
   lastRefresh: string | null;
   totals: { open: number; companies: number } | null;
 }
@@ -59,7 +60,7 @@ function cityCounts(r: Results) {
  * the URL. Results come from GET /api/search (debounced, stale requests aborted, answers kept for
  * the visit so going back costs nothing against the limit).
  */
-export function SearchApp({ initialState, initialResults, initialNotice, options, lastRefresh, totals }: SearchAppProps) {
+export function SearchApp({ initialState, initialResults, initialNotice, options, listedDays, lastRefresh, totals }: SearchAppProps) {
   const [state, setState] = useState(initialState);
   const [results, setResults] = useState(initialResults);
   // The search the shown results answer; differs from the state's while a search is pending.
@@ -210,7 +211,7 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
       const strong = results.strong != null ? `, ${fmtNum(Math.min(results.strong, jobs.length))} of them strong matches` : "";
       return `${plural(results.total, "job")} match. The best ${fmtNum(jobs.length)} below${strong}.`;
     }
-    const recent = `posted in the last ${LISTED_DAYS} days`;
+    const recent = `posted in the last ${listedDays} days`;
     if (!filtered) return `The newest ${fmtNum(jobs.length)} of ${plural(results.total, "open job")} ${recent}.`;
     return `${plural(results.total, "open job")} ${recent}. The newest ${fmtNum(jobs.length)} below.`;
   })();
@@ -272,7 +273,7 @@ function Empty({ state, results, options, onChange }: { state: SearchState; resu
   if (state.q) drops.push({ label: `the words “${state.q}”`, patch: { q: "" } });
   if (state.skills.length) drops.push({ label: `skills: ${state.skills.join(", ")}`, patch: { skills: [] } });
   if (state.years) drops.push({ label: `${state.years} years’ experience`, patch: { years: "" } });
-  if (state.role) drops.push({ label: `role: ${options.roles.find((r) => r.value === state.role)?.label ?? roleLabel(state.role)}`, patch: { role: "" } });
+  if (state.role) drops.push({ label: `role: ${options.roles.find((r) => r.value === state.role)?.label ?? state.role}`, patch: { role: "" } });
   if (state.city) drops.push({ label: `city: ${options.cities.find((c) => c.value === state.city)?.label ?? state.city}`, patch: { city: "" } });
   if (state.remote) drops.push({ label: "remote only", patch: { remote: false } });
   if (state.type) drops.push({ label: `employment: ${state.type}`, patch: { type: "" } });
