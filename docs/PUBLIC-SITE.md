@@ -125,7 +125,7 @@ implementation of the same interface is used.
   server instance, `statement_timeout = 5s`, select on `jobs`, `companies`, `company_text`, `runs`,
   `settings`, `schema_info`; a select policy on each (row-level security is on). Created by
   `db/web-login.sql`, run by the maintainer in the Supabase SQL editor with a password of their choosing.
-  Vercel env: `DATABASE_URL` = that login's transaction-pooler string, `OPENROLES_READONLY=1`.
+  Vercel env: `DATABASE_URL` = that login's transaction-pooler string.
 - The public server never runs schema changes: `Store.open(target, { migrate: false })`.
 
 ## Contracts between the parts (so they can be built in parallel)
@@ -202,8 +202,9 @@ Design direction (the maintainer asked for something that does not look AI-made)
   the results re-render as: **Departure board** (Indian railway station board: amber split-flap
   characters on charcoal, rows arriving, letters flipping on change, platform-style columns),
   **Gazette** ("The OpenRoles Gazette, Situations Vacant": paper tone, serif headlines, ruled
-  columns, dense classifieds, an ink circle on hover), **Map** (a hand-drawn outline of India, city
-  dots sized by openings, a list sliding in for the chosen city).
+  columns, dense classifieds, an ink circle on hover), **Map** (city dots placed by latitude and
+  longitude on a plain dot field, no outline of India; sized by openings; the city list beside it
+  is the real control, and a list slides in for the chosen city).
 - Typography and colour are deliberate per lens; no gradient hero, no stock illustrations, no
   emoji bullets, no generic cards grid. Motion is purposeful and honours `prefers-reduced-motion`.
 - Mobile first; every lens works on a phone (the board becomes a stacked list, the gazette one
@@ -211,8 +212,9 @@ Design direction (the maintainer asked for something that does not look AI-made)
 - Accessible: semantic HTML, keyboard navigation, focus states, labels, contrast AA, results
   announced politely to screen readers; the flip and the map are enhancements over real lists.
 - SEO and AEO: server-rendered content, per-page titles and descriptions, canonical URLs,
-  schema.org (`WebSite` with `SearchAction`, `Organization`, `JobPosting` per listed job without
-  the full description, `BreadcrumbList`, `FAQPage` on how-it-works), sitemap, `llms.txt`
+  schema.org (`WebSite` with `SearchAction`, `Organization`, an `ItemList` of the listed jobs,
+  `BreadcrumbList`, `FAQPage` on how-it-works; no `JobPosting`, which Google's guidelines keep
+  off pages that list jobs, and this site has no page per job), sitemap, `llms.txt`
   describing the site and the MCP endpoint, fast pages (static where possible).
 
 ## Build split (2026-12-02)
@@ -234,25 +236,36 @@ full suite and the Next build.
 
 ## Needed from the maintainer
 
-- [ ] Upstash: free account, one Redis database (Mumbai region if offered); put
-      `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in `.env`, the Vercel project and the
-      GitHub Actions secrets.
-- [ ] Supabase: run `db/web-login.sql` in the SQL editor with a password of their choice; put that
-      login's transaction-pooler string into Vercel as `DATABASE_URL`.
-- [ ] Vercel: free account linked to GitHub; import `openroles-india-mcp`; set env vars
-      (`DATABASE_URL`, `UPSTASH_*`, `CALLER_SALT`, `OPENROLES_READONLY=1`).
+- [x] Upstash: free account, one Redis database; `UPSTASH_REDIS_REST_URL` and
+      `UPSTASH_REDIS_REST_TOKEN` in `.env` and the GitHub Actions secrets (2026-12-03).
+- [ ] Supabase, after the first refresh on `main` has made the `settings` table: run
+      `db/web-login.sql` in the SQL editor with `CHANGE_ME` replaced by a long random password (in
+      the editor only, never in the file).
+- [ ] Vercel: free account linked to GitHub; import `openroles-india-mcp` (framework Next.js, root
+      the repo root; region `bom1` comes from `vercel.json`). Environment variables, for
+      Production and Preview, needed at build time too (without them the pages build empty):
+  - `DATABASE_URL`: the `openroles_web` login's transaction-pooler string (port 6543; user
+    `openroles_web.<project ref>`), not the owner login.
+  - `CALLER_SALT`: a long random string (`node -e "console.log(crypto.randomBytes(32).toString('hex'))"`).
+  - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`: as in `.env`.
+  - `SITE_URL`: only when the address is not `https://openroles-india.vercel.app`.
+- [ ] Look at the three lenses on the first deployment (nothing has been seen in a browser yet: the
+      board's timing, the gazette's circle, the crowded Delhi-area dots on the map).
 
 ## Status
 
 - [x] Design written (this file).
-- [x] Upstash database created; `.env` holds its REST URL and read-write token (checked 2026-12-03:
-      ping and a test write work). Still to add as GitHub Actions secrets by the maintainer:
-      `gh secret set -f .env -R singhalvivek/openroles-india-mcp`.
-- [ ] core: agent building on branch `core-flow` (started 2026-12-03)
-- [ ] site-data: agent building on branch `site-data` (started 2026-12-03)
-- [ ] web: agent building on branch `web-app` (started 2026-12-03)
-- [ ] coordinator: merge the three branches into `public-site`, run the full tests in CI, run the
-      eval locally (must stay 219.5/300), then merge into `main`
+- [x] Upstash database created and checked (ping and a test write, 2026-12-03); GitHub Actions
+      secrets `DATABASE_URL`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` set.
+- [x] core (branch `core-flow`): settings, Kv, gate, public server and search, refresh lock and
+      version, `settings` table, `db/web-login.sql`, admin CLI, cron every 2 hours. Reviewed and
+      merged; on top: an IPv6 caller is keyed by its /64, `refresh-now` names the public repo.
+- [x] site-data (branch `site-data`): `src/site.ts` with tests. Reviewed and merged; on top: a
+      city filter of "Navi Mumbai" no longer means Mumbai, and a made-up city or role slug costs
+      no query.
+- [x] web (branch `web-app`): the Next.js app, all routes above, CI builds it. Reviewed and
+      merged; `JobPosting` replaced by `ItemList` on list pages.
+- [x] Eval after the merges: 219.5/300 (73%), unchanged.
 - [ ] merged into `main`, CI green (tests + Next build)
 - [ ] maintainer steps above
 - [ ] deployed; smoke-tested `/`, `/mcp` (a real client), `/api/search` limits

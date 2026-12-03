@@ -335,6 +335,8 @@ const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s
 export async function landing(store: Store, p: { city?: string; role?: string; company?: string }): Promise<Landing | null> {
   const city = p.city ? cityFromSlug(p.city) : null;
   const role = p.role ? roleFromSlug(p.role) : null;
+  // A made-up city or role costs no query: both are known without the database.
+  if ((p.city && !city) || (p.role && !role)) return null;
   const dir = await companyDirectory(store);
   const company = p.company ? (dir.bySlug.get(p.company) ?? null) : null;
   if ((p.city && !city) || (p.role && !role) || (p.company && !company)) return null;

@@ -95,6 +95,33 @@ docker build -t openroles-india-mcp .
 docker run -p 8080:8080 -e DATABASE_URL=postgres://… -e API_KEY=<key> openroles-india-mcp
 ```
 
+### The public site and public MCP endpoint (Vercel)
+
+The Next.js app at the repo root (`app/`, `components/`, `lib/`) is the public website and the
+public MCP endpoint, deployed on Vercel (region `bom1`). Design and decisions: [docs/PUBLIC-SITE.md](docs/PUBLIC-SITE.md).
+
+- `POST /mcp`: stateless Streamable HTTP with the index-only tools (`search_jobs`, `get_job`,
+  `new_jobs_since`, `find_company`, `list_companies`, `index_status`). Nothing reads an employer's
+  site live, applies or writes; `get_application_form` and live lookups stay on the maintainer's
+  own server.
+- `/`: one search in three views (departure board, gazette, map); landing pages per city, city and
+  role, role and employer; `/connect`, `/how-it-works`, `/status`, `sitemap.xml`, `llms.txt`.
+- Limits per caller (a salted hash of the IP address; IPv6 by its /64): 10 tool calls a minute and
+  400 a day, counted in Upstash Redis; answers are cached there until the next refresh.
+- The index is refreshed every 2 hours by the GitHub Actions workflow `refresh`.
+- The site reads through a read-only database login (`db/web-login.sql`).
+- The maintainer controls it from their own PC: `npm run admin -- status`, `maintenance on|off`,
+  `limits set mcp.perMinute 10`, `block <caller>`, `refresh-now`, `cache clear`.
+
+Vercel environment variables:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | the `openroles_web` login's transaction-pooler string (port 6543) |
+| `CALLER_SALT` | a long random string |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | the Upstash database's REST address and token |
+| `SITE_URL` | only when the site is not at `https://openroles-india.vercel.app` |
+
 ## The data
 
 | File | What | Committed |
@@ -172,10 +199,19 @@ src/extract.ts  the rules: own text vs boilerplate, requirements, experience, le
 src/db.ts       one Postgres connection: node-postgres for a server, PGlite otherwise
 src/store.ts    the index in Postgres: writing boards, jobs, companies, runs
 src/search.ts   search: filters, weighted words, strong / partial with why, repeats folded
-src/refresh.ts  reads every board into the index (90 days kept)
+src/refresh.ts  reads every board into the index (90 days kept), under a Redis lock
 src/discover.ts finds which ATS and board an employer uses
-src/server.ts   the MCP tools
+src/server.ts   the MCP tools: every tool for the maintainer's server, the index-only ones for the public
 src/main.ts     stdio or Streamable HTTP entry point
-src/cli/        discover, refresh, coverage, smoke, eval
+src/public.ts   the public MCP endpoint and the website's search: gate, cache, usage counts
+src/gate.ts     maintenance, blocked callers, rate limits per caller
+src/kv.ts       the small Redis surface (Upstash, or memory in tests)
+src/settings.ts the public site's settings, from the settings table
+src/site.ts     what the website's pages read: counts, landing pages, sitemap, llms.txt
+src/cli/        discover, refresh, coverage, smoke, eval, admin
+app/            the website and the /mcp and /api/search routes (Next.js)
+components/     the website's components: the three search views, landing pages
+lib/            the website's data layer, formatting, structured data
+db/             web-login.sql: the website's read-only database login
 test/           unit tests on recorded answers, plus the MCP tools end to end
 ```
