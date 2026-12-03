@@ -1,0 +1,155 @@
+/* Long-form pages: /connect, /how-it-works, /status. A readable column with numbered sections. */
+.page {
+  padding-top: 26px;
+}
+.head {
+  max-width: 70ch;
+  padding-bottom: 18px;
+  border-bottom: 3px solid var(--rule-strong);
+  margin-bottom: 8px;
+}
+.title {
+  font-size: clamp(1.8rem, 1.3rem + 2vw, 2.6rem);
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  font-variation-settings: "wdth" 84;
+  margin-bottom: 0.35em;
+}
+.lede {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.body {
+  display: grid;
+  gap: 0 48px;
+}
+@media (min-width: 1000px) {
+  .body {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+}
+
+.toc {
+  padding-top: 22px;
+  font-size: 0.95rem;
+}
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+}
+.toc li {
+  counter-increment: toc;
+}
+.toc a {
+  display: block;
+  padding: 5px 0;
+  text-decoration: none;
+}
+.toc a::before {
+  content: counter(toc, decimal-leading-zero) " ";
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.toc a:hover {
+  text-decoration: underline;
+}
+@media (min-width: 1000px) {
+  .toc ol {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.section {
+  max-width: 70ch;
+  padding: 22px 0 10px;
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 12px;
+}
+.section:last-child {
+  border-bottom: 0;
+}
+.section h2 {
+  font-size: 1.45rem;
+  font-variation-settings: "wdth" 88;
+}
+.section h3 {
+  font-size: 1.12rem;
+  margin-top: 1.2em;
+}
+.section ul,
+.section ol {
+  padding-left: 1.25em;
+}
+.section li {
+  margin-bottom: 0.35em;
+}
+.section code {
+  background: var(--paper-2);
+  padding: 0.05em 0.3em;
+  border-radius: 2px;
+}
+
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 16px 0 4px;
+}
+.address code {
+  font-size: 1.05rem;
+  padding: 10px 14px;
+  background: var(--board-bg);
+  color: var(--board-amber);
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+
+.dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 20px;
+  margin: 0;
+}
+.dl dt {
+  font-weight: 650;
+}
+.dl dd {
+  margin: 0;
+}
+
+.faq dt {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-top: 1em;
+}
+.faq dd {
+  margin: 0.25em 0 0;
+}
+
+.stats {
+  width: 100%;
+  max-width: 40rem;
+  border-collapse: collapse;
+  margin: 10px 0 18px;
+}
+.stats th,
+.stats td {
+  text-align: left;
+  padding: 9px 10px 9px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: baseline;
+}
+.stats td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.small {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
