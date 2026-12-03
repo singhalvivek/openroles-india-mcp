@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { LandingView } from "../../../components/LandingView.tsx";
 import { getCompanies, getLanding } from "../../../lib/data.ts";
-import { pageMeta } from "../../../lib/meta.ts";
+import { pageMeta, thin } from "../../../lib/meta.ts";
 import { cleanSlug, companyName } from "../../../lib/names.ts";
 
 export const revalidate = 7200;
@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: landing?.title ?? `Jobs at ${name} in India`,
     description: landing?.description || `${name}'s open jobs in India, read straight from its own careers page and refreshed every 2 hours.`,
     path: `/companies/${company}`,
+    index: !thin(landing),
   });
 }
 
@@ -41,6 +42,7 @@ export default async function CompanyPage({ params }: { params: Params }) {
         { name: "Search", path: "/" },
         { name, path: `/companies/${company}` },
       ]}
+      linkCompanies={false}
     />
   );
 }

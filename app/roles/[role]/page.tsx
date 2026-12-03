@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { LandingView } from "../../../components/LandingView.tsx";
 import { getLanding, getRoles } from "../../../lib/data.ts";
-import { pageMeta } from "../../../lib/meta.ts";
+import { pageMeta, thin } from "../../../lib/meta.ts";
 import { cleanSlug, roleName } from "../../../lib/names.ts";
 
 export const revalidate = 7200;
@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: landing?.title ?? `${name} jobs in India`,
     description: landing?.description || `${name} jobs across India, read straight from employers' own careers pages and refreshed every 2 hours.`,
     path: `/roles/${role}`,
+    index: !thin(landing),
   });
 }
 

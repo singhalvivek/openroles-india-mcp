@@ -3,7 +3,7 @@ import Link from "next/link";
 import { JsonLd } from "../../components/JsonLd.tsx";
 import { REPO_URL } from "../../src/config.ts";
 import { getHomeStats } from "../../lib/data.ts";
-import { LIMITS, MCP_URL, SOURCES } from "../../lib/env.ts";
+import { LIMITS, LISTED_DAYS, MCP_URL, SOURCES } from "../../lib/env.ts";
 import { fmtNum, fmtStamp } from "../../lib/format.ts";
 import { faqLd } from "../../lib/jsonld.ts";
 import { pageMeta } from "../../lib/meta.ts";
@@ -85,7 +85,9 @@ export default async function HowItWorksPage() {
         <p className={styles.lede}>
           A program reads employers&rsquo; own careers boards every 2 hours, keeps the jobs located in India, and works out each one&rsquo;s role,
           level, experience and skills from its text, by rules rather than a language model.
-          {stats && stats.open > 0 ? ` Right now that is ${fmtNum(stats.open)} open jobs from ${fmtNum(stats.companies)} employers.` : ""}
+          {stats && stats.open > 0
+            ? ` Right now that is ${fmtNum(stats.open)} open jobs posted in the last ${LISTED_DAYS} days, at ${fmtNum(stats.companies)} employers.`
+            : ""}
         </p>
       </header>
 

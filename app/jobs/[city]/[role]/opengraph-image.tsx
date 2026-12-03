@@ -16,6 +16,6 @@ export default async function Image({ params }: { params: Promise<{ city: string
   return ogCard({
     kicker: cName,
     title: `${rName} jobs`,
-    foot: landing ? `${fmtNum(landing.total)} open jobs in ${cName}` : undefined,
+    foot: landing ? `${fmtNum(landing.total)} jobs in ${cName} in the last 30 days` : undefined,
   });
 }

@@ -60,7 +60,8 @@ export const parseSkills = (s: string) =>
 
 export function parseState(p: Params): SearchState {
   const years = first(p, "years");
-  const y = /^\d{1,2}$/.test(years) && Number(years) <= 40 ? String(Number(years)) : "";
+  // The search takes 0 to 30 years.
+  const y = /^\d{1,2}$/.test(years) && Number(years) <= 30 ? String(Number(years)) : "";
   const view = first(p, "view").toLowerCase();
   return {
     q: first(p, "q").replace(/\s+/g, " ").slice(0, 200),
@@ -79,11 +80,8 @@ export function parseState(p: Params): SearchState {
 /** Anything that narrows the search (the view does not). */
 export const hasFilters = (s: SearchState) => !!(s.q || s.role || s.city || s.years || s.skills.length || s.remote || s.type || s.level);
 
-/** Umbrella roles search understands but the landing pages do not. */
-const UMBRELLA_ROLES = new Set(["software"]);
-
 /** Only city and role: the cached landing data answers it, with no call to the search. */
-export const landingOnly = (s: SearchState) => !(s.q || s.years || s.skills.length || s.remote || s.type || s.level) && !UMBRELLA_ROLES.has(s.role);
+export const landingOnly = (s: SearchState) => !(s.q || s.years || s.skills.length || s.remote || s.type || s.level);
 
 /** One string per distinct search, for caching answers in the browser. */
 export const filterKey = (s: SearchState) => JSON.stringify([s.q.toLowerCase(), s.role, s.city, s.years, s.skills, s.remote, s.type, s.level]);
@@ -118,6 +116,11 @@ export function apiParams(s: SearchState, cityName: string | undefined): URLSear
   if (s.remote) p.set("remote", "true");
   if (s.type) p.set("type", s.type);
   if (s.level) p.set("level", s.level);
+  // As many as a landing page lists, so switching between them shows a like number of jobs.
+  p.set("limit", String(RESULTS_LIMIT));
   p.set("view", s.view);
   return p;
 }
+
+/** Jobs per search page (the search allows up to 50). */
+export const RESULTS_LIMIT = 30;

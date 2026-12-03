@@ -98,9 +98,9 @@ export function ogCard({ kicker, title, foot }: { kicker: string; title: string;
             <Tiles key={i} line={l} size={size} />
           ))}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: AMBER_2 }}>
-          <div style={{ display: "flex" }}>{foot ?? "Jobs straight from employers’ own careers pages"}</div>
-          <div style={{ display: "flex" }}>{host}</div>
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", fontSize: 25, color: AMBER_2 }}>
+          <div style={{ display: "flex", flex: 1, marginRight: 32 }}>{foot ?? "Jobs straight from employers’ own careers pages"}</div>
+          <div style={{ display: "flex", flexShrink: 0 }}>{host}</div>
         </div>
       </div>
     ),

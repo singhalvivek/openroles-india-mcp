@@ -54,7 +54,7 @@ export function GazetteLens({ jobs, lastRefresh, open, companies, searching }: {
             <>
               <span aria-hidden="true"> · </span>
               <span>
-                {fmtNum(open)} situations{companies ? ` from ${fmtNum(companies)} employers` : ""}
+                {fmtNum(open)} situations in the last 30 days{companies ? ` from ${fmtNum(companies)} employers` : ""}
               </span>
             </>
           ) : null}

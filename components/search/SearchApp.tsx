@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LISTED_DAYS } from "../../lib/env.ts";
 import { fmtNum, plural, roleLabel } from "../../lib/format.ts";
 import { fromSearch, type Notice, type Results } from "../../lib/results.ts";
 import { apiParams, EMPTY_STATE, filterKey, hasFilters, pageHref, type FilterOptions, type SearchState, type View } from "../../lib/search-state.ts";
@@ -24,17 +25,23 @@ export interface SearchAppProps {
   totals: { open: number; companies: number } | null;
 }
 
+/** The server's own words for a refusal ({ error } from the search, { message } from this site), as a sentence. */
 const messageOf = (body: unknown): string | null => {
   if (!body || typeof body !== "object") return null;
   const b = body as { message?: unknown; error?: unknown };
-  if (typeof b.message === "string") return b.message;
-  if (typeof b.error === "string") return b.error;
-  if (b.error && typeof b.error === "object" && typeof (b.error as { message?: unknown }).message === "string") return (b.error as { message: string }).message;
-  return null;
+  const m =
+    typeof b.message === "string"
+      ? b.message
+      : typeof b.error === "string"
+        ? b.error
+        : b.error && typeof b.error === "object" && typeof (b.error as { message?: unknown }).message === "string"
+          ? (b.error as { message: string }).message
+          : null;
+  return m ? `${m.charAt(0).toUpperCase()}${m.slice(1).replace(/\.?$/, ".")}` : null;
 };
 const retryAfterOf = (res: Response, body: unknown) => {
   const h = Number(res.headers.get("retry-after"));
-  const b = Number((body as { retryAfter?: unknown } | null)?.retryAfter);
+  const b = Number((body as { retry_after_seconds?: unknown } | null)?.retry_after_seconds);
   const s = Number.isFinite(h) && h > 0 ? h : Number.isFinite(b) && b > 0 ? b : 30;
   return Math.min(Math.ceil(s), 24 * 3600);
 };
@@ -203,8 +210,9 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
       const strong = results.strong != null ? `, ${fmtNum(Math.min(results.strong, jobs.length))} of them strong matches` : "";
       return `${plural(results.total, "job")} match. The best ${fmtNum(jobs.length)} below${strong}.`;
     }
-    if (results.kind === "search") return `The newest ${fmtNum(jobs.length)} of ${plural(results.total, "recent job")}.`;
-    return filtered ? `${plural(results.total, "open job")}. The newest ${fmtNum(jobs.length)} below.` : `The newest ${fmtNum(jobs.length)} of ${plural(results.total, "open job")}.`;
+    const recent = `posted in the last ${LISTED_DAYS} days`;
+    if (!filtered) return `The newest ${fmtNum(jobs.length)} of ${plural(results.total, "open job")} ${recent}.`;
+    return `${plural(results.total, "open job")} ${recent}. The newest ${fmtNum(jobs.length)} below.`;
   })();
 
   return (

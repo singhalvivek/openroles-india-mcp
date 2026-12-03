@@ -4,7 +4,7 @@ import { JobPostings } from "../components/JobPostings.tsx";
 import { JsonLd } from "../components/JsonLd.tsx";
 import { SearchApp } from "../components/search/SearchApp.tsx";
 import { findCity, getFilterOptions, getHomeStats, getLanding, searchForPage } from "../lib/data.ts";
-import { SOURCES } from "../lib/env.ts";
+import { LISTED_DAYS, SOURCES } from "../lib/env.ts";
 import { fmtNum, fmtStamp, levelLabel, roleLabel, typeLabel } from "../lib/format.ts";
 import { organizationLd, websiteLd } from "../lib/jsonld.ts";
 import { lensFontVariables } from "../lib/lens-fonts.ts";
@@ -24,11 +24,9 @@ async function resolve(searchParams: SearchParams): Promise<{ state: SearchState
   return { state: { ...raw, city, role }, options };
 }
 
-const landingRole = (role: string) => (role && role !== "software" ? role : undefined);
-
 /** The first results, rendered on the server: a cached landing when it answers, else the search itself. */
 async function firstResults(state: SearchState, options: FilterOptions): Promise<{ results: Results; notice: Notice | null }> {
-  const newest = () => getLanding({ ...(state.city ? { city: state.city } : {}), ...(landingRole(state.role) ? { role: state.role } : {}) });
+  const newest = () => getLanding({ ...(state.city ? { city: state.city } : {}), ...(state.role ? { role: state.role } : {}) });
   if (landingOnly(state)) {
     const r = await newest();
     if (r.landing) return { results: fromLanding(r.landing), notice: null };
@@ -41,7 +39,8 @@ async function firstResults(state: SearchState, options: FilterOptions): Promise
   const results = fb.landing ? fromLanding(fb.landing) : NO_RESULTS;
   const fallback = !!fb.landing;
   if (s.status === 429) return { results, notice: { kind: "limited", seconds: s.retryAfter ?? 60, fallback } };
-  const why = s.status === 503 || s.status === 403 ? s.message : "The search could not run just now.";
+  // The gate's own words (maintenance, a blocked caller) and a refused parameter are worth showing as given.
+  const why = [400, 403, 503].includes(s.status) ? `${s.message.charAt(0).toUpperCase()}${s.message.slice(1).replace(/\.?$/, ".")}` : "The search could not run just now.";
   return { results, notice: { kind: "unavailable", text: `${why}${fallback ? " Showing the newest jobs instead." : ""}`, fallback } };
 }
 
@@ -95,8 +94,8 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         <p className={styles.lede}>
           {stats && stats.open > 0 ? (
             <>
-              <strong>{fmtNum(stats.open)}</strong> open jobs at <strong>{fmtNum(stats.companies)}</strong> employers in{" "}
-              {fmtNum(stats.cities)} cities, read from their own {SOURCES.slice(0, -1).join(", ")} and {SOURCES.at(-1)} boards.
+              <strong>{fmtNum(stats.open)}</strong> open jobs posted in the last {LISTED_DAYS} days, at <strong>{fmtNum(stats.companies)}</strong>{" "}
+              employers in {fmtNum(stats.cities)} cities, read from their own {SOURCES.slice(0, -1).join(", ")} and {SOURCES.at(-1)} boards.
             </>
           ) : (
             <>Open jobs read from employers&rsquo; own {SOURCES.slice(0, -1).join(", ")} and {SOURCES.at(-1)} boards.</>

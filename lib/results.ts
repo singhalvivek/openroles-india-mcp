@@ -22,7 +22,18 @@ export interface Results {
 
 export const NO_RESULTS: Results = { kind: "newest", total: 0, strong: null, jobs: [], similar: [], notes: [] };
 
-export const fromLanding = (l: Landing): Results => ({ kind: "newest", total: l.total, strong: null, jobs: l.jobs, similar: [], notes: [] });
+/** A landing's newest jobs. They come from the search too, but a list of the newest is not a set of matches: no strong / partial. */
+export const fromLanding = (l: Landing): Results => ({
+  kind: "newest",
+  total: l.total,
+  strong: null,
+  jobs: l.jobs.map((j) => {
+    const { match: _match, why: _why, ...job } = j as ResultJob;
+    return job;
+  }),
+  similar: [],
+  notes: [],
+});
 
 export const fromSearch = (r: SearchResult): Results => ({
   kind: "search",

@@ -14,7 +14,7 @@ export default async function Image() {
     title: "Jobs in India",
     foot:
       stats && stats.open > 0
-        ? `${fmtNum(stats.open)} open jobs from ${fmtNum(stats.companies)} employers’ own careers pages`
+        ? `${fmtNum(stats.open)} jobs in the last 30 days from ${fmtNum(stats.companies)} employers’ own careers pages`
         : "Straight from employers’ own careers pages. No reposts.",
   });
 }

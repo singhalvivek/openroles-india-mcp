@@ -1,12 +1,22 @@
+import Link from "next/link";
 import { experienceOrLevel, fmtDay, isoOrEmpty, placesText, postedOf, skillsOf, typeLabel, workplaceLabel } from "../lib/format.ts";
 import type { ResultJob } from "../lib/results.ts";
 import styles from "./JobLedger.module.css";
 
 /**
  * The landing pages' list of jobs: a ruled ledger, one job per line, dated on the right. Only the
- * opening lines of each posting; the title opens the employer's own page.
+ * opening lines of each posting; the title opens the employer's own page, the employer's name its
+ * page here (when `companySlugs` names it).
  */
-export function JobLedger({ jobs, headingLevel = 2 }: { jobs: ResultJob[]; headingLevel?: 2 | 3 }) {
+export function JobLedger({
+  jobs,
+  headingLevel = 2,
+  companySlugs = {},
+}: {
+  jobs: ResultJob[];
+  headingLevel?: 2 | 3;
+  companySlugs?: Record<string, string>;
+}) {
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
     <ol className={styles.ledger}>
@@ -31,7 +41,9 @@ export function JobLedger({ jobs, headingLevel = 2 }: { jobs: ResultJob[]; headi
                 </a>
               </H>
               <p className={styles.facts}>
-                <span className={styles.company}>{j.company}</span>
+                <span className={styles.company}>
+                  {companySlugs[j.company] ? <Link href={`/companies/${companySlugs[j.company]}`}>{j.company}</Link> : j.company}
+                </span>
                 {facts.map((f, i) => (
                   <span key={i}>{f}</span>
                 ))}

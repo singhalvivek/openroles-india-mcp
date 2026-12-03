@@ -106,8 +106,10 @@ export async function getFilterOptions(): Promise<FilterOptions> {
       .sort()
       .map((n) => ({ value: slugify(n), label: n })),
   ];
+  // "Any software role" (the umbrella the search and landing pages understand) leads the list.
+  const software = roles.find((r) => r.value === "software") ?? { value: "software", label: roleLabel("software") };
   return {
-    roles: [{ value: "software", label: roleLabel("software") }, ...roles],
+    roles: [software, ...roles.filter((r) => r.value !== "software")],
     cities,
     skills: [...SKILL_NAMES].sort(),
     types: [...EMPLOYMENT_TYPES],
@@ -142,8 +144,8 @@ export async function searchForPage(state: SearchState, cityName: string | undef
     const url = new URL(`/api/search?${apiParams(state, cityName).toString()}`, SITE_URL);
     const res = await handleSearch(new Request(url, { headers: fwd }), await publicDeps());
     if (res.ok) return { ok: true, result: (await res.json()) as SearchResult };
-    const body = (await res.json().catch(() => null)) as { message?: string; error?: string | { message?: string }; retryAfter?: number } | null;
-    const retry = Number(res.headers.get("retry-after") ?? body?.retryAfter);
+    const body = (await res.json().catch(() => null)) as { message?: string; error?: string | { message?: string }; retry_after_seconds?: number } | null;
+    const retry = Number(res.headers.get("retry-after") ?? body?.retry_after_seconds);
     const message = body?.message ?? (typeof body?.error === "string" ? body.error : body?.error?.message) ?? `search answered ${res.status}`;
     return { ok: false, status: res.status, message, ...(Number.isFinite(retry) && retry > 0 ? { retryAfter: Math.ceil(retry) } : {}) };
   } catch (e) {

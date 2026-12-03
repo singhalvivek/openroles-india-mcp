@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LISTED_DAYS } from "../lib/env.ts";
 import { breadcrumbLd } from "../lib/jsonld.ts";
 import { fmtNum, plural } from "../lib/format.ts";
 import { EMPTY_STATE, pageHref, VIEWS } from "../lib/search-state.ts";
@@ -21,6 +22,7 @@ export function LandingView({
   fallbackTitle,
   crumbs,
   search,
+  linkCompanies = true,
 }: {
   kicker: string;
   landing: Landing | null;
@@ -28,8 +30,12 @@ export function LandingView({
   crumbs: { name: string; path: string }[];
   /** The same jobs in the home page's search, when the search can express them. */
   search?: { city?: string; role?: string };
+  /** Link each employer's name to its page here (not on an employer's own page). */
+  linkCompanies?: boolean;
 }) {
   const searchState = search ? { ...EMPTY_STATE, city: search.city ?? "", role: search.role ?? "" } : null;
+  // site.ts names each listed employer's page; read with care, as the field is not in every version of the contract.
+  const companySlugs = linkCompanies ? ((landing as { companySlugs?: Record<string, string> } | null)?.companySlugs ?? {}) : {};
   return (
     <div className="wrap">
       <JsonLd data={breadcrumbLd(crumbs)} />
@@ -41,7 +47,7 @@ export function LandingView({
           <>
             {landing.description ? <p className={styles.desc}>{landing.description}</p> : null}
             <p className={styles.count}>
-              <strong>{plural(landing.total, "open job")}</strong>
+              <strong>{plural(landing.total, "open job")}</strong> posted in the last {LISTED_DAYS} days
               {landing.jobs.length ? <> &middot; the newest {fmtNum(landing.jobs.length)} below</> : null} &middot; read from the employers&rsquo; own careers
               pages, refreshed every 2 hours
             </p>
@@ -66,7 +72,7 @@ export function LandingView({
         ) : null}
       </header>
 
-      {landing && landing.jobs.length ? <JobLedger jobs={landing.jobs} /> : null}
+      {landing && landing.jobs.length ? <JobLedger jobs={landing.jobs} companySlugs={companySlugs} /> : null}
 
       {landing && landing.related.length ? (
         <section aria-labelledby="related-title" className={styles.related}>

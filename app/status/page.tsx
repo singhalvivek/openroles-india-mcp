@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCities, getStatusStats } from "../../lib/data.ts";
+import { LISTED_DAYS } from "../../lib/env.ts";
 import { fmtNum, fmtStamp } from "../../lib/format.ts";
 import { pageMeta } from "../../lib/meta.ts";
 import styles from "../prose.module.css";
@@ -40,15 +41,15 @@ export default async function StatusPage() {
             <caption className="vh">Index size and freshness</caption>
             <tbody>
               <tr>
-                <th scope="row">Open jobs in India</th>
+                <th scope="row">Open jobs posted in the last {LISTED_DAYS} days</th>
                 <td>{fmtNum(stats.open)}</td>
               </tr>
               <tr>
-                <th scope="row">Employers with open jobs</th>
+                <th scope="row">Employers with such jobs</th>
                 <td>{fmtNum(stats.companies)}</td>
               </tr>
               <tr>
-                <th scope="row">Cities</th>
+                <th scope="row">Cities with such jobs</th>
                 <td>{fmtNum(stats.cities)}</td>
               </tr>
               <tr>
