@@ -2,7 +2,12 @@
  * The home page's search lives in the URL: /?q=&role=&city=&years=&skills=&remote=&type=&level=&view=
  * Parsed the same way on the server (first render) and in the browser (every change after). The
  * city is a slug in the page's URL and a canonical name in the call to /api/search.
+ *
+ * The search box's sentence ("backend in Pune, 3 years") is read in the browser (lib/understand.ts)
+ * and never goes into the URL; only its fields do. Without JavaScript the form sends the sentence
+ * as `ask`, beside `said` (the sentence as the page showed it) and the filters; see parseState.
  */
+import { understand, vocabulary } from "./understand.ts";
 
 export const VIEWS = ["board", "gazette", "map"] as const;
 export type View = (typeof VIEWS)[number];
@@ -58,23 +63,46 @@ export const parseSkills = (s: string) =>
     ),
   ].slice(0, MAX_SKILLS);
 
-export function parseState(p: Params): SearchState {
-  const years = first(p, "years");
+function fields(get: (k: string) => string) {
+  const years = get("years");
   // The search takes 0 to 30 years.
   const y = /^\d{1,2}$/.test(years) && Number(years) <= 30 ? String(Number(years)) : "";
-  const view = first(p, "view").toLowerCase();
   return {
-    q: first(p, "q").replace(/\s+/g, " ").slice(0, 200),
-    role: token(first(p, "role")),
+    q: get("q").replace(/\s+/g, " ").slice(0, 200),
+    role: token(get("role")),
     // Kept as given (a slug or a name like "Bangalore"); the server normalises it to a known slug.
-    city: first(p, "city").slice(0, 60),
+    city: get("city").slice(0, 60),
     years: y,
-    skills: parseSkills(first(p, "skills")),
-    remote: /^(1|true|yes|on)$/i.test(first(p, "remote")),
-    type: token(first(p, "type"), 20),
-    level: token(first(p, "level"), 20),
-    view: (VIEWS as readonly string[]).includes(view) ? (view as View) : DEFAULT_VIEW,
+    skills: parseSkills(get("skills")),
+    remote: /^(1|true|yes|on)$/i.test(get("remote")),
+    type: token(get("type"), 20),
+    level: token(get("level"), 20),
   };
+}
+
+/**
+ * The search a URL asks for. Without JavaScript the form also sends the box's sentence (`ask`)
+ * and the sentence as the page showed it (`said`): an edited sentence decides the whole search
+ * (read with the options' vocabulary when given, else every role and city but no skills), an
+ * unchanged one leaves the filters to decide. `drop` is a chip's × without JavaScript ("city",
+ * "skills:java").
+ */
+export function parseState(p: Params, options?: Partial<FilterOptions>): SearchState {
+  const view = first(p, "view").toLowerCase();
+  let s = fields((k) => first(p, k));
+  const has = (k: string) => (p instanceof URLSearchParams ? p.has(k) : p[k] !== undefined);
+  if (has("ask")) {
+    const ask = first(p, "ask").slice(0, 300);
+    if (ask.replace(/\s+/g, " ") !== first(p, "said").replace(/\s+/g, " ")) {
+      const u = understand(ask, vocabulary(options)).fields;
+      s = fields((k) => (k === "skills" ? u.skills.join(",") : k === "remote" ? (u.remote ? "1" : "") : String(u[k as keyof typeof u] ?? "")));
+    }
+  }
+  const [drop = "", value = ""] = first(p, "drop").split(":");
+  if (drop === "skills") s.skills = s.skills.filter((k) => k !== value.toLowerCase());
+  else if (drop === "remote") s.remote = false;
+  else if (["q", "role", "city", "years", "type", "level"].includes(drop)) s = { ...s, [drop]: "" };
+  return { ...s, view: (VIEWS as readonly string[]).includes(view) ? (view as View) : DEFAULT_VIEW };
 }
 
 /** Anything that narrows the search (the view does not). */
@@ -83,8 +111,8 @@ export const hasFilters = (s: SearchState) => !!(s.q || s.role || s.city || s.ye
 /** Only city and role: the cached landing data answers it, with no call to the search. */
 export const landingOnly = (s: SearchState) => !(s.q || s.years || s.skills.length || s.remote || s.type || s.level);
 
-/** One string per distinct search, for caching answers in the browser. */
-export const filterKey = (s: SearchState) => JSON.stringify([s.q.toLowerCase(), s.role, s.city, s.years, s.skills, s.remote, s.type, s.level]);
+/** One string per distinct search, for caching answers in the browser. Skills in any order are one search ("any of them"). */
+export const filterKey = (s: SearchState) => JSON.stringify([s.q.toLowerCase(), s.role, s.city, s.years, [...s.skills].sort(), s.remote, s.type, s.level]);
 
 /** The page's own query string: short, shareable, in a stable order. */
 export function pageParams(s: SearchState): URLSearchParams {
