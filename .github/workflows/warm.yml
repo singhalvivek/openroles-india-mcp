@@ -1,0 +1,40 @@
+name: warm
+# Every 10 minutes, reads what a search reads (db/warm.sql) in the Postgres server named by the
+# repository secret DATABASE_URL, so the free Supabase plan keeps it awake and in memory: otherwise the first
+# search after a quiet spell can run past the website's 5-second query limit. Read-only, under a
+# second of database time a run, no install (the runner has psql). GitHub may start scheduled runs late.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: warm
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Database secret
+        id: db
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::notice::No DATABASE_URL secret yet: nothing to warm."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.db.outputs.ready == 'true'
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: db/warm.sql
+          sparse-checkout-cone-mode: false
+      - if: steps.db.outputs.ready == 'true'
+        name: Warm
+        run: |
+          command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client; }
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -X -q -c '\timing on' -f db/warm.sql

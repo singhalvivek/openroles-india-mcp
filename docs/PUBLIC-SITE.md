@@ -117,6 +117,20 @@ Libraries: `@upstash/redis` (REST, works on Vercel) and `@upstash/ratelimit` (sl
 Without `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (tests, local runs) an in-memory
 implementation of the same interface is used.
 
+## Keeping the database warm
+
+Supabase's free plan has little memory and a shared, throttled CPU (measured 2026-12-03). Pages nobody
+read for a while are swapped out, and when the CPU allowance runs low the same query runs 10 to 30
+times slower. A first search after a quiet spell ran past the website login's 5-second limit.
+
+- Search was made cheaper: word counts and every word search go through the jobs_search index, and
+  each word's place in a job is worked out once (src/search.ts). Same results, eval unchanged.
+- `.github/workflows/warm.yml` runs `db/warm.sql` every 10 minutes. It reads the jobs table and walks
+  the word index, under a second of database time. It deliberately does not unpack every job's word
+  lists: that took 11 to 17 s of CPU and would use up what searches need.
+- The plan stays free (maintainer's decision). If first searches are still too slow, the next step is
+  a larger Supabase compute size.
+
 ## Database logins
 
 - **Owner** (`postgres`): refresh, admin, migrations. Session pooler (5432). In `.env` and the
