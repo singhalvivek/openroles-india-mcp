@@ -1,20 +1,288 @@
-/* The search: the form, the status line, the lens tabs, notices and the empty state. */
+/*
+ * The search: the sentence box, how it was understood, searches to try, the precise filters; the
+ * status line; the three views as three tiles; notices and the empty state. Paper and ink, hard
+ * rules, square corners, one vermilion accent (app/globals.css).
+ */
 .search {
   margin-top: 8px;
 }
 
 .form {
+  padding: 22px 0 6px;
+  border-top: 3px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ---------- the sentence ---------- */
+
+.askLabel {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.askRow {
+  display: flex;
+  align-items: stretch;
+  max-width: 900px;
+}
+
+.askInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 64px;
+  margin: 0;
+  padding: 10px 16px;
+  border: 2px solid var(--ink);
+  border-right: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: #fff;
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.625rem);
+  font-weight: 500;
+  font-variation-settings: "wdth" 90;
+  line-height: 1.2;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.askInput::placeholder {
+  color: #77705f;
+  font-weight: 400;
+  opacity: 1;
+}
+.askInput:focus-visible {
+  outline-offset: -1px;
+}
+
+.askGo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 64px;
+  padding: 0 24px;
+  border: 2px solid var(--ink);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.askGo:hover {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+}
+.askGo svg {
+  display: none;
+  width: 24px;
+  height: 24px;
+}
+@media (max-width: 559px) {
+  .askGo {
+    padding: 0;
+    width: 60px;
+  }
+  .askGo svg {
+    display: block;
+  }
+  /* The word stays for screen readers; the magnifier shows. */
+  .askGoText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.askHelp {
+  margin: 10px 0 0;
+  max-width: 70ch;
+  color: var(--ink-2);
+  font-size: 1rem;
+}
+
+/* ---------- understood as / try ---------- */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+}
+.rowLabel {
+  flex: none;
+  min-width: 8.5em;
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 88;
+  color: var(--ink-2);
+}
+.rowList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 559px) {
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* A part of the search: its value, then a × in its own cell. */
+.part {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 0 0 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+.part > :not(.partX) {
+  align-self: center;
+}
+.partKind {
+  font-weight: 500;
+  color: var(--ink-3);
+  white-space: pre;
+}
+.partLabel {
+  padding-right: 12px;
+}
+.partX {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  border-left: 1.5px solid var(--ink);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1;
+}
+.part:hover {
+  border-color: var(--accent-ink);
+}
+.part:hover .partX {
+  background: var(--accent-ink);
+  border-left-color: var(--accent-ink);
+  color: var(--paper);
+}
+
+.startOver {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 4px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* A search to try: dashed, until pointed at. */
+.example {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 4px 14px;
+  border: 1.5px dashed var(--ink-3);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.example:hover {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--paper-2);
+  color: var(--ink);
+}
+/* Phones: three to try, so the views stay near. */
+@media (max-width: 559px) {
+  .examples li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* ---------- more filters ---------- */
+
+.more {
+  margin-top: 14px;
+}
+.moreSummary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-right: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.moreSummary::-webkit-details-marker {
+  display: none;
+}
+.moreMark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+}
+.moreMark::before {
+  content: "+";
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.more[open] .moreMark::before {
+  content: "\2212";
+}
+.moreSummary:hover .moreMark {
+  background: var(--ink);
+  color: var(--paper);
+}
+.moreCount {
+  padding: 1px 8px;
+  border: 1px solid var(--rule);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.precise {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 16px;
   align-items: start;
-  padding: 18px 0 20px;
-  border-top: 3px solid var(--rule-strong);
-  border-bottom: 1px solid var(--rule);
+  padding: 10px 0 16px;
 }
 @media (min-width: 1000px) {
-  .form {
+  .precise {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 479px) {
+  .precise {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -24,15 +292,6 @@
   gap: 5px;
   min-width: 0;
 }
-.words {
-  grid-column: 1 / -1;
-}
-@media (min-width: 1000px) {
-  .words {
-    grid-column: span 2;
-  }
-}
-
 .field input,
 .field select {
   width: 100%;
@@ -50,11 +309,6 @@
   background-repeat: no-repeat;
   background-position: right 12px center;
   text-overflow: ellipsis;
-}
-.words input {
-  min-height: 52px;
-  font-size: 1.15rem;
-  border: 2px solid var(--ink);
 }
 .field input::placeholder {
   color: #77705f;
@@ -89,80 +343,19 @@
   gap: 10px;
   align-self: end;
 }
-@media (max-width: 999px) {
-  .actions {
-    grid-column: 1 / -1;
-  }
-}
 
-/* status line and lens tabs */
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px 24px;
-  margin: 18px 0 14px;
-}
+/* ---------- what is shown ---------- */
+
 .status {
-  margin: 0;
-  max-width: 60ch;
-  font-size: 1rem;
-  color: var(--ink-2);
-  min-height: 1.5em;
+  margin: 18px 0 0;
+  max-width: 70ch;
+  min-height: 1.4em;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  color: var(--ink);
 }
 .status strong {
-  color: var(--accent-ink);
-}
-
-.tabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--rule);
-}
-.tab {
-  display: flex;
-  flex-direction: column;
-  padding: 8px 14px 7px;
-  border-bottom: 4px solid transparent;
-  margin-bottom: -1px;
-  text-decoration: none;
-  color: var(--ink-2);
-  line-height: 1.2;
-}
-.tab:hover {
-  color: var(--ink);
-  border-bottom-color: var(--rule);
-}
-.tab[aria-selected="true"] {
-  color: var(--ink);
-  border-bottom-color: var(--ink);
-}
-.tabLabel {
-  font-weight: 700;
-  font-size: 1.02rem;
-  font-variation-settings: "wdth" 88;
-}
-.tabHint {
-  font-size: 0.78rem;
-  color: var(--ink-3);
-}
-@media (max-width: 640px) {
-  .bar {
-    flex-direction: column-reverse;
-    align-items: stretch;
-  }
-  .tabs {
-    justify-content: stretch;
-  }
-  .tab {
-    flex: 1;
-    align-items: center;
-    padding-inline: 6px;
-  }
-  .tabHint {
-    display: none;
-  }
+  font-weight: 750;
 }
 
 .notice {
@@ -171,7 +364,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  margin: 0 0 14px;
+  margin: 14px 0 0;
   padding: 10px 14px;
   border-left: 4px solid var(--accent);
   background: var(--paper-2);
@@ -181,16 +374,299 @@
 }
 
 .notes {
-  margin: 0 0 14px;
+  margin: 10px 0 0;
   padding-left: 1.2em;
   color: var(--ink-2);
   font-size: 0.95rem;
+}
+
+/* ---------- the three views ---------- */
+
+.lenses {
+  margin: 20px 0 22px;
+}
+.lensHead {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 12px 14px;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.12s;
+}
+.tile:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+/* The chosen view: inked, with a notch pointing down at the results. */
+.tile[aria-selected="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.tile[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -13px;
+  width: 0;
+  height: 0;
+  border: 11px solid transparent;
+  border-top-color: var(--ink);
+  border-bottom: 0;
+  transform: translateX(-50%);
+}
+
+.tileText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.tileName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 1.3rem;
+  font-weight: 750;
+  line-height: 1.15;
+  font-variation-settings: "wdth" 88;
+}
+.tilePromise {
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+.tile[aria-selected="true"] .tilePromise {
+  color: #e4dfd3;
+}
+.tileNow {
+  padding: 2px 7px 1px;
+  background: var(--board-amber);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 100;
+}
+
+/* The miniatures: a picture of each view, in CSS only. */
+.mini {
+  position: relative;
+  display: block;
+  height: 72px;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.tile[aria-selected="true"] .mini {
+  box-shadow: 0 0 0 1px #4f493d;
+}
+
+/* Departure board: one bright amber row of split flaps on charcoal, older rows fading. */
+.miniBoard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  background: var(--board-bg);
+}
+.miniBoard i {
+  display: block;
+  height: 12px;
+  background:
+    linear-gradient(to bottom, transparent 5.5px, var(--board-seam) 5.5px 6.5px, transparent 6.5px),
+    repeating-linear-gradient(90deg, var(--board-amber) 0 8px, transparent 8px 10px);
+}
+.miniBoard i:nth-child(1) {
+  width: min(82%, 190px);
+}
+.miniBoard i:nth-child(2) {
+  width: min(60%, 140px);
+  opacity: 0.5;
+}
+.miniBoard i:nth-child(3) {
+  width: min(72%, 170px);
+  opacity: 0.28;
+}
+
+/* The Gazette: a serif masthead over a double rule, three ruled columns. */
+.miniGazette {
+  padding: 6px 10px 0;
+  background: var(--gazette-paper);
+  color: var(--gazette-ink);
+}
+.miniGazette b {
+  display: block;
+  padding-bottom: 3px;
+  border-bottom: 3px double var(--gazette-ink);
+  font: 700 10px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.miniGazette span {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: 48px;
+  margin-top: 5px;
+}
+.miniGazette span i {
+  display: block;
+  padding: 0 6px;
+  border-left: 1px solid var(--gazette-rule);
+  background:
+    linear-gradient(var(--gazette-ink), var(--gazette-ink)) content-box top / 70% 3px no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0 7px, var(--gazette-ink-2) 7px 8px, transparent 8px 11px) content-box;
+  opacity: 0.85;
+}
+.miniGazette span i:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+.miniGazette span i:last-child {
+  padding-right: 0;
+}
+
+/* Map: a plain dot field, the big cities as vermilion dots by their openings. */
+.miniMap {
+  background-color: var(--paper-2);
+  background-image: radial-gradient(circle, #cfc7b5 1px, transparent 1.4px);
+  background-size: 9px 9px;
+}
+.miniMap > span {
+  position: relative;
+  display: block;
+  width: 100px;
+  height: 100%;
+  margin: 0 auto;
+}
+.miniMap i {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+}
+/* Delhi, Mumbai, Pune, Hyderabad, Bengaluru, Chennai, Kolkata. */
+.miniMap i:nth-child(1) {
+  left: 38%;
+  top: 18%;
+  width: 13px;
+  height: 13px;
+}
+.miniMap i:nth-child(2) {
+  left: 14%;
+  top: 54%;
+  width: 15px;
+  height: 15px;
+}
+.miniMap i:nth-child(3) {
+  left: 26%;
+  top: 63%;
+  width: 9px;
+  height: 9px;
+}
+.miniMap i:nth-child(4) {
+  left: 46%;
+  top: 62%;
+  width: 11px;
+  height: 11px;
+}
+.miniMap i:nth-child(5) {
+  left: 38%;
+  top: 86%;
+  width: 18px;
+  height: 18px;
+}
+.miniMap i:nth-child(6) {
+  left: 54%;
+  top: 84%;
+  width: 8px;
+  height: 8px;
+}
+.miniMap i:nth-child(7) {
+  left: 82%;
+  top: 40%;
+  width: 7px;
+  height: 7px;
+}
+
+/* Phones: the three as rows, picture beside the words. */
+@media (max-width: 599px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .tile {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 8px;
+  }
+  .tile[aria-selected="true"]::after {
+    display: none;
+  }
+  .mini {
+    flex: none;
+    width: 96px;
+    height: 58px;
+  }
+  .miniBoard {
+    gap: 5px;
+    padding: 0 8px;
+  }
+  .miniBoard i {
+    height: 10px;
+    background:
+      linear-gradient(to bottom, transparent 4.5px, var(--board-seam) 4.5px 5.5px, transparent 5.5px),
+      repeating-linear-gradient(90deg, var(--board-amber) 0 6px, transparent 6px 8px);
+  }
+  .miniGazette {
+    padding: 5px 6px 0;
+  }
+  .miniGazette b {
+    font-size: 7px;
+  }
+  .miniGazette span {
+    height: 38px;
+  }
+  .miniGazette span i {
+    padding: 0 4px;
+  }
+  .miniMap > span {
+    width: 72px;
+  }
+  .tileName {
+    font-size: 1.12rem;
+  }
+  .tilePromise {
+    font-size: 0.95rem;
+  }
 }
 
 .panel:focus {
   outline: none;
   box-shadow: none;
 }
+
+/* ---------- nothing matched ---------- */
 
 .empty {
   padding: 28px 0 12px;

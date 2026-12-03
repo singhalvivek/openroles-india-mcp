@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fmtNum, plural } from "../../lib/format.ts";
 import { fromSearch, type Notice, type Results } from "../../lib/results.ts";
 import { apiParams, EMPTY_STATE, filterKey, hasFilters, pageHref, type FilterOptions, type SearchState, type View } from "../../lib/search-state.ts";
+import { compose, rewrite, understand, vocabulary, withoutChip, type Chip, type Fields } from "../../lib/understand.ts";
 import type { SearchResult } from "../../src/search.ts";
 import { BoardLens } from "./BoardLens.tsx";
-import { Filters } from "./Filters.tsx";
+import { Filters, preciseCount } from "./Filters.tsx";
 import { GazetteLens } from "./GazetteLens.tsx";
 import { LensTabs, PANEL_ID, tabId } from "./LensTabs.tsx";
 import { MapLens } from "./MapLens.tsx";
@@ -55,13 +56,23 @@ function cityCounts(r: Results) {
   return m;
 }
 
+const fieldsOf = ({ view: _view, ...f }: SearchState): Fields => f;
+
 /**
- * The home page's search: one set of filters, three lenses over the same results, everything in
- * the URL. Results come from GET /api/search (debounced, stale requests aborted, answers kept for
- * the visit so going back costs nothing against the limit).
+ * The home page's search: one box read as a sentence (lib/understand.ts), the precise filters
+ * behind "More filters", three lenses over the same results, everything in the URL. Results come
+ * from GET /api/search (debounced, stale requests aborted, answers kept for the visit so going
+ * back costs nothing against the limit).
+ *
+ * The URL holds the search's fields, never the sentence: the sentence is written from them when
+ * the page opens (compose) and edited when a filter, a chip or the map changes them (rewrite), so
+ * the box always says what is searched.
  */
 export function SearchApp({ initialState, initialResults, initialNotice, options, listedDays, lastRefresh, totals }: SearchAppProps) {
+  const vocab = useMemo(() => vocabulary(options), [options]);
   const [state, setState] = useState(initialState);
+  const [text, setText] = useState(() => compose(fieldsOf(initialState), vocab));
+  const inputRef = useRef<HTMLInputElement>(null);
   const [results, setResults] = useState(initialResults);
   // The search the shown results answer; differs from the state's while a search is pending.
   const [shownKey, setShownKey] = useState(initialNotice ? "" : filterKey(initialState));
@@ -167,16 +178,40 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
 
   useEffect(() => () => inflight.current?.ac.abort(), []);
 
-  const change = (patch: Partial<SearchState>, typing = false) => {
+  // Typed in the box: the sentence decides every field.
+  const type = (t: string) => {
+    typingRef.current = true;
+    setText(t);
+    const f = understand(t, vocab).fields;
+    setState((s) => ({ ...f, view: s.view }));
+  };
+  // Changed anywhere else (a filter, a chip, the map, the empty state): the sentence follows.
+  const change = (patch: Partial<Fields>, typing = false) => {
     typingRef.current = typing;
-    setState((s) => ({ ...s, ...patch }));
+    const next = { ...state, ...patch };
+    setState(next);
+    setText(rewrite(text, fieldsOf(state), fieldsOf(next), vocab));
+  };
+  const drop = (c: Chip) => {
+    change(withoutChip(fieldsOf(state), c));
+    inputRef.current?.focus();
+  };
+  const pick = (t: string, f: Fields) => {
+    typingRef.current = false;
+    setText(t);
+    setState((s) => ({ ...f, view: s.view }));
   };
   const setView = (view: View) => setState((s) => ({ ...s, view }));
   const submit = () => {
     typingRef.current = false;
     if (noticeRef.current?.kind !== "limited") void run(latest.current);
   };
-  const clear = () => change({ ...EMPTY_STATE, view: state.view });
+  const clear = () => {
+    typingRef.current = false;
+    setText("");
+    setState((s) => ({ ...EMPTY_STATE, view: s.view }));
+    inputRef.current?.focus();
+  };
   const retry = () => {
     setNotice(null);
     void run(latest.current);
@@ -202,39 +237,66 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
   }, [mapNow]);
   const map = mapNow ?? mapKept.current ?? { counts: cityCounts(results), note: shownNote(results) };
 
+  // What is on screen, said plainly: how many match, how many are shown, which ones.
   const filtered = hasFilters(state);
-  const summary = (() => {
+  const summary = ((): ReactNode => {
     if (busy) return "Searching…";
     if (stale && notice) return "Showing the earlier results.";
     if (jobs.length === 0) return filtered ? "No open jobs match all of that." : "No jobs to show just now.";
+    const shown = <strong>{fmtNum(jobs.length)}</strong>;
+    const recent = `posted in the last ${listedDays} days`;
+    const match = results.total === 1 ? "matches" : "match";
     if (results.kind === "search" && filtered) {
       const strong = results.strong != null ? `, ${fmtNum(Math.min(results.strong, jobs.length))} of them strong matches` : "";
-      return `${plural(results.total, "job")} match. The best ${fmtNum(jobs.length)} below${strong}.`;
+      return (
+        <>
+          <strong>{plural(results.total, "job")}</strong> {match}. Showing the best {shown}
+          {strong}.
+        </>
+      );
     }
-    const recent = `posted in the last ${listedDays} days`;
-    if (!filtered) return `The newest ${fmtNum(jobs.length)} of ${plural(results.total, "open job")} ${recent}.`;
-    return `${plural(results.total, "open job")} ${recent}. The newest ${fmtNum(jobs.length)} below.`;
+    if (!filtered)
+      return (
+        <>
+          Showing the newest {shown} of <strong>{plural(results.total, "open job")}</strong> {recent}.
+        </>
+      );
+    return (
+      <>
+        <strong>{plural(results.total, "open job")}</strong> {match}, {recent}. Showing the newest {shown}.
+      </>
+    );
   })();
 
   return (
     <section className={styles.search} aria-label="Job search">
-      <Filters state={state} options={options} onChange={change} onSubmit={submit} onClear={clear} />
+      <Filters
+        state={state}
+        text={text}
+        options={options}
+        vocab={vocab}
+        inputRef={inputRef}
+        moreOpen={preciseCount(initialState) > 0}
+        onType={type}
+        onChange={change}
+        onDrop={drop}
+        onPick={pick}
+        onSubmit={submit}
+        onClear={clear}
+      />
 
-      <div className={styles.bar}>
-        <p role="status" className={styles.status}>
-          {notice?.kind === "limited" ? (
-            <>
-              <strong>Too many searches.</strong>{" "}
-              {/* The countdown is shown, not announced each second; the static line below is read once. */}
-              <span aria-hidden="true">Try again in {notice.seconds} s.</span>
-              <span className="vh">The search runs again by itself when the wait is over.</span>
-            </>
-          ) : (
-            summary
-          )}
-        </p>
-        <LensTabs state={state} onSelect={setView} />
-      </div>
+      <p role="status" className={styles.status}>
+        {notice?.kind === "limited" ? (
+          <>
+            <strong>Too many searches.</strong>{" "}
+            {/* The countdown is shown, not announced each second; the static line below is read once. */}
+            <span aria-hidden="true">Try again in {notice.seconds} s.</span>
+            <span className="vh">The search runs again by itself when the wait is over.</span>
+          </>
+        ) : (
+          summary
+        )}
+      </p>
 
       {notice && notice.kind !== "limited" ? (
         <div className={styles.notice} role="alert">
@@ -252,6 +314,8 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
         </ul>
       ) : null}
 
+      <LensTabs state={state} onSelect={setView} />
+
       <div id={PANEL_ID} role="tabpanel" aria-labelledby={tabId(state.view)} className={styles.panel} tabIndex={-1}>
         {jobs.length === 0 && !busy ? (
           <Empty state={state} results={results} options={options} onChange={change} />
@@ -268,7 +332,7 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
 }
 
 /** Nothing matched: say so, and offer the nearest ways out. */
-function Empty({ state, results, options, onChange }: { state: SearchState; results: Results; options: FilterOptions; onChange: (p: Partial<SearchState>) => void }) {
+function Empty({ state, results, options, onChange }: { state: SearchState; results: Results; options: FilterOptions; onChange: (p: Partial<Fields>) => void }) {
   const drops: { label: string; patch: Partial<SearchState> }[] = [];
   if (state.q) drops.push({ label: `the words “${state.q}”`, patch: { q: "" } });
   if (state.skills.length) drops.push({ label: `skills: ${state.skills.join(", ")}`, patch: { skills: [] } });
