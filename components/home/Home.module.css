@@ -39,14 +39,22 @@
 }
 .heroGrid {
   display: grid;
-  gap: 28px;
+  gap: 32px;
+}
+.heroMain > .demo {
   margin-top: 28px;
 }
 @media (min-width: 980px) {
   .heroGrid {
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-    gap: 40px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 48px;
     align-items: start;
+  }
+  /* The set-up stays in view beside the example while the page scrolls past it. */
+  .connect {
+    position: sticky;
+    top: 16px;
+    padding-top: 8px;
   }
 }
 
@@ -193,6 +201,8 @@
 
 .connect {
   min-width: 0;
+  padding: 18px 0 0;
+  border-top: 6px solid var(--ink);
 }
 .connectTitle {
   margin: 0 0 6px;
@@ -240,14 +250,15 @@
 }
 .steps li {
   counter-increment: step;
-  display: grid;
-  grid-template-columns: 2.1rem minmax(0, 1fr);
-  column-gap: 6px;
-  padding: 12px 0;
+  position: relative;
+  padding: 12px 0 12px 2.3rem;
   border-bottom: 1px solid var(--rule);
 }
 .steps li::before {
   content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 10px;
   font-size: 1.55rem;
   font-weight: 800;
   line-height: 1;

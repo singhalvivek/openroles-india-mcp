@@ -143,27 +143,27 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           </p>
         </section>
       ) : (
-        <section className={home.hero} aria-labelledby="intro-title">
-          <p className={home.kicker}>
-            {stats && stats.open > 0 ? (
-              <>
-                Free · no sign-up · {fmtNum(stats.open)} jobs from {fmtNum(stats.companies)} employers&rsquo; own careers pages
-              </>
-            ) : (
-              <>Free · no sign-up · jobs from employers&rsquo; own careers pages</>
-            )}
-          </p>
-          <h1 id="intro-title" className={home.title}>
-            Ask your AI for jobs in India.
-          </h1>
-          <p className={home.lede}>
-            OpenRoles India reads employers&rsquo; own careers pages every 2 hours. Add it to Claude, ChatGPT, Gemini or Cursor once, then ask in
-            plain words, the way you&rsquo;d ask a friend who knows who&rsquo;s hiring.
-          </p>
-          <div className={home.heroGrid}>
+        <section className={`${home.hero} ${home.heroGrid}`} aria-labelledby="intro-title">
+          <div className={home.heroMain}>
+            <p className={home.kicker}>
+              {stats && stats.open > 0 ? (
+                <>
+                  Free · no sign-up · {fmtNum(stats.open)} jobs from {fmtNum(stats.companies)} employers&rsquo; own careers pages
+                </>
+              ) : (
+                <>Free · no sign-up · jobs from employers&rsquo; own careers pages</>
+              )}
+            </p>
+            <h1 id="intro-title" className={home.title}>
+              Ask your AI for jobs in India.
+            </h1>
+            <p className={home.lede}>
+              OpenRoles India reads employers&rsquo; own careers pages every 2 hours. Add it to Claude, ChatGPT, Gemini or Cursor once, then ask in
+              plain words, the way you&rsquo;d ask a friend who knows who&rsquo;s hiring.
+            </p>
             <AskDemo examples={demos} />
-            <ConnectPicker links={connectLinks()} />
           </div>
+          <ConnectPicker links={connectLinks()} />
         </section>
       )}
 
