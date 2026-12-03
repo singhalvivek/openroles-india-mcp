@@ -120,7 +120,7 @@ export function Ask({
           <p id="ask-try" className={styles.rowLabel}>
             Try
           </p>
-          <ul className={styles.rowList} aria-labelledby="ask-try">
+          <ul className={`${styles.rowList} ${styles.examples}`} aria-labelledby="ask-try">
             {examples.map((x) => (
               <li key={x.text}>
                 <a

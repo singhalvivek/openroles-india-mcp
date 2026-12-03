@@ -215,6 +215,12 @@
   background: var(--paper-2);
   color: var(--ink);
 }
+/* Phones: three to try, so the views stay near. */
+@media (max-width: 559px) {
+  .examples li:nth-child(n + 4) {
+    display: none;
+  }
+}
 
 /* ---------- more filters ---------- */
 
