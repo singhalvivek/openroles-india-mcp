@@ -260,10 +260,16 @@ export async function search(db: Db, f: SearchFilter, now: Date): Promise<Search
   const queries: string[] = [];
   if (ts.length) {
     const qs = ts.map((t) => (queries.push(`phraseto_tsquery('english', ${p(t)}::text)`), `q.q${queries.length - 1}`));
-    const [df] = await db.query(
-      `select count(*) as n, ${ts.map((_, i) => `count(*) filter (where doc @@ phraseto_tsquery('english', $${i + 1}::text)) as d${i}`).join(", ")} from jobs`,
-      ts,
-    );
+    // One count per term, through the jobs_search index. Left to itself the planner reads every job's
+    // text for a common word ("engineer"): about 250 MB to unpack, which took over 5 s on a small
+    // server with a throttled CPU, against a tenth of the pages through the index. Same counts.
+    const [df] = await db.tx(async (t) => {
+      await t.query("set local enable_seqscan = off");
+      return t.query(
+        `select (select count(*) from jobs) as n, ${ts.map((_, i) => `(select count(*) from jobs where doc @@ phraseto_tsquery('english', $${i + 1}::text)) as d${i}`).join(", ")}`,
+        ts,
+      );
+    });
     const w = qs.map((_, i) => Math.log((Number(df!.n) + 1) / (Number(df![`d${i}`]) + 1)) + 0.1);
     const wsum = w.reduce((s, x) => s + x, 0);
     where.push(`doc @@ (${qs.join(" || ")})`);
