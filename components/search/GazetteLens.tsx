@@ -1,19 +1,6 @@
 "use client";
 
-import {
-  experienceOrLevel,
-  fmtDay,
-  fmtLongDay,
-  fmtNum,
-  fmtTime,
-  isoOrEmpty,
-  matchLabel,
-  placesText,
-  postedOf,
-  skillsOf,
-  typeLabel,
-  workplaceLabel,
-} from "../../lib/format.ts";
+import { experienceOrLevel, fmtDay, fmtLongDay, fmtNum, fmtTime, isoOrEmpty, matchLabel, placesText, postedOf, typeLabel, workplaceLabel } from "../../lib/format.ts";
 import type { ResultJob } from "../../lib/results.ts";
 import styles from "./Gazette.module.css";
 
@@ -25,20 +12,24 @@ const LOOPS = [
 ];
 
 /**
- * Lens 2: "The OpenRoles Gazette, Situations Vacant". Warm paper, serif headlines, ruled columns of
- * classified notices. Hovering or focusing a notice draws an ink circle round it, the way a reader
- * marks the paper. Only a posting's opening lines appear here; the rest is on the employer's page.
+ * Lens 2: "The OpenRoles Gazette, Situations Vacant". Warm paper, a blackletter nameplate between
+ * its ears, and short classified notices set in ruled columns across the page (three on a wide
+ * screen, two on a tablet, one on a phone). Hovering or focusing a notice draws an ink circle round
+ * it, the way a reader marks the paper. Only a posting's opening lines appear here; the rest is on
+ * the employer's page.
  */
 export function GazetteLens({ jobs, lastRefresh, open, companies, searching }: { jobs: ResultJob[]; lastRefresh: string | null; open: number | null; companies: number | null; searching: boolean }) {
   return (
     <div className={styles.paper} data-busy={searching || undefined}>
       <header className={styles.masthead}>
-        <div className={styles.ears}>
-          <p>India edition</p>
-          <p>Price: nothing. No sign-up.</p>
-        </div>
+        <p className={styles.ear} data-side="left">
+          India edition
+        </p>
         <p className={styles.nameplate} aria-hidden="true">
           The OpenRoles Gazette
+        </p>
+        <p className={styles.ear} data-side="right">
+          Price: nothing. No sign-up.
         </p>
         <p className={styles.dateline}>
           {lastRefresh ? (
@@ -63,45 +54,45 @@ export function GazetteLens({ jobs, lastRefresh, open, companies, searching }: {
       <h2 className={styles.section}>
         <span className="vh">The OpenRoles Gazette: </span>Situations Vacant
       </h2>
-      <ol className={styles.columns}>
+      <ol className={styles.notices}>
         {jobs.map((j, i) => {
-          const place = placesText(j, 3);
           const exp = experienceOrLevel(j);
-          const skills = j.why?.length ? [] : skillsOf(j);
-          const facts = [
-            exp && /^\d/.test(exp) ? `${exp}’ experience` : exp,
-            skills.length ? `Skills: ${skills.join(", ")}` : "",
-            workplaceLabel(j.workplace),
-            typeLabel(j.employment_type),
-            j.salary,
-          ]
-            .filter(Boolean)
-            .join(". ");
+          const facts = [exp && /^\d/.test(exp) ? `${exp}’ experience` : exp, workplaceLabel(j.workplace), typeLabel(j.employment_type), j.salary].filter(Boolean);
+          const posted = postedOf(j);
           return (
             <li key={j.id} className={styles.ad}>
-              <article aria-labelledby={`ad-${j.id}`}>
+              <article aria-labelledby={`ad-${j.id}`} className={styles.notice}>
                 <h3 id={`ad-${j.id}`} className={styles.headline}>
                   <a href={j.url} target="_blank" rel="noopener">
                     {j.title}
                     <span className="vh"> (opens the employer&rsquo;s page in a new tab)</span>
                   </a>
                 </h3>
-                <p className={styles.lede}>
-                  <span className={styles.firm}>{j.company}</span>, {place}.{facts ? ` ${facts}.` : ""}
+                <p className={styles.firmLine}>
+                  <span className={styles.firm}>{j.company}</span>, {placesText(j, 2)}
                 </p>
-                {j.snippet ? <p className={styles.snippet}>&ldquo;{j.snippet.trim()}&hellip;&rdquo;</p> : null}
-                {j.match ? (
-                  <p className={styles.why}>
-                    <em>{matchLabel(j.match)}</em>
-                    {j.why?.length ? `: ${j.why.join("; ")}` : ""}
+                {facts.length || j.match ? (
+                  <p className={styles.facts}>
+                    {j.match ? (
+                      <>
+                        <em className={styles.match} data-match={j.match}>
+                          {matchLabel(j.match)}
+                        </em>
+                        {facts.length ? ". " : ""}
+                      </>
+                    ) : null}
+                    {facts.join(". ")}
                   </p>
                 ) : null}
+                {j.snippet ? <p className={styles.snippet}>&ldquo;{j.snippet.trim()}&hellip;&rdquo;</p> : null}
                 <p className={styles.foot}>
-                  <time dateTime={isoOrEmpty(postedOf(j))}>Posted {fmtDay(postedOf(j))}</time>
                   <a className={styles.apply} href={j.apply_url} target="_blank" rel="noopener">
                     Apply at {j.company}&rsquo;s own site<span className="vh"> (opens in a new tab)</span>
                     <span aria-hidden="true"> ↗</span>
                   </a>
+                  <time dateTime={isoOrEmpty(posted)} className={styles.posted}>
+                    Posted {fmtDay(posted)}
+                  </time>
                 </p>
               </article>
               <svg className={styles.circle} viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">

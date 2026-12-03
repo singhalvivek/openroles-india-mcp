@@ -2,93 +2,157 @@
 .paper {
   --focus: var(--gazette-ink);
   --focus-halo: #e8c374;
+  /* A notice's inner margin: the column rules sit halfway between two notices' text. */
+  --pad: clamp(12px, 1.6vw, 18px);
   background: var(--gazette-paper);
   color: var(--gazette-ink);
   font-family: var(--font-serif), Georgia, "Times New Roman", serif;
-  padding: 14px clamp(14px, 3vw, 28px) 28px;
+  padding: 10px clamp(14px, 2.6vw, 28px) 22px;
   border: 1px solid #d6c6a2;
   box-shadow: 0 14px 28px -24px rgba(60, 40, 10, 0.6);
 }
-.paper[data-busy] .columns {
+.paper[data-busy] .notices {
   opacity: 0.5;
   transition: opacity 0.2s;
 }
 
+/* The masthead: the nameplate between its two ears, the edition line under it. */
 .masthead {
-  text-align: center;
-  border-bottom: 4px double var(--gazette-ink);
-  padding-bottom: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:
+    "left plate right"
+    "date date date";
+  align-items: center;
+  column-gap: 18px;
+  border-bottom: 3px double var(--gazette-ink);
 }
-.ears {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 12px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--gazette-rule);
-  font-size: 0.74rem;
+.ear {
+  margin: 0;
+  max-width: 12.5em;
+  padding: 4px 8px;
+  border: 1px solid var(--gazette-rule);
+  font-size: 0.7rem;
+  line-height: 1.3;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  text-align: center;
   color: var(--gazette-ink-2);
 }
-.ears p {
-  margin: 0;
+.ear[data-side="left"] {
+  grid-area: left;
+  justify-self: start;
+}
+.ear[data-side="right"] {
+  grid-area: right;
+  justify-self: end;
 }
 .nameplate {
-  margin: 8px 0 4px;
+  grid-area: plate;
+  margin: 4px 0 2px;
   font-family: var(--font-masthead), "Old English Text MT", Georgia, serif;
   font-weight: 400;
-  font-size: clamp(2.1rem, 7.2vw, 4.6rem);
-  line-height: 1.05;
+  font-size: clamp(1.6rem, 5vw, 3.25rem);
+  line-height: 1.08;
   letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
 }
 .dateline {
-  margin: 0;
-  padding-top: 6px;
+  grid-area: date;
+  margin: 2px 0 0;
+  padding: 4px 0 5px;
   border-top: 1px solid var(--gazette-ink);
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   font-style: italic;
+  line-height: 1.35;
+  text-align: center;
 }
 
 .section {
-  margin: 12px 0 8px;
-  padding: 4px 0 6px;
+  margin: 0;
+  padding: 7px 0 6px;
   border-bottom: 1px solid var(--gazette-ink);
   text-align: center;
   font-family: inherit;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.32em;
   text-transform: uppercase;
   font-variation-settings: "opsz" 24;
 }
 
-.columns {
+/*
+ * The notices: a grid across the page, each notice whole in its cell. Rules run between columns
+ * and between rows, as on a classifieds page; each row is as tall as its longest notice, so the
+ * rules stay unbroken.
+ */
+.notices {
   list-style: none;
-  margin: 0;
+  margin: 0 calc(-1 * var(--pad));
   padding: 0;
-  columns: 15.5rem;
-  column-gap: 30px;
-  column-rule: 1px solid var(--gazette-rule);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: 1px solid var(--gazette-ink);
+}
+@media (min-width: 720px) {
+  .notices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .notices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .ad {
   position: relative;
-  break-inside: avoid;
-  padding: 10px 8px 12px;
-  margin: 0 -8px;
-  border-bottom: 1px solid var(--gazette-rule);
+  display: flex;
+  padding: 13px var(--pad) 12px;
+  border-top: 1px solid var(--gazette-rule);
+}
+.ad:first-child {
+  border-top: 0;
+}
+@media (min-width: 720px) and (max-width: 1099.98px) {
+  .ad:nth-child(-n + 2) {
+    border-top: 0;
+  }
+  .ad:nth-child(2n) {
+    border-left: 1px solid var(--gazette-rule);
+  }
+}
+@media (min-width: 1100px) {
+  .ad:nth-child(-n + 3) {
+    border-top: 0;
+  }
+  .ad:not(:nth-child(3n + 1)) {
+    border-left: 1px solid var(--gazette-rule);
+  }
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
 }
 
 .headline {
   margin: 0 0 4px;
   font-family: inherit;
-  font-size: 1.02rem;
+  font-size: 1.1rem;
   font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: 0.015em;
-  text-transform: uppercase;
-  font-variation-settings: "opsz" 16;
+  line-height: 1.16;
+  letter-spacing: 0.005em;
+  font-variation-settings: "opsz" 30;
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
 }
 .headline a {
   color: inherit;
@@ -99,11 +163,10 @@
   text-decoration: underline;
 }
 
-.lede {
-  margin: 0 0 4px;
+.firmLine {
+  margin: 0;
   font-size: 0.95rem;
-  line-height: 1.36;
-  hyphens: auto;
+  line-height: 1.32;
 }
 .firm {
   font-weight: 700;
@@ -111,25 +174,45 @@
   letter-spacing: 0.03em;
   font-size: 1.06em;
 }
+.facts {
+  margin: 1px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.32;
+  color: var(--gazette-ink-2);
+}
+.match {
+  font-style: normal;
+  font-weight: 700;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  font-size: 1.08em;
+  color: var(--gazette-red);
+}
+.match[data-match="partial"] {
+  color: var(--gazette-ink-2);
+}
 .snippet {
-  margin: 0 0 4px;
-  font-size: 0.9rem;
+  margin: 6px 0 0;
+  font-size: 0.88rem;
   line-height: 1.36;
   color: var(--gazette-ink-2);
+  text-align: justify;
   hyphens: auto;
   overflow-wrap: anywhere;
-}
-.why {
-  margin: 0 0 4px;
-  font-size: 0.86rem;
-  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
 }
 .foot {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
   gap: 2px 12px;
-  margin: 6px 0 0;
+  margin: auto 0 0;
+  padding-top: 8px;
   font-size: 0.84rem;
   color: var(--gazette-ink-2);
 }
@@ -140,13 +223,17 @@
 .apply:hover {
   color: var(--gazette-red);
 }
+.posted {
+  font-style: italic;
+  white-space: nowrap;
+}
 
 /* The ink circle: drawn along the loop's length when the notice is hovered or focused. */
 .circle {
   position: absolute;
-  inset: -3px -6px -5px -6px;
-  width: calc(100% + 12px);
-  height: calc(100% + 8px);
+  inset: 2px 0 0 0;
+  width: 100%;
+  height: calc(100% - 4px);
   overflow: visible;
   pointer-events: none;
 }
@@ -165,8 +252,36 @@
   stroke-dashoffset: 0;
 }
 
-@media (max-width: 520px) {
-  .ears {
-    justify-content: center;
+/* Phones and narrow windows: the ears go under the nameplate, side by side. */
+@media (max-width: 819px) {
+  .masthead {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "plate plate"
+      "left right"
+      "date date";
+    row-gap: 6px;
+  }
+  .nameplate {
+    white-space: normal;
+    font-size: clamp(1.6rem, 8.4vw, 2.4rem);
+  }
+  .ear {
+    border: 0;
+    padding: 0;
+    max-width: none;
+    font-size: 0.66rem;
+  }
+  .ear[data-side="left"] {
+    text-align: left;
+  }
+  .ear[data-side="right"] {
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circle path {
+    transition: none;
   }
 }
