@@ -7,13 +7,14 @@ import { apiParams, EMPTY_STATE, filterKey, hasFilters, pageHref, type FilterOpt
 import { compose, rewrite, understand, vocabulary, withoutChip, type Chip, type Fields } from "../../lib/understand.ts";
 import type { SearchResult } from "../../src/search.ts";
 import { BoardLens } from "./BoardLens.tsx";
-import { Filters, preciseCount } from "./Filters.tsx";
+import { Filters } from "./Filters.tsx";
 import { GazetteLens } from "./GazetteLens.tsx";
 import { LensTabs, PANEL_ID, tabId } from "./LensTabs.tsx";
 import { MapLens } from "./MapLens.tsx";
 import styles from "./Search.module.css";
 
-const TYPING_DELAY_MS = 300;
+// Long enough that a sentence typed at a normal pace is one search, not several: the limit is 10 a minute.
+const TYPING_DELAY_MS = 800;
 
 export interface SearchAppProps {
   initialState: SearchState;
@@ -276,7 +277,7 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
         options={options}
         vocab={vocab}
         inputRef={inputRef}
-        moreOpen={preciseCount(initialState) > 0}
+        moreOpen={false}
         onType={type}
         onChange={change}
         onDrop={drop}

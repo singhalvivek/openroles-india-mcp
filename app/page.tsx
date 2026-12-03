@@ -20,7 +20,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 /** The URL's search, with the city and role checked against what the index knows. */
 async function resolve(searchParams: SearchParams): Promise<{ state: SearchState; options: FilterOptions }> {
   const [options, sp] = await Promise.all([getFilterOptions(), searchParams]);
-  const raw = parseState(sp);
+  const raw = parseState(sp, options);
   const city = findCity(options.cities, raw.city)?.value ?? "";
   const role = options.roles.some((r) => r.value === raw.role) ? raw.role : "";
   return { state: { ...raw, city, role }, options };
