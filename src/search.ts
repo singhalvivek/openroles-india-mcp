@@ -255,37 +255,54 @@ export async function search(db: Db, f: SearchFilter, now: Date): Promise<Search
   // Words: each term's best place (title 3, skills or requirements 2, rest of own text 1), weighted
   // by how rare the term is among all jobs, so "backend" counts far more than "developer".
   const allTerms = terms(f.query);
+  // With words, every query goes through the jobs_search index. Left to itself the planner reads
+  // every job's text for a common word ("engineer"): about 250 MB to unpack, which took over 5 s on
+  // a small server with a throttled CPU, against a tenth of the pages through the index.
+  const read = <T = Record<string, unknown>>(sql: string, params?: unknown[]) =>
+    allTerms.length
+      ? db.tx(async (t) => {
+          await t.query("set local enable_seqscan = off");
+          return t.query<T>(sql, params);
+        })
+      : db.query<T>(sql, params);
   const ts = allTerms.slice(0, MAX_TERMS);
   if (allTerms.length > MAX_TERMS) notes.push(`only the first ${MAX_TERMS} words or phrases of the query count; ignored: ${allTerms.slice(MAX_TERMS).join(" ")}`);
   const queries: string[] = [];
+  let places = "";
   if (ts.length) {
     const qs = ts.map((t) => (queries.push(`phraseto_tsquery('english', ${p(t)}::text)`), `q.q${queries.length - 1}`));
-    // One count per term, through the jobs_search index. Left to itself the planner reads every job's
-    // text for a common word ("engineer"): about 250 MB to unpack, which took over 5 s on a small
-    // server with a throttled CPU, against a tenth of the pages through the index. Same counts.
-    const [df] = await db.tx(async (t) => {
-      await t.query("set local enable_seqscan = off");
-      return t.query(
-        `select (select count(*) from jobs) as n, ${ts.map((_, i) => `(select count(*) from jobs where doc @@ phraseto_tsquery('english', $${i + 1}::text)) as d${i}`).join(", ")}`,
-        ts,
-      );
-    });
+    // One count per term (subqueries, so each can use the index).
+    const [df] = await read(
+      `select (select count(*) from jobs) as n, ${ts.map((_, i) => `(select count(*) from jobs where doc @@ phraseto_tsquery('english', $${i + 1}::text)) as d${i}`).join(", ")}`,
+      ts,
+    );
     const w = qs.map((_, i) => Math.log((Number(df!.n) + 1) / (Number(df![`d${i}`]) + 1)) + 0.1);
     const wsum = w.reduce((s, x) => s + x, 0);
     where.push(`doc @@ (${qs.join(" || ")})`);
-    const best = qs.map(
-      (q, i) =>
-        `${w[i]!.toFixed(3)} * greatest(case when title_tsv @@ ${q} then 3 else 0 end, case when req_tsv @@ ${q} then 2 else 0 end, case when own_tsv @@ ${q} then 1 else 0 end)`,
-    );
-    const inTitle = qs.map((q) => `(title_tsv @@ ${q})::int`).join(" + ");
-    const matched = qs.map((q) => `(doc @@ ${q})::int`).join(" + ");
+    // Each term's best place in a job, worked out once per job and stopping at the first part that
+    // has it: title 3, skills or requirements 2, the rest of its own text 1, elsewhere in the job 0,
+    // nowhere -1. The parts' word lists are large and stored compressed, so testing every part for
+    // the score, the strong test and the why each time unpacked them many times over (5 s for a
+    // common word on a small server). doc holds exactly the parts' words, so only a phrase (more
+    // than one node) can be in doc and in no part: across two parts.
+    places = qs
+      .map(
+        (q, i) =>
+          `case when title_tsv @@ ${q} then 3 when req_tsv @@ ${q} then 2 when own_tsv @@ ${q} then 1 when numnode(${q}) > 1 and doc @@ ${q} then 0 else -1 end as p${i}`,
+      )
+      .join(", ");
+    const best = qs.map((_, i) => `${w[i]!.toFixed(3)} * greatest(wp.p${i}, 0)`);
+    const inTitle = qs.map((_, i) => `(wp.p${i} = 3)::int`).join(" + ");
+    const matched = qs.map((_, i) => `(wp.p${i} >= 0)::int`).join(" + ");
     parts.push([
       `(${best.join(" + ")}) / ${(3 * wsum).toFixed(3)}`,
       `(${matched}) = ${qs.length} and (${inTitle}) > 0`,
       `'words: ' || (${matched}) || ' of ${qs.length}, ' || (${inTitle}) || ' in title'`,
     ]);
   }
-  const from = queries.length ? `jobs, (select ${queries.map((q, i) => `${q} as q${i}`).join(", ")}) q` : "jobs";
+  const filtered = queries.length ? `jobs, (select ${queries.map((q, i) => `${q} as q${i}`).join(", ")}) q` : "jobs";
+  // offset 0 keeps the places a subquery of their own, so each is worked out once per job.
+  const from = places ? `${filtered}, lateral (select ${places} offset 0) wp` : filtered;
 
   const score = parts.length ? `(${parts.map((x) => x[0]).join(" + ")}) / ${parts.length}` : "1";
   // coalesce: a test on a missing value (no years stated) is null, and a descending sort puts nulls
@@ -297,11 +314,11 @@ export async function search(db: Db, f: SearchFilter, now: Date): Promise<Search
   const order = f.sort === "newest" || !parts.length ? newest : `(${strong}) desc, ${score} + 0.05 * ${recency} desc, ${newest}`;
   const cond = where.join(" and ");
 
-  const rows = await db.query(
+  const rows = await read(
     `select ${SUMMARY_COLUMNS}, fold_key, (${strong}) as strong, ${why} as why from ${from} where ${cond} order by ${order} limit 400`,
     params,
   );
-  const [count] = await db.query(`select count(*) as n from ${from} where ${cond}`, params);
+  const [count] = await read(`select count(*) as n from ${filtered} where ${cond}`, params);
 
   // Fold repeats of one opening into its best-ranked copy.
   const folded = new Map<string, { row: Row; cities: string[]; openings: number }>();
@@ -328,7 +345,7 @@ export async function search(db: Db, f: SearchFilter, now: Date): Promise<Search
   let similar: SearchResult["similar_in_other_cities"] = [];
   if (place.cityParam && strongCount < 3) {
     const elsewhere = where.filter((w) => w !== place.cityFilter);
-    const counts = await db.query(
+    const counts = await read(
       `select c as city, count(distinct fold_key) as n from ${from}, unnest(cities) c
        where ${elsewhere.join(" and ")} and (${strong}) and c <> ${place.cityParam} group by c order by n desc, c limit 5`,
       params,
