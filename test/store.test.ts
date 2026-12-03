@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { terms } from "../src/search.ts";
+import { DEFAULT_SETTINGS, readSettings } from "../src/settings.ts";
 import { Store } from "../src/store.ts";
 import type { Board } from "../src/types.ts";
 import { job } from "./helpers.ts";
@@ -216,6 +220,30 @@ test("repeats of one opening fold into one result with all its cities; thin city
   assert.equal(inPune.strong, 1);
   assert.deepEqual(inPune.similar_in_other_cities, [{ city: "Bengaluru", openings: 2 }]);
   await s.close();
+});
+
+test("opened without migrating (the public server's read-only login): no schema statements, the version still checked", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "pglite-"));
+  const empty = mkdtempSync(join(tmpdir(), "pglite-"));
+  try {
+    await assert.rejects(Store.open(empty, { migrate: false }), /no schema yet: run `npm run refresh`/);
+    const owner = await Store.open(dir, { now: clock("2026-11-23T00:00:00Z") });
+    await owner.syncBoard(board, SEED, 10, T1);
+    assert.deepEqual(await readSettings(owner.db), DEFAULT_SETTINGS, "the settings table, with its default rows");
+    await owner.db.query(`drop index jobs_first_seen`);
+    await owner.close();
+
+    const reader = await Store.open(dir, { migrate: false, poolMax: 1, now: clock("2026-11-23T00:00:00Z") });
+    assert.equal((await reader.search({ query: "kafka" })).total, 1);
+    const [i] = await reader.db.query(`select to_regclass('public.jobs_first_seen') as i`);
+    assert.equal(i?.i, null, "a missing index stays missing: nothing was migrated");
+    await reader.db.query(`update schema_info set version = 99`);
+    await reader.close();
+    await assert.rejects(Store.open(dir, { migrate: false }), /schema version 99, this code needs 1/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(empty, { recursive: true, force: true });
+  }
 });
 
 test("companies and status", async () => {

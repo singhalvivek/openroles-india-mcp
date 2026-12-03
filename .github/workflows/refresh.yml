@@ -1,12 +1,13 @@
 name: refresh
 # Reads every board in data/companies.json into the index in the Postgres server named by the
 # repository secret DATABASE_URL (Supabase; a database on a home PC is not reachable from GitHub).
-# Every 6 hours (00:00, 06:00, 12:00, 18:00 IST), and by hand from the Actions tab. A run that is
-# still going when the next is due makes it wait (concurrency below). Until the secret exists, a
-# run only says so and succeeds. Scheduled runs start once this file is on main.
+# Every 2 hours (on the hour in India: 00:00, 02:00, 04:00 IST and so on), and by hand from the
+# Actions tab or `npm run admin -- refresh-now`. A run that is still going when the next is due makes
+# it wait (concurrency below); the Redis lock lock:refresh also stops a refresh started elsewhere.
+# Until the secret exists, a run only says so and succeeds. Scheduled runs start once this file is on main.
 on:
   schedule:
-    - cron: "30 0,6,12,18 * * *"
+    - cron: "30 */2 * * *"
   workflow_dispatch:
 concurrency:
   group: refresh
@@ -20,6 +21,10 @@ jobs:
     timeout-minutes: 120
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # Optional. With them the refresh takes the lock and, when done, sets index:version, which
+      # retires the public site's cached answers; without them both are skipped.
+      UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+      UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
     steps:
       - name: Database secret
         id: db

@@ -87,9 +87,10 @@ export function placeOf(location: string, countryCode?: string | null): Place {
   return { india, cities: india ? cities : [], remote: REMOTE.test(text) };
 }
 
-/** "bangalore" → "Bengaluru"; an unknown name comes back null. */
+/** "bangalore" → "Bengaluru"; an unknown name comes back null. A canonical name wins over a pattern, so "Navi Mumbai" is not Mumbai. */
 export function canonicalCity(name: string): string | null {
-  const hit = CITIES.find(([canon, re]) => canon.toLowerCase() === name.trim().toLowerCase() || re.test(name));
+  const exact = CITIES.find(([canon]) => canon.toLowerCase() === name.trim().toLowerCase());
+  const hit = exact ?? CITIES.find(([canon, re]) => re.test(canon === "Mumbai" ? name.replace(/navi mumbai/gi, " ") : name));
   return hit ? hit[0] : null;
 }
 

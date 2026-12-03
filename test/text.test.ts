@@ -75,5 +75,8 @@ test("canonicalCity maps old names", () => {
   assert.equal(canonicalCity("bangalore"), "Bengaluru");
   assert.equal(canonicalCity("Gurgaon"), "Gurugram");
   assert.equal(canonicalCity("Bombay"), "Mumbai");
+  assert.equal(canonicalCity("Navi Mumbai"), "Navi Mumbai");
+  assert.equal(canonicalCity("navi mumbai, maharashtra"), "Navi Mumbai");
+  assert.equal(canonicalCity("Mumbai"), "Mumbai");
   assert.equal(canonicalCity("Atlantis"), null);
 });
