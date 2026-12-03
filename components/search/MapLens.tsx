@@ -1,19 +1,67 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { BOUNDS, cityPoint, MAP_H, MAP_W, project } from "../../lib/geo.ts";
-import { experienceOrLevel, fmtDay, fmtNum, isoOrEmpty, matchLabel, postedOf, skillsOf } from "../../lib/format.ts";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { BOUNDS, calloutSpot, GRID_LATS, GRID_LONS, LABEL_MAX, layoutMap, MAP_H, MAP_W, project, type LabelSpot, type MapCity } from "../../lib/geo.ts";
+import { experienceOrLevel, fmtDay, fmtNum, isoOrEmpty, matchLabel, plural, postedOf, skillsOf } from "../../lib/format.ts";
 import type { ResultJob } from "../../lib/results.ts";
 import type { Option } from "../../lib/search-state.ts";
 import styles from "./Map.module.css";
 
-const LATS = [10, 15, 20, 25, 30];
-const LONS = [70, 75, 80, 85, 90];
+/** A city's name and count on the map, as one text (with the count in a quieter tone). */
+function Named({ spot, name, n, className }: { spot: LabelSpot; name: string; n: number | null; className?: string }) {
+  return (
+    <text x={spot.x} y={spot.y} textAnchor={spot.anchor} className={className}>
+      {name}
+      {n ? (
+        <tspan className={styles.labelN} dx={5}>
+          {fmtNum(n)}
+        </tspan>
+      ) : null}
+    </text>
+  );
+}
 
 /**
- * Lens 3: cities placed by latitude and longitude on a plain field of dots, each sized by its
- * openings. No country or state outline is drawn: the dots and the cities' positions carry the
- * geography. The drawing is for pointers; the list beside it is the real, keyboard-usable control.
+ * The city in hand (pointed at on the map, or hovered or focused in the list), named with its count
+ * on a paper tab drawn over everything else. The tab is sized to the text once it is drawn.
+ */
+function Callout({ spot, name, n }: { spot: LabelSpot; name: string; n: number }) {
+  const text = useRef<SVGTextElement>(null);
+  const tab = useRef<SVGRectElement>(null);
+  useLayoutEffect(() => {
+    const t = text.current;
+    const r = tab.current;
+    if (!t || !r) return;
+    let b: DOMRect;
+    try {
+      b = t.getBBox();
+    } catch {
+      return; // not drawn (a hidden map)
+    }
+    r.setAttribute("x", String(b.x - 6));
+    r.setAttribute("y", String(b.y - 3));
+    r.setAttribute("width", String(b.width + 12));
+    r.setAttribute("height", String(b.height + 6));
+  });
+  return (
+    <g className={styles.callout}>
+      <rect ref={tab} rx={2} />
+      <text ref={text} x={spot.x} y={spot.y} textAnchor={spot.anchor} className={styles.calloutText}>
+        {name}
+        <tspan className={styles.labelN} dx={5}>
+          {fmtNum(n)}
+        </tspan>
+      </text>
+    </g>
+  );
+}
+
+/**
+ * Lens 3: cities placed by latitude and longitude on a plain field of dots, each dot's area
+ * following its openings. No country or state outline is drawn: the dots and the cities' positions
+ * carry the geography. Crowded dots (Delhi's, Mumbai's) are eased apart; the biggest cities are
+ * named where a name fits, the others when pointed at. The drawing is for pointers; the list beside
+ * it is the real, keyboard-usable control, and the city in hand in the list lights up on the map.
  */
 export function MapLens({
   jobs,
@@ -38,9 +86,28 @@ export function MapLens({
     .filter((c) => c.n > 0)
     .sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
   const max = ranked[0]?.n ?? 1;
-  const labelled = new Set(ranked.slice(0, 9).map((c) => c.label));
-  if (selected) labelled.add(selected.label);
   const listed = ranked.length ? ranked : cities.map((c) => ({ ...c, n: 0 }));
+  const slugOf = new Map(cities.map((c) => [c.label, c.value]));
+  const selectedN = selected ? (counts.get(selected.label) ?? 0) : 0;
+
+  // The city in hand: pointed at on the map, or hovered or focused in the list.
+  const [hot, setHot] = useState<string | null>(null);
+  const cool = (name: string) => setHot((h) => (h === name ? null : h));
+
+  const rankKey = ranked.map((c) => `${c.label}:${c.n}`).join("|");
+  const placed = useMemo(() => {
+    const items = ranked.map((c, i) => ({ name: c.label, n: c.n, label: i < LABEL_MAX ? c.label : null }));
+    if (selected) {
+      // The chosen city is named first, with its count, and drawn even when it has no openings here.
+      const at = items.findIndex((it) => it.name === selected.label);
+      const n = at >= 0 ? items[at]!.n : 0;
+      if (at >= 0) items.splice(at, 1);
+      items.unshift({ name: selected.label, n, label: n ? `${selected.label} ${fmtNum(n)}` : selected.label });
+    }
+    return layoutMap(items, max);
+    // ranked is rebuilt on every render; rankKey changes when its contents do.
+  }, [rankKey, selected?.label, max]);
+  const byName = new Map(placed.map((c) => [c.name, c]));
 
   // After choosing in the panel, focus moves to the panel's new heading, so keyboard users stay put.
   const head = useRef<HTMLHeadingElement>(null);
@@ -53,11 +120,14 @@ export function MapLens({
   }, [selected?.value]);
   const choose = (slug: string) => {
     moveFocus.current = true;
+    setHot(null);
     onChoose(slug);
   };
 
-  // Draw the biggest first, so small cities stay clickable on top.
-  const drawn = [...ranked].reverse();
+  // Biggest first, so the small dots stay on top and can be pointed at.
+  const drawn = [...placed].sort((a, b) => b.r - a.r);
+  const hotCity: MapCity | undefined = hot && hot !== selected?.label ? byName.get(hot) : undefined;
+  const hotSpot = hotCity ? (hotCity.label ?? calloutSpot(hotCity, `${hotCity.name} ${fmtNum(hotCity.n)}`)) : null;
 
   return (
     <div className={styles.map} data-mode={selected ? "city" : "all"}>
@@ -66,11 +136,11 @@ export function MapLens({
         <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className={styles.svg} aria-hidden="true" focusable="false">
           <defs>
             <pattern id="openroles-dotfield" width="15" height="15" patternUnits="userSpaceOnUse">
-              <circle cx="7.5" cy="7.5" r="1.15" className={styles.fieldDot} />
+              <circle cx="7.5" cy="7.5" r="1.1" className={styles.fieldDot} />
             </pattern>
           </defs>
           <rect width={MAP_W} height={MAP_H} fill="url(#openroles-dotfield)" />
-          {LATS.map((lat) => {
+          {GRID_LATS.map((lat) => {
             const y = project(lat, BOUNDS.lonMin).y;
             return (
               <text key={`lat${lat}`} x={6} y={y + 4} className={styles.grat}>
@@ -78,7 +148,7 @@ export function MapLens({
               </text>
             );
           })}
-          {LONS.map((lon) => {
+          {GRID_LONS.map((lon) => {
             const x = project(BOUNDS.latMin, lon).x;
             return (
               <text key={`lon${lon}`} x={x} y={MAP_H - 8} className={styles.grat} textAnchor="middle">
@@ -86,24 +156,54 @@ export function MapLens({
               </text>
             );
           })}
+
+          {placed.map((c) =>
+            c.label?.leader ? (
+              <line
+                key={`leader-${c.name}`}
+                x1={c.label.leader[0]}
+                y1={c.label.leader[1]}
+                x2={c.label.leader[2]}
+                y2={c.label.leader[3]}
+                className={styles.leader}
+                data-on={c.name === selected?.label || undefined}
+              />
+            ) : null,
+          )}
+
           {drawn.map((c) => {
-            const p = cityPoint(c.label);
-            if (!p) return null;
-            const r = 3.5 + 21 * Math.sqrt(c.n / max);
-            const on = selected?.value === c.value;
+            const on = c.name === selected?.label;
+            const slug = slugOf.get(c.name) ?? "";
             return (
-              <g key={c.value} className={styles.city} data-on={on || undefined} onClick={() => choose(on ? "" : c.value)}>
-                <circle cx={p.x} cy={p.y} r={r} className={styles.dot} />
-                {labelled.has(c.label) ? (
-                  <text x={p.x + r + 4} y={p.y + 4} className={styles.cityLabel}>
-                    {c.label}
-                  </text>
-                ) : (
-                  <title>{`${c.label}: ${c.n}`}</title>
-                )}
+              <g
+                key={c.name}
+                className={styles.city}
+                data-on={on || undefined}
+                data-hot={hot === c.name || undefined}
+                onClick={() => choose(on ? "" : slug)}
+                onMouseEnter={() => setHot(c.name)}
+                onMouseLeave={() => cool(c.name)}
+              >
+                <circle cx={c.x} cy={c.y} r={c.r + 6} className={styles.hit} />
+                {on ? <circle cx={c.x} cy={c.y} r={c.r + 5} className={styles.ring} /> : null}
+                <circle cx={c.x} cy={c.y} r={c.r} className={styles.dot} />
               </g>
             );
           })}
+
+          {placed.map((c) =>
+            c.label && c.name !== hotCity?.name ? (
+              <Named
+                key={`label-${c.name}`}
+                spot={c.label}
+                name={c.name}
+                n={c.name === selected?.label ? c.n : null}
+                className={c.name === selected?.label ? `${styles.cityLabel} ${styles.chosenLabel}` : styles.cityLabel}
+              />
+            ) : null,
+          )}
+
+          {hotCity && hotSpot ? <Callout spot={hotSpot} name={hotCity.name} n={hotCity.n} /> : null}
         </svg>
         <figcaption className={styles.legend}>{note}</figcaption>
       </figure>
@@ -114,6 +214,12 @@ export function MapLens({
             <div className={styles.panelHead}>
               <h3 ref={head} tabIndex={-1} className={styles.panelTitle}>
                 {selected.label}
+                {selectedN ? (
+                  <>
+                    {" "}
+                    <span className={styles.panelCount}>{plural(selectedN, "opening")}</span>
+                  </>
+                ) : null}
               </h3>
               <button type="button" className={styles.back} onClick={() => choose("")}>
                 <span aria-hidden="true">← </span>All cities
@@ -163,8 +269,17 @@ export function MapLens({
             <ol className={styles.cityList}>
               {listed.map((c) => (
                 <li key={c.value}>
-                  <button type="button" onClick={() => choose(c.value)}>
-                    <span>{c.label}</span>
+                  <button
+                    type="button"
+                    onClick={() => choose(c.value)}
+                    onMouseEnter={() => setHot(c.label)}
+                    onMouseLeave={() => cool(c.label)}
+                    onFocus={() => setHot(c.label)}
+                    onBlur={() => cool(c.label)}
+                    data-hot={hot === c.label || undefined}
+                    style={{ "--share": c.n / max } as CSSProperties}
+                  >
+                    <span className={styles.cityName}>{c.label}</span>
                     {c.n ? (
                       <span className={styles.n}>
                         {fmtNum(c.n)}

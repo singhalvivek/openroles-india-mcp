@@ -1,5 +1,7 @@
 /* Lens 3: the map. A field of dots, cities by latitude and longitude, a list that slides in. */
 .map {
+  --dot: var(--accent);
+  --dot-hot: var(--accent-ink);
   display: grid;
   gap: 18px 28px;
   align-items: start;
@@ -21,9 +23,10 @@
   width: 100%;
   height: auto;
   max-height: 78vh;
+  overflow: visible;
 }
 .fieldDot {
-  fill: #cdc5b3;
+  fill: #d3ccbc;
 }
 .grat {
   fill: var(--ink-3);
@@ -32,36 +35,103 @@
   font-family: var(--font-ui-stack);
 }
 
+/* The cities */
 .city {
   cursor: pointer;
 }
+.hit {
+  fill: transparent;
+}
 .dot {
-  fill: var(--accent);
-  fill-opacity: 0.78;
+  fill: var(--dot);
+  fill-opacity: 0.9;
   stroke: var(--paper);
   stroke-width: 1.5;
   transition:
+    fill 0.15s,
     fill-opacity 0.15s,
-    r 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+    stroke 0.15s,
+    r 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    cx 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    cy 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.city:hover .dot {
+.city:hover .dot,
+.city[data-hot] .dot {
+  fill: var(--dot-hot);
   fill-opacity: 1;
+  stroke: var(--ink);
+  stroke-width: 2;
 }
-.city[data-on] .dot {
+/* A city chosen: it turns ink inside an amber ring, and the others step back. */
+.map[data-mode="city"] .dot {
+  fill-opacity: 0.38;
+}
+.map[data-mode="city"] .city[data-hot] .dot,
+.map[data-mode="city"] .city:hover .dot {
+  fill-opacity: 0.85;
+}
+.map[data-mode="city"] .city[data-on] .dot {
   fill: var(--ink);
   fill-opacity: 1;
-  stroke: var(--focus-halo);
-  stroke-width: 3;
+  stroke: var(--paper);
+  stroke-width: 2;
 }
+.ring {
+  fill: none;
+  stroke: var(--focus-halo);
+  stroke-width: 4;
+}
+
 .cityLabel {
   fill: var(--ink);
   font-family: var(--font-ui-stack);
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 650;
   paint-order: stroke;
   stroke: var(--paper);
-  stroke-width: 3.5px;
+  stroke-width: 4px;
   stroke-linejoin: round;
+  pointer-events: none;
+}
+.map[data-mode="city"] .cityLabel {
+  fill: var(--ink-3);
+  font-weight: 550;
+}
+.map[data-mode="city"] .chosenLabel {
+  fill: var(--ink);
+  font-weight: 750;
+}
+.labelN {
+  fill: var(--ink-3);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.chosenLabel .labelN {
+  fill: var(--accent-ink);
+  font-weight: 700;
+}
+.leader {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+.map[data-mode="city"] .leader:not([data-on]) {
+  stroke-opacity: 0.5;
+}
+
+/* The city in hand, named on a paper tab. */
+.callout {
+  pointer-events: none;
+}
+.callout rect {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.calloutText {
+  fill: var(--ink);
+  font-family: var(--font-ui-stack);
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .legend {
@@ -70,6 +140,7 @@
   color: var(--ink-2);
 }
 
+/* The panel: the city list, or the chosen city's openings */
 .panel {
   min-width: 0;
 }
@@ -98,6 +169,23 @@
   font-size: 1.5rem;
   font-variation-settings: "wdth" 85;
 }
+.panelTitle:focus {
+  outline: none;
+  box-shadow: none;
+}
+.panelTitle:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.panelCount {
+  margin-left: 0.5em;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variation-settings: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
 .back {
   min-height: 40px;
   padding: 4px 10px;
@@ -116,6 +204,7 @@
   margin: 0 0 8px;
 }
 
+/* Each city with its count, and a bar of its share under the name: the list reads as a chart too. */
 .cityList {
   list-style: none;
   margin: 0;
@@ -125,26 +214,45 @@
   column-gap: 20px;
 }
 .cityList button {
+  position: relative;
   display: flex;
   width: 100%;
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  min-height: 40px;
-  padding: 6px 4px;
+  min-height: 42px;
+  padding: 8px 6px 9px;
   border: 0;
-  border-bottom: 1px dotted var(--rule);
+  border-bottom: 1px solid var(--rule);
   background: transparent;
   text-align: left;
   cursor: pointer;
 }
-.cityList button:hover {
+.cityList button::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  bottom: -1px;
+  height: 3px;
+  width: max(2px, calc((100% - 12px) * var(--share, 0)));
+  background: var(--accent);
+  opacity: 0.7;
+}
+.cityList button:hover,
+.cityList button[data-hot] {
   background: var(--paper-2);
+}
+.cityList button:hover::after,
+.cityList button[data-hot]::after {
+  opacity: 1;
+}
+.cityName {
+  font-weight: 550;
 }
 .n {
   font-variant-numeric: tabular-nums;
-  color: var(--ink-2);
-  font-weight: 600;
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .slide {
@@ -191,11 +299,11 @@
 /* Phones: a compact map above a list that scrolls. */
 @media (max-width: 899px) {
   .chart {
-    max-width: 420px;
+    max-width: 460px;
     margin-inline: auto;
   }
   .svg {
-    max-height: 52vh;
+    max-height: 56vh;
   }
   .cityList,
   .jobs {
@@ -204,9 +312,11 @@
     overscroll-behavior: contain;
   }
 }
-@container (max-width: 380px) {
-  .cityLabel,
-  .grat {
+/* A small map keeps only the chosen city's name and the one in hand; the list names the rest. */
+@container (max-width: 360px) {
+  .grat,
+  .leader,
+  .cityLabel:not(.chosenLabel) {
     display: none;
   }
 }
