@@ -283,3 +283,13 @@ full suite and the Next build.
 - [ ] merged into `main`, CI green (tests + Next build)
 - [ ] maintainer steps above
 - [ ] deployed; smoke-tested `/`, `/mcp` (a real client), `/api/search` limits
+
+## Handoff (2026-12-03, end of session)
+
+- Live on `main`: AI-first home (a real exchange plus set-up for Claude, ChatGPT, Gemini, Cursor, VS Code
+  and Claude Code), one search box read as a sentence (`lib/understand.ts`), the front page with the
+  three views one after another, faster search, and the warm-up workflow every 10 minutes.
+- Not merged: branch `views-readable` (readable board, multi-column gazette, map labels). Its agent
+  was stopped before reporting; review the branch and its CI, then merge.
+- Not done: the two fresh-eyes usability tests (a job seeker, a developer) were stopped before
+  reporting; rerun them on the live site and fix what they find. Also check the site at phone width.
