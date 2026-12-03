@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { BOUNDS, cityPoint, MAP_H, MAP_W, project } from "../../lib/geo.ts";
-import { experienceOrLevel, fmtDay, fmtNum, isoOrEmpty, matchLabel, postedOf } from "../../lib/format.ts";
+import { experienceOrLevel, fmtDay, fmtNum, isoOrEmpty, matchLabel, postedOf, skillsOf } from "../../lib/format.ts";
 import type { ResultJob } from "../../lib/results.ts";
 import type { Option } from "../../lib/search-state.ts";
 import styles from "./Map.module.css";
@@ -140,6 +140,8 @@ export function MapLens({
                         {matchLabel(j.match)}
                         {j.why?.length ? `: ${j.why.join("; ")}` : ""}
                       </p>
+                    ) : skillsOf(j).length ? (
+                      <p className={styles.jobWhy}>Skills: {skillsOf(j).join(", ")}</p>
                     ) : null}
                     <a href={j.apply_url} target="_blank" rel="noopener" className={styles.apply}>
                       Apply at {j.company}&rsquo;s own site<span className="vh"> (opens in a new tab)</span>

@@ -160,4 +160,15 @@ export const skillsFromWhy = (why: string[] | undefined) => {
   return [...new Set(out)];
 };
 
-export const matchLabel = (m: "strong" | "partial" | undefined) => (m === "strong" ? "Strong match" : m === "partial" ? "Partial match" : "");
+/**
+ * A job's skills: its own list when the summary carries one (a string array, or JobView's
+ * { required, … }), else what the search's "why" lines name.
+ */
+export const skillsOf = (j: object & { why?: string[] }, max = 6): string[] => {
+  const own = (j as { skills?: unknown }).skills;
+  const req = own && typeof own === "object" && !Array.isArray(own) ? (own as { required?: unknown }).required : own;
+  if (Array.isArray(req)) return req.filter((s): s is string => typeof s === "string").slice(0, max);
+  return skillsFromWhy(j.why).slice(0, max);
+};
+
+export const matchLabel =(m: "strong" | "partial" | undefined) => (m === "strong" ? "Strong match" : m === "partial" ? "Partial match" : "");

@@ -181,16 +181,18 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
   // once a city is chosen, the sizes from before the choice stay, so the other dots do not vanish.
   const baseline = useMemo(() => new Map(options.cities.filter((c) => c.count).map((c) => [c.label, c.count!])), [options.cities]);
   const cityFree = { ...state, city: "" };
+  const shownNote = (r: Results) =>
+    `Dot size: openings in each city among the ${r.kind === "search" ? `best ${fmtNum(r.jobs.length)} matches` : `newest ${fmtNum(r.jobs.length)} jobs`}.`;
   const mapNow = useMemo(() => {
     if (!hasFilters(cityFree)) return baseline.size ? { counts: baseline, note: "Dot size: open jobs in each city, across the whole index." } : null;
-    if (!state.city && results.kind === "search" && !stale) return { counts: cityCounts(results), note: `Dot size: openings in each city among the best ${jobs.length} matches.` };
+    if (!state.city && !stale) return { counts: cityCounts(results), note: shownNote(results) };
     return null;
-  }, [filterKey(cityFree), state.city, results, stale, baseline, jobs.length]);
+  }, [filterKey(cityFree), state.city, results, stale, baseline]);
   const mapKept = useRef(mapNow);
   useEffect(() => {
     if (mapNow) mapKept.current = mapNow;
   }, [mapNow]);
-  const map = mapNow ?? mapKept.current ?? { counts: baseline.size ? baseline : cityCounts(results), note: "Dot size: open jobs in each city." };
+  const map = mapNow ?? mapKept.current ?? { counts: cityCounts(results), note: shownNote(results) };
 
   const filtered = hasFilters(state);
   const summary = (() => {

@@ -2,6 +2,7 @@
 .board {
   --focus: var(--board-amber);
   --focus-halo: transparent;
+  overflow-x: auto;
   background: var(--board-bg);
   color: var(--board-amber);
   border-radius: 4px;
@@ -92,8 +93,6 @@
   display: inline-flex;
   flex-wrap: nowrap;
   gap: 0 0.55em;
-  max-width: 100%;
-  overflow: hidden;
   vertical-align: top;
   text-transform: uppercase;
   font-weight: 600;
@@ -126,15 +125,7 @@
   color: #ffd27a;
 }
 
-.company .flaps {
-  max-width: 17ch;
-}
-.position .flaps {
-  max-width: 34ch;
-}
-.city .flaps {
-  max-width: 13ch;
-}
+/* Column widths come from the characters each column may hold (BoardLens), like a real board. */
 
 .jobLink {
   color: inherit;
@@ -177,8 +168,8 @@
   color: #fff3d6;
 }
 
-/* Phones and narrow windows: each row becomes a stacked block; the table stays a table for assistive tech (explicit roles). */
-@media (max-width: 960px) {
+/* Phones, tablets and narrow windows: each row becomes a stacked block; the table stays a table for assistive tech (explicit roles). */
+@media (max-width: 1179px) {
   .board {
     padding: 12px 12px 14px;
   }
@@ -239,13 +230,9 @@
     grid-area: apply;
     padding-top: 4px !important;
   }
-  .flaps,
-  .company .flaps,
-  .position .flaps,
-  .city .flaps {
+  .flaps {
     flex-wrap: wrap;
     row-gap: 3px;
-    max-width: none;
   }
   .apply a {
     display: inline-block;

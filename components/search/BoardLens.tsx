@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { fmtBoardDay, fmtTime, postedOf, workplaceLabel } from "../../lib/format.ts";
+import { fmtBoardDay, fmtTime, postedOf, skillsOf, workplaceLabel } from "../../lib/format.ts";
 import type { ResultJob } from "../../lib/results.ts";
 import styles from "./Board.module.css";
 import { Flap } from "./Flap.tsx";
@@ -72,15 +72,15 @@ export function BoardLens({ jobs, lastRefresh, busy }: { jobs: ResultJob[]; last
           {jobs.map((j, i) => {
             const c = cells(j);
             const d = Math.min(i, 14) * 70;
-            const why = j.why?.length ? j.why.join(" · ") : "";
+            const why = j.why?.length ? j.why.join(" · ") : skillsOf(j).join(" · ");
             return (
               <tr key={j.id} role="row" className={styles.row} style={{ "--i": Math.min(i, 14) } as CSSProperties}>
                 <td role="cell" className={styles.company}>
-                  <Flap text={j.company} max={22} delay={d} />
+                  <Flap text={j.company} max={20} delay={d} />
                 </td>
                 <th role="rowheader" scope="row" className={styles.position}>
                   <a href={j.url} target="_blank" rel="noopener" className={styles.jobLink}>
-                    <Flap text={j.title} max={38} delay={d + 40} />
+                    <Flap text={j.title} max={40} delay={d + 40} />
                     <span className="vh"> (opens the employer&rsquo;s page in a new tab)</span>
                   </a>
                   {why ? <span className={styles.why}>{why}</span> : null}

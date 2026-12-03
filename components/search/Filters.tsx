@@ -64,7 +64,7 @@ export function Filters({
           type="search"
           value={state.q}
           onChange={(e) => onChange({ q: e.target.value }, true)}
-          placeholder="backend payments, data analyst, ‘react native’"
+          placeholder={'backend payments, or "react native"'}
           autoComplete="off"
           enterKeyHint="search"
           maxLength={200}

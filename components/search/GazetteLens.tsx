@@ -1,6 +1,19 @@
 "use client";
 
-import { experienceOrLevel, fmtDay, fmtLongDay, fmtNum, fmtTime, isoOrEmpty, matchLabel, placesText, postedOf, typeLabel, workplaceLabel } from "../../lib/format.ts";
+import {
+  experienceOrLevel,
+  fmtDay,
+  fmtLongDay,
+  fmtNum,
+  fmtTime,
+  isoOrEmpty,
+  matchLabel,
+  placesText,
+  postedOf,
+  skillsOf,
+  typeLabel,
+  workplaceLabel,
+} from "../../lib/format.ts";
 import type { ResultJob } from "../../lib/results.ts";
 import styles from "./Gazette.module.css";
 
@@ -54,7 +67,14 @@ export function GazetteLens({ jobs, lastRefresh, open, companies, searching }: {
         {jobs.map((j, i) => {
           const place = placesText(j, 3);
           const exp = experienceOrLevel(j);
-          const facts = [exp && /^\d/.test(exp) ? `${exp}’ experience` : exp, workplaceLabel(j.workplace), typeLabel(j.employment_type), j.salary]
+          const skills = j.why?.length ? [] : skillsOf(j);
+          const facts = [
+            exp && /^\d/.test(exp) ? `${exp}’ experience` : exp,
+            skills.length ? `Skills: ${skills.join(", ")}` : "",
+            workplaceLabel(j.workplace),
+            typeLabel(j.employment_type),
+            j.salary,
+          ]
             .filter(Boolean)
             .join(". ");
           return (

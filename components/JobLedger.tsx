@@ -1,4 +1,4 @@
-import { experienceOrLevel, fmtDay, isoOrEmpty, placesText, postedOf, typeLabel, workplaceLabel } from "../lib/format.ts";
+import { experienceOrLevel, fmtDay, isoOrEmpty, placesText, postedOf, skillsOf, typeLabel, workplaceLabel } from "../lib/format.ts";
 import type { ResultJob } from "../lib/results.ts";
 import styles from "./JobLedger.module.css";
 
@@ -11,9 +11,15 @@ export function JobLedger({ jobs, headingLevel = 2 }: { jobs: ResultJob[]; headi
   return (
     <ol className={styles.ledger}>
       {jobs.map((j) => {
-        const facts = [placesText(j, 3), experienceOrLevel(j), j.cities.length ? workplaceLabel(j.workplace) : "", typeLabel(j.employment_type), j.salary].filter(
-          Boolean,
-        );
+        const skills = skillsOf(j);
+        const facts = [
+          placesText(j, 3),
+          experienceOrLevel(j),
+          j.cities.length ? workplaceLabel(j.workplace) : "",
+          typeLabel(j.employment_type),
+          j.salary,
+          skills.length ? skills.join(", ") : "",
+        ].filter(Boolean);
         const posted = postedOf(j);
         return (
           <li key={j.id} className={styles.job}>
