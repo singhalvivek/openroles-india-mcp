@@ -26,6 +26,11 @@ export interface SearchAppProps {
   listedDays: number;
   lastRefresh: string | null;
   totals: { open: number; companies: number } | null;
+  /**
+   * Open as a front page: with no search and no view chosen in the URL, the three views one after
+   * another, each with its own slice of the newest jobs, so a first visit sees all three.
+   */
+  frontPage?: boolean;
 }
 
 /** The server's own words for a refusal ({ error } from the search, { message } from this site), as a sentence. */
@@ -69,9 +74,11 @@ const fieldsOf = ({ view: _view, ...f }: SearchState): Fields => f;
  * the page opens (compose) and edited when a filter, a chip or the map changes them (rewrite), so
  * the box always says what is searched.
  */
-export function SearchApp({ initialState, initialResults, initialNotice, options, listedDays, lastRefresh, totals }: SearchAppProps) {
+export function SearchApp({ initialState, initialResults, initialNotice, options, listedDays, lastRefresh, totals, frontPage = false }: SearchAppProps) {
   const vocab = useMemo(() => vocabulary(options), [options]);
   const [state, setState] = useState(initialState);
+  // Whether the visitor picked a view; until then a page with no search is the front page.
+  const [chosen, setChosen] = useState(!frontPage);
   const [text, setText] = useState(() => compose(fieldsOf(initialState), vocab));
   const inputRef = useRef<HTMLInputElement>(null);
   const [results, setResults] = useState(initialResults);
@@ -202,7 +209,16 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
     setText(t);
     setState((s) => ({ ...f, view: s.view }));
   };
-  const setView = (view: View) => setState((s) => ({ ...s, view }));
+  const setView = (view: View) => {
+    setChosen(true);
+    setState((s) => ({ ...s, view }));
+  };
+  const panelRef = useRef<HTMLDivElement>(null);
+  /** From the front page into one view, at the top of it. */
+  const openView = (view: View) => {
+    setView(view);
+    window.requestAnimationFrame(() => panelRef.current?.scrollIntoView({ block: "start" }));
+  };
   const submit = () => {
     typingRef.current = false;
     if (noticeRef.current?.kind !== "limited") void run(latest.current);
@@ -240,6 +256,7 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
 
   // What is on screen, said plainly: how many match, how many are shown, which ones.
   const filtered = hasFilters(state);
+  const front = !filtered && !chosen && !busy && jobs.length > 0;
   const summary = ((): ReactNode => {
     if (busy) return "Searching…";
     if (stale && notice) return "Showing the earlier results.";
@@ -256,6 +273,12 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
         </>
       );
     }
+    if (front)
+      return (
+        <>
+          <strong>{plural(results.total, "open job")}</strong> {recent}, three ways to look at them. Scroll through, or search above.
+        </>
+      );
     if (!filtered)
       return (
         <>
@@ -315,9 +338,25 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
         </ul>
       ) : null}
 
+      {front ? (
+        <FrontPage
+          jobs={jobs}
+          total={results.total}
+          options={options}
+          baseline={baseline}
+          lastRefresh={lastRefresh}
+          totals={totals}
+          onOpen={openView}
+          onCity={(city) => {
+            change({ city });
+            openView("map");
+          }}
+        />
+      ) : (
+        <>
       <LensTabs state={state} onSelect={setView} />
 
-      <div id={PANEL_ID} role="tabpanel" aria-labelledby={tabId(state.view)} className={styles.panel} tabIndex={-1}>
+      <div ref={panelRef} id={PANEL_ID} role="tabpanel" aria-labelledby={tabId(state.view)} className={styles.panel} tabIndex={-1}>
         {jobs.length === 0 && !busy ? (
           <Empty state={state} results={results} options={options} onChange={change} />
         ) : state.view === "board" ? (
@@ -328,7 +367,109 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
           <MapLens jobs={jobs} cities={options.cities} counts={map.counts} note={map.note} city={state.city} onChoose={(city) => change({ city })} stale={stale} />
         )}
       </div>
+        </>
+      )}
     </section>
+  );
+}
+
+const FRONT_BOARD = 8;
+const FRONT_GAZETTE = 12;
+
+/**
+ * The front page: the same index three ways, one after another, each with its own slice so nothing
+ * shows twice. The board has the newest jobs, the gazette the ones after them, the map every city.
+ * Each ends with the way into that view in full.
+ */
+function FrontPage({
+  jobs,
+  total,
+  options,
+  baseline,
+  lastRefresh,
+  totals,
+  onOpen,
+  onCity,
+}: {
+  jobs: Results["jobs"];
+  total: number;
+  options: FilterOptions;
+  baseline: Map<string, number>;
+  lastRefresh: string | null;
+  totals: { open: number; companies: number } | null;
+  onOpen: (v: View) => void;
+  onCity: (city: string) => void;
+}) {
+  const board = jobs.slice(0, FRONT_BOARD);
+  const gazette = jobs.slice(FRONT_BOARD, FRONT_BOARD + FRONT_GAZETTE);
+  const parts: { view: View; title: string; promise: string; body: ReactNode; more: string }[] = [
+    {
+      view: "board",
+      title: "Departure board",
+      promise: "The newest jobs, arriving like trains at a station.",
+      body: <BoardLens jobs={board} lastRefresh={lastRefresh} busy={false} />,
+      more: `See the newest ${fmtNum(jobs.length)} on the board`,
+    },
+    {
+      view: "gazette",
+      title: "The Gazette",
+      promise: "Classified ads to skim over chai, the next ones in from the board.",
+      body: gazette.length ? (
+        <GazetteLens jobs={gazette} lastRefresh={lastRefresh} open={totals?.open ?? null} companies={totals?.companies ?? null} searching={false} />
+      ) : null,
+      more: "Read them all in the Gazette",
+    },
+    {
+      view: "map",
+      title: "Map",
+      promise: `Where the ${fmtNum(total)} jobs are. Pick a city to see its jobs.`,
+      body: (
+        <MapLens
+          jobs={jobs}
+          cities={options.cities}
+          counts={baseline}
+          note="Dot size: open jobs in each city, across the whole index."
+          city=""
+          onChoose={onCity}
+          stale={false}
+        />
+      ),
+      more: "Open the map on its own",
+    },
+  ];
+  return (
+    <div className={styles.front}>
+      {parts.map((p, i) =>
+        p.body ? (
+          <section key={p.view} className={styles.frontPart} aria-labelledby={`front-${p.view}`}>
+            <header className={styles.frontHead}>
+              <span className={styles.frontNo} aria-hidden="true">
+                {i + 1}
+              </span>
+              <div>
+                <h3 id={`front-${p.view}`} className={styles.frontTitle}>
+                  {p.title}
+                </h3>
+                <p className={styles.frontPromise}>{p.promise}</p>
+              </div>
+            </header>
+            {p.body}
+            <p className={styles.frontMore}>
+              <a
+                href={pageHref({ ...EMPTY_STATE, view: p.view })}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onOpen(p.view);
+                }}
+              >
+                {p.more} <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </section>
+        ) : null,
+      )}
+    </div>
   );
 }
 

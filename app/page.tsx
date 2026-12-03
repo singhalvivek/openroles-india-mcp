@@ -123,6 +123,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function Home({ searchParams }: { searchParams: SearchParams }) {
   const { state, options } = await resolve(searchParams);
   const searching = hasFilters(state);
+  // No search and no view named in the URL: the three views one after another.
+  const frontPage = !searching && !(await searchParams).view;
   const [stats, first, demos, cities, roles] = await Promise.all([
     getHomeStats(),
     firstResults(state, options),
@@ -196,6 +198,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         listedDays={LISTED_DAYS}
         lastRefresh={stats?.lastRefresh ?? null}
         totals={stats ? { open: stats.open, companies: stats.companies } : null}
+        frontPage={frontPage}
       />
 
       {cities.length || topRoles.length ? (

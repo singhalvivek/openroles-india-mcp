@@ -700,3 +700,63 @@
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- the front page: the three views one after another ---------- */
+
+.front {
+  display: grid;
+  gap: 56px;
+  margin-top: 8px;
+}
+.frontPart {
+  min-width: 0;
+}
+.frontHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding-top: 14px;
+  border-top: 3px solid var(--ink);
+}
+.frontNo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--paper);
+  background: var(--accent);
+  font-variation-settings: "wdth" 80;
+}
+.frontTitle {
+  margin: 0;
+  font-size: clamp(1.4rem, 1.2rem + 0.9vw, 1.9rem);
+  font-weight: 780;
+  line-height: 1.1;
+  font-variation-settings: "wdth" 84;
+}
+.frontPromise {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+}
+.frontMore {
+  margin: 12px 0 0;
+  text-align: right;
+}
+.frontMore a {
+  display: inline-block;
+  padding: 9px 14px;
+  font-weight: 650;
+  color: var(--ink);
+  text-decoration: none;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+}
+.frontMore a:hover,
+.frontMore a:focus-visible {
+  color: var(--paper);
+  background: var(--ink);
+}
