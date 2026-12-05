@@ -1,7 +1,7 @@
 import type { Http } from "./http.ts";
 
 /** The applicant tracking systems read. Each publishes its job boards through a public API. */
-export const ATS_IDS = ["greenhouse", "lever", "lever-eu", "ashby", "smartrecruiters", "workable", "recruitee"] as const;
+export const ATS_IDS = ["greenhouse", "lever", "lever-eu", "ashby", "smartrecruiters", "workable", "recruitee", "workday", "personio", "teamtailor"] as const;
 export type AtsId = (typeof ATS_IDS)[number];
 
 /** One employer's board on one ATS. */
@@ -75,4 +75,9 @@ export interface Adapter {
   form?(slug: string, jobId: string, http: Http): Promise<FormQuestion[] | null>;
   /** Fills what the list omits (SmartRecruiters descriptions). */
   complete?(job: Job, http: Http): Promise<Job>;
+  /**
+   * The list says much less than the posting (Workday: no description, no date, "2 Locations"):
+   * a job read in full before keeps everything read with it, not only its description.
+   */
+  thinList?: boolean;
 }

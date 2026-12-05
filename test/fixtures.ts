@@ -174,3 +174,107 @@ export const recruiteeOffers = {
     { id: 778, slug: "amsterdam", title: "Amsterdam role", country_code: "NL", location: "Amsterdam", careers_url: "u" },
   ],
 };
+
+// Workday (2026-12-05): the list is a POST; the first answer carries the site's facets, India is
+// one value of a location facet, and later pages state total 0.
+export const WD = "https://acme.wd5.myworkdayjobs.com/wday/cxs/acme/External";
+export const workdayFacets = [
+  { facetParameter: "jobFamilyGroup", descriptor: "Job Category", values: [{ descriptor: "Engineering", id: "eng", count: 5 }] },
+  {
+    facetParameter: "locationMainGroup",
+    values: [
+      {
+        facetParameter: "locationHierarchy1",
+        descriptor: "Locations",
+        values: [
+          { descriptor: "United States of America", id: "usa", count: 40 },
+          { descriptor: "India", id: "ind", count: 21 },
+        ],
+      },
+      { facetParameter: "locations", descriptor: "Sites", values: [{ descriptor: "India, Bengaluru", id: "blr", count: 20 }] },
+    ],
+  },
+];
+export const workdayPosting = (n: number, postedOn = "Posted 30+ Days Ago") => ({
+  title: `Software Engineer ${n}`,
+  externalPath: `/job/India-Bengaluru/Software-Engineer_JR${1000 + n}`,
+  locationsText: n === 0 ? "2 Locations" : "India, Bengaluru",
+  postedOn,
+  bulletFields: [`JR${1000 + n}`],
+});
+/** The list route: no facet → the whole site (with facets); India facet → 21 jobs over two pages. */
+export const workdayList = (init: { body?: string }) => {
+  const b = JSON.parse(init.body ?? "{}") as { appliedFacets?: Record<string, string[]>; offset?: number };
+  if (!b.appliedFacets?.locationHierarchy1) return { total: 61, jobPostings: [workdayPosting(0, "Posted Today")], facets: workdayFacets };
+  if (b.offset === 0) return { total: 21, jobPostings: Array.from({ length: 20 }, (_, i) => workdayPosting(i, i === 0 ? "Posted Yesterday" : "Posted 30+ Days Ago")) };
+  return { total: 0, jobPostings: [workdayPosting(20)] };
+};
+export const workdayDetail = {
+  jobPostingInfo: {
+    title: "Software Engineer 0",
+    jobDescription: "<p>Build agents.</p><p>Requirements: 3+ years of experience in Python.</p>",
+    location: "USA, Santa Clara",
+    additionalLocations: ["India, Bengaluru", "India, Remote"],
+    startDate: "2026-12-04",
+    timeType: "Full time",
+    jobReqId: "JR1000",
+    jobPostingId: "Software-Engineer_JR1000",
+    externalUrl: "https://acme.wd5.myworkdayjobs.com/External/job/India-Bengaluru/Software-Engineer_JR1000",
+    country: { descriptor: "United States of America", id: "x" },
+  },
+  hiringOrganization: { name: "IN01 Acme India Pvt Ltd", url: "" },
+};
+
+export const personioFeed = `<?xml version="1.0" encoding="UTF-8"?>
+<workzag-jobs>
+<position>
+    <id>501</id>
+    <subcompany>Acme GmbH</subcompany>
+    <office>Bengaluru</office>
+    <additionalOffices><office>Berlin</office></additionalOffices>
+    <department>Engineering</department>
+    <name>Data Engineer</name>
+    <jobDescriptions><jobDescription><name>Your role</name><value><![CDATA[<p>Pipelines.</p>]]></value></jobDescription></jobDescriptions>
+    <jobDescriptionCombined><![CDATA[<h1>Your role</h1><p>Build pipelines &amp; dashboards.</p>]]></jobDescriptionCombined>
+    <employmentType>permanent</employmentType>
+    <seniority>experienced</seniority>
+    <schedule>full-time</schedule>
+    <yearsOfExperience>2-4</yearsOfExperience>
+    <createdAt>2026-11-26T13:59:59+00:00</createdAt>
+    <salaryInformation><min>1800000.00</min><max>2400000.00</max><currencyCode>INR</currencyCode><type>yearly</type></salaryInformation>
+    <applyUrl>https://acme.jobs.personio.de/job/501</applyUrl>
+</position>
+<position>
+    <id>502</id>
+    <subcompany>Acme GmbH</subcompany>
+    <office>Munich</office>
+    <name>Account Executive</name>
+    <jobDescriptionCombined><![CDATA[<p>Sell.</p>]]></jobDescriptionCombined>
+    <createdAt>2026-11-20T10:00:00+00:00</createdAt>
+</position>
+</workzag-jobs>`;
+
+export const teamtailorFeed = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:tt="https://teamtailor.com/locations">
+  <channel>
+    <title>Acme</title>
+    <link>https://acme.teamtailor.com/jobs</link>
+    <item>
+      <title>Customer Success Manager</title>
+      <description>&lt;p&gt;Help customers. 3-5 years of experience.&lt;/p&gt;</description>
+      <pubDate>Fri, 04 Dec 2026 22:43:09 +0100</pubDate>
+      <link>https://acme.teamtailor.com/jobs/8845258-customer-success-manager</link>
+      <remoteStatus>hybrid</remoteStatus>
+      <tt:locations><tt:location><tt:name>Pune office</tt:name><tt:city>Pune</tt:city><tt:country>India</tt:country></tt:location></tt:locations>
+      <tt:department>Customer Success</tt:department>
+    </item>
+    <item>
+      <title>Sales Representative</title>
+      <description>&lt;p&gt;Sell.&lt;/p&gt;</description>
+      <pubDate>Thu, 03 Dec 2026 10:00:00 +0100</pubDate>
+      <link>https://acme.teamtailor.com/jobs/8845259-sales-representative</link>
+      <remoteStatus>none</remoteStatus>
+      <tt:locations><tt:location><tt:city>Stockholm</tt:city><tt:country>Sweden</tt:country></tt:location></tt:locations>
+    </item>
+  </channel>
+</rss>`;

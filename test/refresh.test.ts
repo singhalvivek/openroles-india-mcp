@@ -157,3 +157,33 @@ test("discovery: abandoned boards with only old or test postings stay out; reche
   assert.deepEqual(re.dropped, ["greenhouse/stale: newest India job published 2019-03-01"]);
   assert.ok(!http.calls.some((u) => u.includes("ignored")), "a recheck tries no names");
 });
+
+test("refresh, Workday: postings read once in full; ones found older than the window are not read again; a saved job keeps what its posting gave", async () => {
+  const store = await Store.open(":memory:", { now: () => new Date("2026-12-05T00:00:00Z") });
+  const routes: Record<string, unknown> = { [`${F.WD}/jobs`]: F.workdayList };
+  // The first posting is new; the other 20 say "30+ Days Ago" and turn out to be from February.
+  for (let n = 0; n < 21; n++) {
+    const old = n > 0;
+    routes[`${F.WD}/job/Software-Engineer_JR${1000 + n}`] = {
+      ...F.workdayDetail,
+      jobPostingInfo: { ...F.workdayDetail.jobPostingInfo, title: `Software Engineer ${n}`, jobPostingId: `Software-Engineer_JR${1000 + n}`, startDate: old ? "2026-02-01" : "2026-12-04" },
+    };
+  }
+  const http = new FakeHttp(routes);
+  const boards = [{ ats: "workday" as const, slug: "acme/wd5/External", name: "Acme" }];
+  const first = await refresh(store, boards, http);
+  assert.equal(first.descriptions_fetched, 21);
+  assert.equal(first.open_jobs, 1, "the 20 from February are outside the window");
+  const saved = (await store.job("workday:acme/wd5/External:Software-Engineer_JR1000"))!;
+  assert.equal(saved.location, "India, Bengaluru; India, Remote");
+  assert.equal(saved.company, "Acme");
+
+  http.calls = [];
+  const second = await refresh(store, boards, http);
+  assert.equal(second.descriptions_fetched, 0, "neither the saved job nor the 20 too old are read again");
+  assert.ok(!http.calls.some((u) => u.includes("/job/")));
+  assert.equal(second.written, 0, "the saved job keeps its posting's location and date: nothing rewritten");
+  assert.equal(second.open_jobs, 1);
+  assert.equal((await store.job("workday:acme/wd5/External:Software-Engineer_JR1000"))!.published_at, "2026-12-04T00:00:00.000Z");
+  await store.close();
+});

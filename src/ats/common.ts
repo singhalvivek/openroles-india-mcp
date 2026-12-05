@@ -1,3 +1,4 @@
+import { decodeEntities } from "../text.ts";
 import { HttpError, type HttpResult } from "../http.ts";
 
 export const enc = encodeURIComponent;
@@ -76,3 +77,21 @@ export const questionType = (t: unknown): string => {
   const k = String(t ?? "");
   return QUESTION_TYPES[k] ?? (k.toLowerCase() || "text");
 };
+
+/**
+ * A small reader for the plain XML feeds some ATSs publish (Personio, Teamtailor): the text of
+ * each `<name>` element directly or deeply inside xml, CDATA unwrapped and entities decoded. Not a
+ * general parser: these feeds are flat, well-formed and written by machines.
+ */
+export function xmlAll(xml: string, name: string): string[] {
+  const tag = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`<${tag}(?:\\s[^>]*)?(?:/>|>([\\s\\S]*?)</${tag}>)`, "g");
+  return [...xml.matchAll(re)].map((m) => m[1] ?? "");
+}
+/** The first `<name>` element's text, as xmlText reads it; empty when there is none. */
+export const xmlOne = (xml: string, name: string): string => xmlText(xmlAll(xml, name)[0] ?? "");
+/** An element's content as text: CDATA unwrapped, entities decoded (markup inside CDATA is kept). */
+export function xmlText(inner: string): string {
+  const cdata = inner.match(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/);
+  return (cdata ? cdata[1]! : decodeEntities(inner)).trim();
+}

@@ -539,7 +539,7 @@ export function llmsTxt(stats: HomeStats, limits: { perMinute: number; perDay: n
 
 ## What it is
 
-- Sources: the public job boards employers run on Greenhouse, Lever, Ashby, SmartRecruiters, Workable and Recruitee. Job portals and aggregators (Naukri, LinkedIn, Indeed and the like) are not sources, so a job posted only there is not here.
+- Sources: the public job boards employers run on Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Workday, Personio and Teamtailor. Job portals and aggregators (Naukri, LinkedIn, Indeed and the like) are not sources, so a job posted only there is not here.
 - Each job has its title, company, cities, workplace (remote, hybrid or onsite), level, years of experience asked, role, skills, posting date and the employer's link. The website shows the start of each description; the full text is on the employer's page.
 - Pages by city (/jobs/{city}), city and role (/jobs/{city}/{role}), role (/roles/{role}) and company (/companies/{company}).
 

@@ -163,3 +163,92 @@ test("slugsFor guesses board names", () => {
   assert.deepEqual(slugsFor("Infra.Market"), ["inframarket"]);
   assert.deepEqual(slugsFor("Byju's"), ["byjus"]);
 });
+
+test("workday: filtered to India by the site's own facet, every page read; each posting read once in full", async () => {
+  const http = new FakeHttp({
+    [`${F.WD}/jobs`]: F.workdayList,
+    [`${F.WD}/job/Software-Engineer_JR1000`]: F.workdayDetail,
+    "https://nosuch.wd5.myworkdayjobs.com/wday/cxs/nosuch/External/jobs": [422, "<html>"],
+  });
+  const l = await ADAPTERS.workday.list("acme/wd5/External", http);
+  assert.equal(l?.total, 61, "the whole site's total");
+  assert.equal(l?.jobs.length, 21, "both pages of India jobs, though the second states total 0");
+  const first = l!.jobs[0]!;
+  assert.equal(first.id, "workday:acme/wd5/External:Software-Engineer_JR1000");
+  assert.equal(first.url, "https://acme.wd5.myworkdayjobs.com/External/job/Software-Engineer_JR1000");
+  assert.equal(first.description, "", "the list carries no description");
+  assert.ok(first.published_at, "Posted Yesterday is a date");
+  assert.equal(l!.jobs[1]!.published_at, null, "Posted 30+ Days Ago is not");
+
+  const full = await ADAPTERS.workday.complete!(first, http);
+  assert.equal(full.published_at, "2026-12-04T00:00:00.000Z");
+  assert.equal(full.location, "India, Bengaluru; India, Remote", "its India locations only");
+  assert.deepEqual(full.cities, ["Bengaluru"]);
+  assert.equal(full.remote, true);
+  assert.equal(full.experience_min, 3);
+  assert.match(full.description, /^Build agents\./);
+  assert.equal(full.employment_type, "Full time");
+  assert.equal(full.apply_url, "https://acme.wd5.myworkdayjobs.com/External/job/India-Bengaluru/Software-Engineer_JR1000/apply");
+  assert.equal(await ADAPTERS.workday.get("acme/wd5/External", "Gone_JR9", http), null);
+  assert.equal(await ADAPTERS.workday.list("nosuch/wd5/External", http), null, "an unknown tenant answers 422: no board");
+  assert.throws(() => ADAPTERS.workday.boardUrl("acme"), /not a Workday board/);
+});
+
+test("workday: a site whose facets name no Indian place lists no India jobs, without reading further", async () => {
+  const http = new FakeHttp({ [`${F.WD}/jobs`]: { total: 5, jobPostings: [], facets: [{ facetParameter: "locations", values: [{ descriptor: "Berlin", id: "b" }] }] } });
+  const l = await ADAPTERS.workday.list("acme/wd5/External", http);
+  assert.deepEqual([l?.total, l?.jobs.length], [5, 0]);
+  assert.equal(http.calls.length, 1);
+});
+
+test("personio: India offices only, experience band, salary and the combined description", async () => {
+  const http = new FakeHttp({ "https://acme.jobs.personio.de/xml?language=en": F.personioFeed });
+  const l = await ADAPTERS.personio.list("acme", http);
+  assert.deepEqual([l?.company, l?.total, l?.jobs.length], ["Acme GmbH", 2, 1]);
+  const j = l!.jobs[0]!;
+  assert.equal(j.id, "personio:acme:501");
+  assert.equal(j.location, "Bengaluru");
+  assert.deepEqual(j.cities, ["Bengaluru"]);
+  assert.deepEqual([j.experience_min, j.experience_max], [2, 4]);
+  assert.equal(j.salary, "INR 18,00,000–24,00,000 yearly");
+  assert.match(j.description, /Build pipelines & dashboards\./);
+  assert.equal(j.published_at, "2026-11-26T13:59:59.000Z");
+  assert.equal((await ADAPTERS.personio.get("acme", "501", http))?.title, "Data Engineer");
+  assert.equal(await ADAPTERS.personio.list("missing", http), null);
+});
+
+test("teamtailor: India locations by country, remote status, date from the feed", async () => {
+  const http = new FakeHttp({ "https://acme.teamtailor.com/jobs.rss": F.teamtailorFeed });
+  const l = await ADAPTERS.teamtailor.list("acme", http);
+  assert.deepEqual([l?.company, l?.total, l?.jobs.length], ["Acme", 2, 1]);
+  const j = l!.jobs[0]!;
+  assert.equal(j.id, "teamtailor:acme:8845258");
+  assert.deepEqual(j.cities, ["Pune"]);
+  assert.equal(j.workplace, "hybrid");
+  assert.equal(j.department, "Customer Success");
+  assert.equal(j.experience_min, 3);
+  assert.equal(j.published_at, "2026-12-04T21:43:09.000Z");
+  assert.match(j.description, /^Help customers\./);
+  assert.equal((await ADAPTERS.teamtailor.get("acme", "8845258", http))?.title, "Customer Success Manager");
+  assert.equal(await ADAPTERS.teamtailor.get("acme", "8845259", http), null, "not in India");
+});
+
+test("careers links for Workday, Personio and Teamtailor", () => {
+  assert.deepEqual(jobFromUrl("https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/India-Bengaluru/Safety-Assessor_JR2029176"), {
+    ats: "workday",
+    slug: "nvidia/wd5/NVIDIAExternalCareerSite",
+    jobId: "Safety-Assessor_JR2029176",
+  });
+  assert.deepEqual(jobFromUrl("https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite/job/Safety-Assessor_JR2029176/apply"), {
+    ats: "workday",
+    slug: "nvidia/wd5/NVIDIAExternalCareerSite",
+    jobId: "Safety-Assessor_JR2029176",
+  });
+  assert.deepEqual(parseJobId("workday:nvidia/wd5/NVIDIAExternalCareerSite:Safety-Assessor_JR2029176"), {
+    ats: "workday",
+    slug: "nvidia/wd5/NVIDIAExternalCareerSite",
+    jobId: "Safety-Assessor_JR2029176",
+  });
+  assert.deepEqual(jobFromUrl("https://acme.jobs.personio.com/job/501?display=en"), { ats: "personio", slug: "acme", jobId: "501" });
+  assert.deepEqual(jobFromUrl("https://acme.teamtailor.com/jobs/8845258-customer-success-manager"), { ats: "teamtailor", slug: "acme", jobId: "8845258" });
+});

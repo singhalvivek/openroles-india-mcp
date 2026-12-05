@@ -6,7 +6,8 @@ import { companyName, junkTitle } from "./text.ts";
 import type { AtsId } from "./types.ts";
 
 /** Where a name is guessed. Lever's EU instance is reached only through seed boards. */
-export const GUESS_ATS: AtsId[] = ["greenhouse", "lever", "ashby", "smartrecruiters", "workable", "recruitee"];
+/** Workday is not guessed: a board needs its data centre and site name too, found by harvesting links. */
+export const GUESS_ATS: AtsId[] = ["greenhouse", "lever", "ashby", "smartrecruiters", "workable", "recruitee", "personio", "teamtailor"];
 
 /**
  * A board joins the list only with a job in India published in the last year. Abandoned

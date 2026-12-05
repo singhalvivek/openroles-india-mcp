@@ -228,6 +228,7 @@ export function searchArgs(q: URLSearchParams): Record<string, unknown> {
     level: one("level"),
     skills: many("skills"),
     remote: yes("remote"),
+    walk_in: yes("walk_in"),
     employment_type: s("type"),
     company: s("company"),
     posted_within_days: n("days"),

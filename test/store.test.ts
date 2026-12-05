@@ -312,3 +312,46 @@ test("min_experience_years: jobs below the floor are partial, after the close on
   assert.ok(floor.jobs[1]!.why.some((w) => /^below 2 years: entry 0–1 years/.test(w)), floor.jobs[1]!.why.join(" | "));
   await s.close();
 });
+
+const WALK_INS = [
+  job({ id: "greenhouse:acme:1", title: "Walk-in Drive - Process Associate - 30th November", published_at: "2026-11-20T00:00:00.000Z" }),
+  job({ id: "greenhouse:acme:2", title: "Customer Support", description: "Walk-in interview on 2nd December 2026. Venue: Pune office.", published_at: "2026-11-21T00:00:00.000Z" }),
+  job({ id: "greenhouse:acme:3", title: "Backend Engineer" }),
+];
+
+test("walk-in drives: labelled with their days; the filter keeps drives still ahead; a passed one says so", async () => {
+  const s = await Store.open(":memory:", { now: clock("2026-12-01T06:00:00Z") });
+  await s.syncBoard(board, WALK_INS, 3, T1);
+  const all = await s.search({});
+  const byId = new Map(all.jobs.map((j) => [j.id, j.walk_in]));
+  assert.deepEqual(byId.get("greenhouse:acme:1"), { dates: ["2026-11-30"], passed: true }, "30 November is behind us on 1 December");
+  assert.deepEqual(byId.get("greenhouse:acme:2"), { dates: ["2026-12-02"], passed: false });
+  assert.equal(byId.get("greenhouse:acme:3"), null);
+  assert.deepEqual(ids(await s.search({ walk_in: true })), ["greenhouse:acme:2"]);
+  assert.deepEqual(ids(await s.search({ walk_in: false })), ["greenhouse:acme:3"]);
+  assert.deepEqual((await s.job("greenhouse:acme:2"))!.walk_in, { dates: ["2026-12-02"], passed: false }, "get_job says so too");
+  await s.close();
+});
+
+test("a public server opened before a refresh adds the walk-in columns reads them as absent, without failing", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "pglite-"));
+  try {
+    const owner = await Store.open(dir, { now: clock("2026-12-01T06:00:00Z") });
+    await owner.syncBoard(board, WALK_INS, 3, T1);
+    await owner.db.query(`alter table jobs drop column walk_in, drop column walk_in_dates`);
+    await owner.close();
+    const reader = await Store.open(dir, { migrate: false, now: clock("2026-12-01T06:00:00Z") });
+    assert.equal(reader.walkIn, false);
+    const r = await reader.search({});
+    assert.equal(r.total, 3);
+    assert.ok(r.jobs.every((j) => j.walk_in === null));
+    assert.equal((await reader.search({ walk_in: true })).total, 0);
+    assert.equal((await reader.since("2026-01-01T00:00:00Z", {})).new.count, 3);
+    await reader.close();
+    const migrated = await Store.open(dir, { now: clock("2026-12-01T06:00:00Z") });
+    assert.equal(migrated.walkIn, true, "the next refresh adds them");
+    await migrated.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

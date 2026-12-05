@@ -115,14 +115,22 @@ async function readBoards(store: Store, boards: Board[], http: Http, opts: Optio
       // A job with no posting date counts as first seen now; the store checks it against when it was.
       let jobs: Job[] = listing.jobs.filter((j) => !junkTitle(j.title) && inWindow(j.published_at, started.toISOString(), started));
       if (adapter.complete) {
-        // Fetched once: the saved description and the full links read with it are kept.
+        // Fetched once: the saved description and the full links read with it are kept. A job read
+        // before and found older than the window (its list gave no date) is not read again.
         const saved = await store.savedJobs(b);
+        const old = await store.tooOld(b);
+        jobs = jobs.filter((j) => !old.has(j.id));
         jobs = await mapLimit(jobs, 3, async (j) => {
           const prev = saved.get(j.id);
-          if (prev?.description) return { ...j, description: prev.description, url: prev.url, apply_url: prev.apply_url };
+          if (prev?.description) return adapter.thinList ? { ...j, ...prev } : { ...j, description: prev.description, url: prev.url, apply_url: prev.apply_url };
           stats.descriptions_fetched++;
           return adapter.complete!(j, http).catch(() => j);
         });
+        const tooOld = jobs.filter((j) => j.published_at && !inWindow(j.published_at, started.toISOString(), started));
+        if (tooOld.length) {
+          await store.noteTooOld(b, tooOld, started);
+          jobs = jobs.filter((j) => !tooOld.includes(j));
+        }
       }
       // The list's name, not the board's own: it is the one a person curated ("Careers at KKR" → "KKR").
       // Set after completing, which reads each job afresh with the board's name in it.

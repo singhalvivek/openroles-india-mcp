@@ -389,6 +389,7 @@ test("JobPosting: the preview, never the full description; employment type, remo
     url: "https://jobs.lever.co/x/1",
     apply_url: "https://jobs.lever.co/x/1/apply",
     snippet: "",
+    walk_in: null,
   };
   const several = jobPostingJsonLd(base) as Record<string, any>;
   assert.deepEqual(
@@ -415,7 +416,7 @@ test("llms.txt: the site, the MCP endpoint, tools, freshness, limits and links",
     assert.match(txt, /^# OpenRoles India\n\n> \S/);
     assert.ok(txt.includes("Endpoint: https://openroles-india.vercel.app/mcp"));
     assert.ok(txt.includes("Streamable HTTP. No API key"));
-    assert.ok(txt.includes("Greenhouse, Lever, Ashby, SmartRecruiters, Workable and Recruitee"));
+    assert.ok(txt.includes("Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Workday, Personio and Teamtailor"));
     assert.ok(txt.includes("10 tool calls a minute and 400 a day per caller"));
     assert.ok(txt.includes("every 2 hours"));
     assert.ok(txt.includes(`Last refresh: ${REFRESHED}`));
