@@ -2,8 +2,10 @@ import { ATS_IDS, type Adapter, type AtsId } from "../types.ts";
 import { ashby } from "./ashby.ts";
 import { greenhouse } from "./greenhouse.ts";
 import { lever } from "./lever.ts";
+import { personio } from "./personio.ts";
 import { recruitee } from "./recruitee.ts";
 import { smartrecruiters } from "./smartrecruiters.ts";
+import { teamtailor } from "./teamtailor.ts";
 import { workable } from "./workable.ts";
 
 export const ADAPTERS: Record<AtsId, Adapter> = {
@@ -14,6 +16,8 @@ export const ADAPTERS: Record<AtsId, Adapter> = {
   smartrecruiters,
   workable,
   recruitee,
+  personio,
+  teamtailor,
 };
 
 export interface JobRef {
@@ -41,6 +45,8 @@ const URLS: [AtsId, RegExp][] = [
   ["smartrecruiters", /^https?:\/\/(?:jobs|careers)\.smartrecruiters\.com\/([^/?#]+)\/(\d+)/i],
   ["workable", /^https?:\/\/apply\.workable\.com\/([^/?#]+)\/j\/([0-9A-Z]+)/i],
   ["recruitee", /^https?:\/\/([a-z0-9-]+)\.recruitee\.com\/o\/([^/?#]+)/i],
+  ["personio", /^https?:\/\/([a-z0-9-]+)\.jobs\.personio\.(?:de|com)\/job\/(\d+)/i],
+  ["teamtailor", /^https?:\/\/([a-z0-9-]+)\.teamtailor\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?jobs\/(\d+)/i],
 ];
 
 /** A careers link from a supported ATS → the job it names, or null. */

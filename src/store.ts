@@ -17,7 +17,7 @@ import {
   type IsBoiler,
   type Level,
 } from "./extract.ts";
-import { cityCondition, experienceText, isoOf, MAX_TERMS, placeFilters, search, summary, SUMMARY_COLUMNS, terms, type JobSummary, type SearchFilter, type SearchResult } from "./search.ts";
+import { cityCondition, experienceText, isoOf, MAX_TERMS, placeFilters, search, summary, summaryColumns, terms, type JobSummary, type SearchFilter, type SearchResult } from "./search.ts";
 import { DEFAULT_SETTINGS } from "./settings.ts";
 import type { AtsId, Board, Job, Workplace } from "./types.ts";
 
@@ -85,6 +85,9 @@ create table if not exists runs (
 -- A job's row is rewritten only when what it is built from changes (its fingerprint), and an open
 -- job's last sighting is its board's last successful read.
 alter table jobs add column if not exists fingerprint text;
+-- Walk-in drives (src/walkin.ts): the label, and the drive's days the posting names.
+alter table jobs add column if not exists walk_in boolean not null default false;
+alter table jobs add column if not exists walk_in_dates date[] not null default '{}';
 alter table companies add column if not exists read_at timestamptz;
 -- The public site's settings (maintenance, rate limits, blocked callers; src/settings.ts), changed
 -- by \`npm run admin\` and read by the public server once a minute.
@@ -115,8 +118,10 @@ const COLUMNS = [
   "level", "level_source", "exp_min", "exp_max", "exp_source", "roles", "related_roles", "tech", "role_source",
   "skills", "skills_required", "skills_nice", "skills_text", "has_headings",
   "published_at", "first_seen", "last_seen", "url", "apply_url",
-  "description", "own_text", "requirements", "preview", "fold_key", "rules_version", "fingerprint",
+  "description", "own_text", "requirements", "preview", "fold_key", "rules_version", "fingerprint", "walk_in", "walk_in_dates",
 ] as const;
+/** Today's date in India (UTC + 5:30, no daylight saving), YYYY-MM-DD. */
+const indiaToday = (now: Date) => new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 10);
 const KEEP_ON_UPDATE = new Set(["id", "ats", "slug", "first_seen"]);
 const UPSERT_SET = [...COLUMNS.filter((c) => !KEEP_ON_UPDATE.has(c)).map((c) => `${c} = excluded.${c}`), "closed_at = null"].join(", ");
 /** Rows per insert: 41 columns each, well under Postgres' 65,535 parameters. */
@@ -172,6 +177,8 @@ export interface JobView {
   text: string;
   /** Paragraphs the company repeats across its postings ("About us", benefits, notices). */
   company_text: string;
+  /** A walk-in drive: the days it names, and whether the last is behind us (India time). Null for any other job. */
+  walk_in: { dates: string[]; passed: boolean } | null;
 }
 
 export interface CompanySummary {
@@ -226,6 +233,12 @@ export class Store {
     readonly db: Db,
     /** The clock every default "now" comes from; tests and the eval fix it. */
     readonly now: () => Date,
+    /**
+     * Whether the jobs table has the walk-in columns yet. The public server reads without
+     * migrating, so between a release that adds them and the next refresh (which adds them) it
+     * reads them as absent instead of failing.
+     */
+    readonly walkIn = true,
   ) {}
 
   /**
@@ -259,7 +272,10 @@ export class Store {
       await db.close();
       throw e;
     }
-    return new Store(db, opts.now ?? (() => new Date()));
+    const [w] = await db.query(
+      `select exists (select from information_schema.columns where table_schema = 'public' and table_name = 'jobs' and column_name = 'walk_in_dates') as yes`,
+    );
+    return new Store(db, opts.now ?? (() => new Date()), w?.yes === true);
   }
 
   // ---------- boilerplate ----------
@@ -346,6 +362,8 @@ export class Store {
       fold_key: x.fold_key,
       rules_version: x.rules_version,
       fingerprint: print,
+      walk_in: x.walk_in,
+      walk_in_dates: x.walk_in_dates,
     };
     return COLUMNS.map((c) => v[c] ?? null);
   }
@@ -519,11 +537,12 @@ export class Store {
       apply_url: j.apply_url,
       text: split.text,
       company_text: split.company_text,
+      walk_in: x.walk_in ? { dates: x.walk_in_dates, passed: x.walk_in_dates.length > 0 && x.walk_in_dates.at(-1)! < indiaToday(this.now()) } : null,
     };
   }
 
   search(f: SearchFilter): Promise<SearchResult> {
-    return search(this.db, f, this.now());
+    return search(this.db, f, this.now(), { walkIn: this.walkIn });
   }
 
   /** Is any job open? A cheap check (one indexed row) before answering from the index. */
@@ -544,7 +563,7 @@ export class Store {
     const run = async (extra: string, order: string) => {
       const cond = [...where, extra].join(" and ");
       const [c] = await this.db.query(`select count(*) as n from jobs where ${cond}`, params);
-      const rows = await this.db.query(`select ${SUMMARY_COLUMNS} from jobs where ${cond} order by ${order} desc, id limit ${int(limit, 50)}`, params);
+      const rows = await this.db.query(`select ${summaryColumns(this.walkIn, this.now())} from jobs where ${cond} order by ${order} desc, id limit ${int(limit, 50)}`, params);
       return { count: Number(c?.n ?? 0), jobs: rows.map(summary) };
     };
     return {

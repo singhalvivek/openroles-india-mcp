@@ -32,6 +32,8 @@ export interface SearchFilter {
   /** One city or several (a job in any of them); none: all of India. */
   city?: string | string[];
   remote?: boolean;
+  /** true: walk-in drives whose days are ahead or not stated; false: no walk-in drives. */
+  walk_in?: boolean;
   company?: string;
   ats?: AtsId;
   /** 30 by default. */
@@ -65,6 +67,12 @@ export interface JobSummary {
   apply_url: string;
   /** The start of the job's own text, without the company's boilerplate. */
   snippet: string;
+  /**
+   * A walk-in drive (come to the office on given days, no application first): the days the
+   * posting names (YYYY-MM-DD; empty when it names none), and whether the last of them is behind
+   * us (India time) while the board still lists the job. Null for any other job.
+   */
+  walk_in: { dates: string[]; passed: boolean } | null;
 }
 
 export interface SearchHit extends JobSummary {
@@ -106,9 +114,28 @@ const at = (d: Date) => `'${d.toISOString()}'::timestamptz`;
 export const isoOf = (v: unknown): string | null => (v == null ? null : v instanceof Date ? v.toISOString() : String(v));
 export const experienceText = (min: unknown, max: unknown) => (min == null ? null : max != null ? `${min}–${max} years` : `${min}+ years`);
 
-/** The columns a summary needs, as selected from jobs. */
-export const SUMMARY_COLUMNS =
+const BASE_COLUMNS =
   "id, title, company, location, cities, workplace, employment_type, level, exp_min, exp_max, roles, salary, published_at, first_seen, closed_at, url, apply_url, preview";
+/** Today in India, as an SQL date. */
+const todayIn = (now: Date) => `(${at(now)} at time zone 'Asia/Kolkata')::date`;
+/** A walk-in drive whose last named day is behind us. */
+const drivePassed = (now: Date) => `(cardinality(walk_in_dates) > 0 and walk_in_dates[cardinality(walk_in_dates)] < ${todayIn(now)})`;
+
+/**
+ * The columns a summary needs, as selected from jobs. walkIn: whether the table has the walk-in
+ * columns yet (Store.walkIn); without them every job reads as no walk-in.
+ */
+export function summaryColumns(walkIn: boolean, now: Date): string {
+  return walkIn
+    ? `${BASE_COLUMNS}, walk_in, walk_in_dates::text[] as walk_in_dates, ${drivePassed(now)} as walk_in_passed`
+    : `${BASE_COLUMNS}, false as walk_in, '{}'::text[] as walk_in_dates, false as walk_in_passed`;
+}
+
+/** The walk_in filter: true, drives whose days are ahead or not stated; false, every other job. */
+export function walkInFilter(want: boolean, walkIn: boolean, now: Date): string {
+  if (!walkIn) return want ? "false" : "true";
+  return want ? `(walk_in and not ${drivePassed(now)})` : "not walk_in";
+}
 
 export function summary(r: Row): JobSummary {
   return {
@@ -129,6 +156,7 @@ export function summary(r: Row): JobSummary {
     url: String(r.url),
     apply_url: String(r.apply_url),
     snippet: String(r.preview ?? ""),
+    walk_in: r.walk_in === true ? { dates: (r.walk_in_dates as string[]) ?? [], passed: r.walk_in_passed === true } : null,
   };
 }
 
@@ -165,7 +193,8 @@ export function placeFilters(f: Pick<SearchFilter, "city" | "remote" | "company"
   return { where, cityFilter, cityParam };
 }
 
-export async function search(db: Db, f: SearchFilter, now: Date): Promise<SearchResult> {
+export async function search(db: Db, f: SearchFilter, now: Date, opts: { walkIn?: boolean } = {}): Promise<SearchResult> {
+  const walkIn = opts.walkIn ?? true;
   const params: unknown[] = [];
   const p = (v: unknown) => (params.push(v), `$${params.length}`);
   const notes: string[] = [];
@@ -176,6 +205,7 @@ export async function search(db: Db, f: SearchFilter, now: Date): Promise<Search
   const place = placeFilters(f, p);
   where.push(...place.where);
   if (f.employment_type) where.push(`employment_type = ${p(f.employment_type)}::text`);
+  if (f.walk_in != null) where.push(walkInFilter(f.walk_in, walkIn, now));
   const parts: [score: string, strong: string, why: string][] = [];
 
   // Level: the title's level, and stated years that fit it (an "Associate" asking for 3+ years is
@@ -354,7 +384,7 @@ export async function search(db: Db, f: SearchFilter, now: Date): Promise<Search
   const cond = where.join(" and ");
 
   const rows = await read(
-    `select ${SUMMARY_COLUMNS}, fold_key, (${strong}) as strong, ${why} as why from ${from} where ${cond} order by ${order} limit 400`,
+    `select ${summaryColumns(walkIn, now)}, fold_key, (${strong}) as strong, ${why} as why from ${from} where ${cond} order by ${order} limit 400`,
     params,
   );
   const [count] = await read(`select count(*) as n from ${filtered} where ${cond}`, params);

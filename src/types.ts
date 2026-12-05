@@ -1,7 +1,7 @@
 import type { Http } from "./http.ts";
 
 /** The applicant tracking systems read. Each publishes its job boards through a public API. */
-export const ATS_IDS = ["greenhouse", "lever", "lever-eu", "ashby", "smartrecruiters", "workable", "recruitee"] as const;
+export const ATS_IDS = ["greenhouse", "lever", "lever-eu", "ashby", "smartrecruiters", "workable", "recruitee", "personio", "teamtailor"] as const;
 export type AtsId = (typeof ATS_IDS)[number];
 
 /** One employer's board on one ATS. */

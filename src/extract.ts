@@ -12,8 +12,9 @@
  */
 import { experienceFrom } from "./text.ts";
 import type { Job, Workplace } from "./types.ts";
+import { walkIn } from "./walkin.ts";
 
-export const RULES_VERSION = 1;
+export const RULES_VERSION = 2;
 
 // ---------- the job's own text ----------
 
@@ -620,6 +621,9 @@ export interface Extracted {
   employment_type: string | null;
   fold_key: string;
   rules_version: number;
+  /** A walk-in drive, and the days it names (src/walkin.ts). */
+  walk_in: boolean;
+  walk_in_dates: string[];
 }
 
 /** The board a job belongs to, as boilerplate is kept: "greenhouse/acme". */
@@ -658,5 +662,6 @@ export function extract(job: Job, isBoiler: IsBoiler): Extracted {
     employment_type: employmentType(job.employment_type, title, exp),
     fold_key: foldKey(job.company, job.title),
     rules_version: RULES_VERSION,
+    ...walkIn(job.title, own, job.published_at),
   };
 }

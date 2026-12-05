@@ -137,7 +137,7 @@ export default function ConnectPage() {
                 <code>search_jobs</code>
               </dt>
               <dd>
-                Jobs by role, skills, level, years of experience, employment type, city, remote, company and words. Several cities go in one search, old names such as Bangalore work, and with no city it covers all of India.
+                Jobs by role, skills, level, years of experience, employment type, city, remote, company and words. Several cities go in one search, old names such as Bangalore work, and with no city it covers all of India. Walk-in drives are labelled with their days, and can be searched for on their own.
                 Every result is a strong or a partial match, with the reason.
               </dd>
               <dt>

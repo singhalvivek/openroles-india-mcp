@@ -110,6 +110,12 @@ export const SEARCH_INPUT = {
   employment_type: z.enum(EMPLOYMENT_TYPES).optional().describe("From the title and the board's field."),
   city: CITY.describe(`${CITY_HELP} Leave it out to search all of India.`),
   remote: z.boolean().optional().describe("true: only remote jobs; false: only jobs that are not remote. From the board's workplace field, else the title and location."),
+  walk_in: z
+    .boolean()
+    .optional()
+    .describe(
+      "true: only walk-in drives (go to the office on the stated days, no application first) whose days are still ahead or not stated; false: no walk-in drives. Every result says walk_in: its days, and passed when the last one is behind us.",
+    ),
   company: z.string().max(100).optional().describe("Part of the employer's name."),
   ats: z.enum(ATS_IDS).optional().describe("Only jobs from one applicant tracking system."),
   posted_within_days: z
@@ -254,7 +260,7 @@ const getApplicationForm = ({ store, http }: Deps) =>
     name: "get_application_form",
     title: "Read an application form",
     description:
-      "The questions a job's application form asks, read live: label, required or not, type, options. Flags the ones that can rule a candidate out or need a decision (residency, work authorization, language, compensation, notice period, declarations, background checks, recorded interviews). Greenhouse, Lever, Ashby and Recruitee publish their forms; SmartRecruiters and Workable do not.",
+      "The questions a job's application form asks, read live: label, required or not, type, options. Flags the ones that can rule a candidate out or need a decision (residency, work authorization, language, compensation, notice period, declarations, background checks, recorded interviews). Greenhouse, Lever, Ashby and Recruitee publish their forms; SmartRecruiters, Workable, Personio and Teamtailor do not.",
     inputSchema: {
       id: z.string().max(300).optional().describe("A job id from search_jobs."),
       url: z.string().max(500).optional().describe("Or a careers link from a supported ATS."),

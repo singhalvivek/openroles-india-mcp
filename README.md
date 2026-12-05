@@ -5,7 +5,7 @@ Every job links to the employer's real application form, carries the date the em
 published it, and, for most boards, the questions its application form will ask.
 
 Sources are the applicant tracking systems that publish their job boards through public APIs:
-**Greenhouse, Lever (US and EU), Ashby, SmartRecruiters, Workable and Recruitee.** Job boards
+**Greenhouse, Lever (US and EU), Ashby, SmartRecruiters, Workable, Recruitee, Personio and Teamtailor.** Job boards
 whose terms forbid automated reading (Naukri, LinkedIn, Indeed, Apna, Instahyre, foundit, Cutshort)
 are deliberately not sources, so a job posted only there is not here.
 
@@ -31,8 +31,8 @@ has every tool, including the ones that read an employer's site live. **The publ
 
 | Tool | What it returns | Public endpoint |
 |---|---|---|
-| `search_jobs` | India jobs by role, skills, level, years of experience (`max_experience_years`, and `min_experience_years` for a person who rules out jobs below them), employment type, city, remote, company, ATS, days since posting (30 by default), and words weighted by where they appear (title > skills > requirements > rest; company boilerplate is not searched). City takes one city or a list (jobs in any of them), and old names work (Bangalore, Gurgaon); with no city it searches all of India. Each result is a **strong** or **partial** match with why (words are strong when one is in the title or the job asks for every one: title, required skills or requirements); repeats of one opening come back once with all their cities; a thin city search says where else the same search matches. | yes |
-| `get_job` | One job in full, by id or by careers link, or up to 10 jobs in one call (`ids`): the job's own text apart from the company's boilerplate, with its level, experience, roles and required / nice-to-have skills. On your own server a link to a job not yet indexed is read live, and `check_live: true` re-reads the board to confirm the job is still open. | index only: no `check_live`, no links outside the index |
+| `search_jobs` | India jobs by role, skills, level, years of experience (`max_experience_years`, and `min_experience_years` for a person who rules out jobs below them), employment type, city, remote, company, ATS, days since posting (30 by default), and words weighted by where they appear (title > skills > requirements > rest; company boilerplate is not searched). City takes one city or a list (jobs in any of them), and old names work (Bangalore, Gurgaon); with no city it searches all of India. `walk_in: true` finds walk-in drives whose days are still ahead. Each result is a **strong** or **partial** match with why (words are strong when one is in the title or the job asks for every one: title, required skills or requirements); repeats of one opening come back once with all their cities; a thin city search says where else the same search matches. | yes |
+| `get_job` | One job in full, by id or by careers link, or up to 10 jobs in one call (`ids`), with its walk-in drive days when it is one: the job's own text apart from the company's boilerplate, with its level, experience, roles and required / nice-to-have skills. On your own server a link to a job not yet indexed is read live, and `check_live: true` re-reads the board to confirm the job is still open. | index only: no `check_live`, no links outside the index |
 | `get_application_form` | The form's questions (label, required, type, options), with flags for the ones that can rule a candidate out: residency, work authorization, language, CTC, notice period, declarations, background checks, recorded interviews. Greenhouse, Lever, Ashby, Recruitee. Read live. | no |
 | `new_jobs_since` | Jobs first seen, and jobs closed, since a date: for alerts and digests. Narrow it by words, city (one or a list), company or remote. | yes |
 | `find_company` | Which ATS an employer uses, its board name and India job count. Looks in the index; on your own server it then tries the name live on every ATS. | index only |
@@ -182,16 +182,33 @@ should name its own address.
 | SmartRecruiters | public postings API, filtered to India on its side | one call per job, fetched once | not published | any company id answers 200, so discovery requires at least one job |
 | Workable | account widget (one call, with descriptions) | in the list | not published | |
 | Recruitee | public offers API | in the list | in the list (standard fields and open questions) | each board is its own subdomain |
+| Personio | public XML feed (`<board>.jobs.personio.de/xml`) | in the list | not published | offices are names only, no country: India where an office names an Indian city |
+| Teamtailor | public RSS feed (`<board>.teamtailor.com/jobs.rss`) | in the list | not published | locations come with their country |
 
 **Before charging anyone:** read each ATS's API terms. These endpoints are public and widely used
 by aggregators, but "public" is not the same as "licensed for resale", and Ashby's form endpoint is
 an internal one its pages use.
 
+## Walk-in drives
+
+A posting that asks people to come to an office on given days ("Walk-in Drive - 21st October",
+"Interview mode: Walk-in") is labelled `walk_in`, with the days it names (`src/walkin.ts`):
+read from the title and the job's own text, "walk-in freezer" and the like left out, a date
+without a year taking the posting's. Search results and `get_job` say `passed` once the last day is
+behind us (India time): boards often keep a drive listed after it is over. The posting itself is
+shown as published.
+
 ## Not done yet
 
 - **Indian ATSs.** Keka, Zoho Recruit and Darwinbox are widely used in India, but their careers
   pages are JavaScript shells with no public job API found so far (checked 2026-11-23).
-- **Personio and Teamtailor** answer publicly (XML and RSS) and would be the next two adapters.
+- **Workday** (2026-12-05): an adapter is written and tested on the `workday-adapter` branch, but
+  Workday's Cloudflare front answers the refresh's requests with HTTP 429 even at a polite pace
+  and with an honest user agent. Getting past that would be evading bot protection, so Workday is
+  not a source until Workday allows automated reads.
+- **SuccessFactors**: no common public feed; each employer's career site is its own, and finding
+  its India jobs means reading every job page. It needs a general reader for career sites that
+  publish schema.org `JobPosting` data, and a list of such sites.
 - **Packaging and billing**: an Apify listing (or another marketplace), pricing, and per-customer keys.
 - **The company list is only as wide as the seed.** Sources for more names: funding databases,
   startup lists, and every careers link customers pass to `get_job`.
@@ -203,6 +220,7 @@ src/ats/        one adapter per ATS: list a board, get a job, read its form
 src/india.ts    is a location in India, and which cities (canonical names)
 src/text.ts     HTML to text, dates, experience years, salary formatting
 src/extract.ts  the rules: own text vs boilerplate, requirements, experience, level, roles, skills, workplace
+src/walkin.ts   walk-in drives and the days they name
 src/db.ts       one Postgres connection: node-postgres for a server, PGlite otherwise
 src/store.ts    the index in Postgres: writing boards, jobs, companies, runs
 src/search.ts   search: filters, weighted words, strong / partial with why, repeats folded

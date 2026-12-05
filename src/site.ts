@@ -539,7 +539,7 @@ export function llmsTxt(stats: HomeStats, limits: { perMinute: number; perDay: n
 
 ## What it is
 
-- Sources: the public job boards employers run on Greenhouse, Lever, Ashby, SmartRecruiters, Workable and Recruitee. Job portals and aggregators (Naukri, LinkedIn, Indeed and the like) are not sources, so a job posted only there is not here.
+- Sources: the public job boards employers run on Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio and Teamtailor. Job portals and aggregators (Naukri, LinkedIn, Indeed and the like) are not sources, so a job posted only there is not here.
 - Each job has its title, company, cities, workplace (remote, hybrid or onsite), level, years of experience asked, role, skills, posting date and the employer's link. The website shows the start of each description; the full text is on the employer's page.
 - Pages by city (/jobs/{city}), city and role (/jobs/{city}/{role}), role (/roles/{role}) and company (/companies/{company}).
 
@@ -551,7 +551,7 @@ export function llmsTxt(stats: HomeStats, limits: { perMinute: number; perDay: n
 
 ## Tools
 
-- search_jobs: search by role, skills, level, years of experience, city, remote, employment type, company or words. City takes one city or a list; with none it covers all of India. Each result is a strong or a partial match, with why; repeats of one opening come back once.
+- search_jobs: search by role, skills, level, years of experience, city, remote, employment type, company or words. City takes one city or a list; with none it covers all of India. walk_in: true finds walk-in drives whose days are still ahead. Each result is a strong or a partial match, with why; repeats of one opening come back once.
 - get_job: one job from the index in full, with its apply link; or up to 10 jobs in one call.
 - list_companies: employers with open jobs in India, most first.
 - find_company: whether an employer's board is in the index, and on which system.

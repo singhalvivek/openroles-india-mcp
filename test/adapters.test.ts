@@ -163,3 +163,40 @@ test("slugsFor guesses board names", () => {
   assert.deepEqual(slugsFor("Infra.Market"), ["inframarket"]);
   assert.deepEqual(slugsFor("Byju's"), ["byjus"]);
 });
+
+test("personio: India offices only, experience band, salary and the combined description", async () => {
+  const http = new FakeHttp({ "https://acme.jobs.personio.de/xml?language=en": F.personioFeed });
+  const l = await ADAPTERS.personio.list("acme", http);
+  assert.deepEqual([l?.company, l?.total, l?.jobs.length], ["Acme GmbH", 2, 1]);
+  const j = l!.jobs[0]!;
+  assert.equal(j.id, "personio:acme:501");
+  assert.equal(j.location, "Bengaluru");
+  assert.deepEqual(j.cities, ["Bengaluru"]);
+  assert.deepEqual([j.experience_min, j.experience_max], [2, 4]);
+  assert.equal(j.salary, "INR 18,00,000–24,00,000 yearly");
+  assert.match(j.description, /Build pipelines & dashboards\./);
+  assert.equal(j.published_at, "2026-11-26T13:59:59.000Z");
+  assert.equal((await ADAPTERS.personio.get("acme", "501", http))?.title, "Data Engineer");
+  assert.equal(await ADAPTERS.personio.list("missing", http), null);
+});
+
+test("teamtailor: India locations by country, remote status, date from the feed", async () => {
+  const http = new FakeHttp({ "https://acme.teamtailor.com/jobs.rss": F.teamtailorFeed });
+  const l = await ADAPTERS.teamtailor.list("acme", http);
+  assert.deepEqual([l?.company, l?.total, l?.jobs.length], ["Acme", 2, 1]);
+  const j = l!.jobs[0]!;
+  assert.equal(j.id, "teamtailor:acme:8845258");
+  assert.deepEqual(j.cities, ["Pune"]);
+  assert.equal(j.workplace, "hybrid");
+  assert.equal(j.department, "Customer Success");
+  assert.equal(j.experience_min, 3);
+  assert.equal(j.published_at, "2026-12-04T21:43:09.000Z");
+  assert.match(j.description, /^Help customers\./);
+  assert.equal((await ADAPTERS.teamtailor.get("acme", "8845258", http))?.title, "Customer Success Manager");
+  assert.equal(await ADAPTERS.teamtailor.get("acme", "8845259", http), null, "not in India");
+});
+
+test("careers links for Personio and Teamtailor", () => {
+  assert.deepEqual(jobFromUrl("https://acme.jobs.personio.com/job/501?display=en"), { ats: "personio", slug: "acme", jobId: "501" });
+  assert.deepEqual(jobFromUrl("https://acme.teamtailor.com/jobs/8845258-customer-success-manager"), { ats: "teamtailor", slug: "acme", jobId: "8845258" });
+});
