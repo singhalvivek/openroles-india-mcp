@@ -98,6 +98,15 @@ export const SEARCH_INPUT = {
     .describe(
       "The person's years of experience. A job whose stated minimum is within it is a strong match, one year over a partial one; a job stating none is judged by its level. Internships are left out from 1 year up.",
     ),
+  min_experience_years: z
+    .number()
+    .int()
+    .min(0)
+    .max(30)
+    .optional()
+    .describe(
+      "Only when the person rules out jobs below them (\"2+ years, no fresher roles\"): entry-level jobs, internships and jobs asking at most fewer years become partial matches, listed after the close ones. Leave it out for \"up to N years\", which welcomes entry-level jobs.",
+    ),
   employment_type: z.enum(EMPLOYMENT_TYPES).optional().describe("From the title and the board's field."),
   city: CITY.describe(`${CITY_HELP} Leave it out to search all of India.`),
   remote: z.boolean().optional().describe("true: only remote jobs; false: only jobs that are not remote. From the board's workplace field, else the title and location."),
@@ -133,6 +142,34 @@ const refOf = (a: { id?: string; url?: string }): JobRef => {
   throw new CallerError("give id or url");
 };
 const idOf = (r: JobRef) => `${r.ats}:${r.slug}:${r.jobId}`;
+
+/** Most jobs one get_job call reads: one call instead of one per job, under the per-minute limit. */
+const MAX_IDS = 10;
+/**
+ * One job (id or url), or several (ids): each answered by one(ref); with ids, the answers in the
+ * order asked, a mistaken id answered with its error in place of failing the rest. With
+ * liveErrors (the maintainer's live reads), so is an employer's board that fails; other errors
+ * fail the call, so the public server can hide them.
+ */
+async function eachJob<T>(a: { id?: string; ids?: string[]; url?: string }, one: (ref: JobRef) => Promise<T>, liveErrors = false) {
+  if (!a.ids?.length) {
+    if (!a.id && !a.url) throw new CallerError("give id, ids or url");
+    return one(refOf(a));
+  }
+  const ids = [...new Set(a.ids.map((i) => i.trim()).filter(Boolean))];
+  return {
+    jobs: await Promise.all(
+      ids.map(async (id) => {
+        try {
+          return { id, ...(await one(refOf({ id }))) };
+        } catch (e) {
+          if (e instanceof CallerError || liveErrors) return { id, error: (e as Error).message };
+          throw e;
+        }
+      }),
+    ),
+  };
+}
 const notEmpty = async (store: Store) => {
   if (!(await store.hasOpenJobs())) throw new Error("the index is empty: run `npm run refresh` (or start the server with --refresh-every) first");
 };
@@ -152,6 +189,12 @@ export const searchJobs = (store: Store) =>
 
 const JOB_REF = {
   id: z.string().max(300).optional().describe("A job id from search_jobs, e.g. greenhouse:databricks:7654321."),
+  ids: z
+    .array(z.string().max(300))
+    .min(1)
+    .max(MAX_IDS)
+    .optional()
+    .describe(`Or several job ids, up to ${MAX_IDS}: one call reads them all (answer: jobs, in the order asked).`),
   url: z.string().max(500).optional().describe("Or a careers link, e.g. https://jobs.lever.co/cred/<id>."),
 };
 const GET_JOB =
@@ -165,24 +208,24 @@ const getJob = ({ store, http }: Deps) =>
     description: `${GET_JOB} Takes a job id from search_jobs, or a careers link from a supported ATS (also jobs not yet in the index). With check_live it re-reads the employer's board to confirm the job is still open.`,
     inputSchema: { ...JOB_REF, check_live: z.boolean().default(false).describe("Re-read the board now (one request to the employer's ATS).") },
     annotations: READ,
-    run: async (a) => {
-      const ref = refOf(a);
-      const stored = await store.job(idOf(ref));
-      // A SmartRecruiters job whose description was never fetched is read live, so it comes back whole.
-      if (stored && !a.check_live && (stored.text || stored.company_text)) return { source: "index", open: stored.closed_at === null, job: stored };
-      const live = await ADAPTERS[ref.ats].get(ref.slug, ref.jobId, http);
-      const now = store.now();
-      if (!live) {
-        if (stored) await store.closeJob(stored.id, now);
-        return stored
-          ? { source: "live", open: false, note: "no longer listed in India on the employer's board", job: { ...stored, closed_at: stored.closed_at ?? now.toISOString() } }
-          : { source: "live", open: false, note: "not found: closed, never existed, or not located in India" };
-      }
-      const job = { ...live, company: stored?.company || companyName(live.company || ref.slug) };
-      if (stored) await store.saveJob(job, now);
-      const seen = stored ? { first_seen: stored.first_seen, last_seen: now.toISOString(), closed_at: null } : undefined;
-      return { source: "live", open: true, in_index: !!stored, job: await store.view(job, seen) };
-    },
+    run: (a) =>
+      eachJob(a, async (ref) => {
+        const stored = await store.job(idOf(ref));
+        // A SmartRecruiters job whose description was never fetched is read live, so it comes back whole.
+        if (stored && !a.check_live && (stored.text || stored.company_text)) return { source: "index", open: stored.closed_at === null, job: stored };
+        const live = await ADAPTERS[ref.ats].get(ref.slug, ref.jobId, http);
+        const now = store.now();
+        if (!live) {
+          if (stored) await store.closeJob(stored.id, now);
+          return stored
+            ? { source: "live", open: false, note: "no longer listed in India on the employer's board", job: { ...stored, closed_at: stored.closed_at ?? now.toISOString() } }
+            : { source: "live", open: false, note: "not found: closed, never existed, or not located in India" };
+        }
+        const job = { ...live, company: stored?.company || companyName(live.company || ref.slug) };
+        if (stored) await store.saveJob(job, now);
+        const seen = stored ? { first_seen: stored.first_seen, last_seen: now.toISOString(), closed_at: null } : undefined;
+        return { source: "live", open: true, in_index: !!stored, job: await store.view(job, seen) };
+      }, true),
   });
 
 /** get_job from the index alone: a link is only parsed into the id it names, never fetched. */
@@ -193,16 +236,17 @@ const getJobFromIndex = (store: Store) =>
     description: `${GET_JOB} Takes a job id from search_jobs, or a careers link from a supported ATS for a job in the index. Answered from the index, refreshed every few hours: open is as of the employer's board at the last refresh.`,
     inputSchema: JOB_REF,
     annotations: READ,
-    run: async (a) => {
-      const stored = await store.job(idOf(refOf(a)));
-      if (!stored)
-        return {
-          source: "index",
-          found: false,
-          note: `not in the index: not seen on its employer's board in the last ${KEEP_DAYS} days, not located in India, or from an employer this server does not read`,
-        };
-      return { source: "index", open: stored.closed_at === null, job: stored };
-    },
+    run: (a) =>
+      eachJob(a, async (ref) => {
+        const stored = await store.job(idOf(ref));
+        if (!stored)
+          return {
+            source: "index",
+            found: false,
+            note: `not in the index: not seen on its employer's board in the last ${KEEP_DAYS} days, not located in India, or from an employer this server does not read`,
+          };
+        return { source: "index", open: stored.closed_at === null, job: stored };
+      }),
   });
 
 const getApplicationForm = ({ store, http }: Deps) =>

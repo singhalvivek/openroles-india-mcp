@@ -37,6 +37,8 @@ export interface SearchFilter {
   /** 30 by default. */
   posted_within_days?: number;
   max_experience_years?: number;
+  /** A floor: jobs below it (entry level, internships, or asking at most fewer years) are partial. */
+  min_experience_years?: number;
   include_closed?: boolean;
   /** relevance by default when anything but place and date narrows the search, else newest. */
   sort?: "relevance" | "newest";
@@ -263,6 +265,20 @@ export async function search(db: Db, f: SearchFilter, now: Date): Promise<Search
     ]);
   }
 
+  // A floor, for a person who rules out jobs below them ("2+ years, no fresher roles"): a job
+  // asking at most fewer years than the floor, or entry level or an internship from a floor of 1,
+  // is partial. Still shown, after the close matches: "up to 3 years" alone keeps entry jobs strong.
+  if (f.min_experience_years != null && f.min_experience_years > 0) {
+    // Inlined (a checked number): a parameter used only in the ranking would be one the count query does not use.
+    const m = String(Number(f.min_experience_years));
+    const below = `(coalesce(level, '') in ('intern', 'entry') or coalesce(employment_type, '') = 'internship' or coalesce(exp_max < ${m}, false))`;
+    parts.push([
+      `case when ${below} then 0.5 else 1 end`,
+      `not ${below}`,
+      `case when ${below} then 'below ' || ${m} || ' years: ' || coalesce(level, '') || coalesce(' ' || exp_min || coalesce('–' || exp_max, '+') || ' years', '') else 'not below ' || ${m} || ' years' end`,
+    ]);
+  }
+
   // Words: each term's best place (title 3, skills or requirements 2, rest of own text 1), weighted
   // by how rare the term is among all jobs, so "backend" counts far more than "developer".
   const allTerms = terms(f.query);
@@ -305,10 +321,22 @@ export async function search(db: Db, f: SearchFilter, now: Date): Promise<Search
     const best = qs.map((_, i) => `${w[i]!.toFixed(3)} * greatest(wp.p${i}, 0)`);
     const inTitle = qs.map((_, i) => `(wp.p${i} = 3)::int`).join(" + ");
     const matched = qs.map((_, i) => `(wp.p${i} >= 0)::int`).join(" + ");
+    // A word the job asks for: in its title, or a skill it requires (title or requirements: a skill
+    // only mentioned elsewhere is in skills_text too, so place 2 alone is not enough), or another
+    // word under its requirements. Skill names are inlined from the fixed list: a parameter used only
+    // here would be one the count query does not use.
+    const asked = ts
+      .map((t, i) => {
+        const k = SKILL_ALIASES[t.toLowerCase()] ?? t.toLowerCase();
+        return SKILL_NAMES.includes(k) ? `(wp.p${i} = 3 or '${k.replace(/'/g, "''")}' = any(skills_required))::int` : `(wp.p${i} >= 2)::int`;
+      })
+      .join(" + ");
+    // Strong: every word is there, and one is in the title or the job asks for every one (a job
+    // requiring "python", "langchain" and "fastapi" fits, titled as it may be).
     parts.push([
       `(${best.join(" + ")}) / ${(3 * wsum).toFixed(3)}`,
-      `(${matched}) = ${qs.length} and (${inTitle}) > 0`,
-      `'words: ' || (${matched}) || ' of ${qs.length}, ' || (${inTitle}) || ' in title'`,
+      `(${matched}) = ${qs.length} and ((${inTitle}) > 0 or (${asked}) = ${qs.length})`,
+      `'words: ' || (${matched}) || ' of ${qs.length}, ' || (${inTitle}) || ' in title, ' || (${asked}) || ' asked for (title, required skills or requirements)'`,
     ]);
   }
   const filtered = queries.length ? `jobs, (select ${queries.map((q, i) => `${q} as q${i}`).join(", ")}) q` : "jobs";

@@ -46,6 +46,17 @@ test("refresh: boards read into the index; a failing board keeps its jobs", asyn
   assert.equal(sr.experience_min, 2, "what was read with the description survives a refresh that does not re-read it");
   assert.equal(sr.url, "https://jobs.smartrecruiters.com/Acme/2000-java-developer");
   assert.equal(((await store.lastRun("refresh"))!.stats as { failed: unknown[] }).failed.length, 1);
+
+  // Greenhouse's board is deleted (404): not a failure but an empty read, held once, then closed.
+  delete routes[`${F.GH}/acme/jobs?content=true`];
+  const third = await refresh(store, boards, http);
+  assert.deepEqual(third.gone, ["greenhouse/acme"]);
+  assert.equal(third.failed.length, 1, "only Lever, still down");
+  assert.equal((await store.job("greenhouse:acme:101"))?.closed_at, null, "held: one read is not trusted");
+  const fourth = await refresh(store, boards, http);
+  assert.equal(fourth.closed, 1);
+  assert.notEqual((await store.job("greenhouse:acme:101"))?.closed_at, null, "closed once a second read agrees");
+  assert.match((await store.companies({ query: "acme", min_open_jobs: 0 })).companies.find((c) => c.ats === "greenhouse")?.error ?? "", /board not found/);
   await store.close();
 });
 

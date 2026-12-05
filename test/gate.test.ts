@@ -52,7 +52,7 @@ test("gate: maintenance answers 503 with the notice; a blocked caller 403", asyn
 test("gate: 10 tool calls a minute; the 11th waits, with when to retry; set-up messages count apart", async () => {
   const c = clock();
   const kv = new MemoryKv(c.now);
-  const deps = { settings: async () => DEFAULT_SETTINGS, kv, limiter: new MemoryLimiter(c.now) };
+  const deps = { settings: async () => DEFAULT_SETTINGS, kv, limiter: new MemoryLimiter(c.now), now: c.now };
   for (let i = 0; i < 10; i++) {
     assert.equal((await gate(deps, "abc", "mcp")).ok, true, `call ${i + 1}`);
     c.add(1000);

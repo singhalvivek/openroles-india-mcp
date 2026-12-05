@@ -89,6 +89,13 @@ test("public server: only the index tools, labelled as the employer's text, and 
   const one = await call("get_job", { url: "https://job-boards.greenhouse.io/acme/jobs/1" });
   assert.equal(one.source, "index");
   assert.match(one.job.text, /Kafka/);
+  const several = await call("get_job", { ids: ["greenhouse:acme:1", "nonsense", "greenhouse:acme:999", "greenhouse:acme:1"] });
+  assert.deepEqual(
+    several.jobs.map((j: { id: string; open?: boolean; found?: boolean; error?: string }) => [j.id, j.open ?? j.found ?? null, !!j.error]),
+    [["greenhouse:acme:1", true, false], ["nonsense", null, true], ["greenhouse:acme:999", false, false]],
+    "several ids in one call, in order, repeats once; a mistaken id answers with its error",
+  );
+  assert.match((await call("get_job", {})).error, /give id, ids or url/);
   assert.equal((await call("find_company", { name: "Nowhere Ltd" })).in_index, false);
   assert.match((await call("get_application_form", { id: "greenhouse:acme:1" })).error, /not found/);
   assert.match((await call("get_job", { url: "https://www.naukri.com/job-listings-1" })).error, /not a careers link/, "a mistake in the call is shown");

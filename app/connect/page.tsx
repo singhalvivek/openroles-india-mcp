@@ -143,7 +143,7 @@ export default function ConnectPage() {
               <dt>
                 <code>get_job</code>
               </dt>
-              <dd>One job in the index, in full: its own text, level, experience, roles and the skills it asks for.</dd>
+              <dd>One job in the index, in full: its own text, level, experience, roles and the skills it asks for. Up to 10 jobs in one call.</dd>
               <dt>
                 <code>new_jobs_since</code>
               </dt>

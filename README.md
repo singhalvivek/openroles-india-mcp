@@ -31,8 +31,8 @@ has every tool, including the ones that read an employer's site live. **The publ
 
 | Tool | What it returns | Public endpoint |
 |---|---|---|
-| `search_jobs` | India jobs by role, skills, level, years of experience, employment type, city, remote, company, ATS, days since posting (30 by default), and words weighted by where they appear (title > skills > requirements > rest; company boilerplate is not searched). City takes one city or a list (jobs in any of them), and old names work (Bangalore, Gurgaon); with no city it searches all of India. Each result is a **strong** or **partial** match with why; repeats of one opening come back once with all their cities; a thin city search says where else the same search matches. | yes |
-| `get_job` | One job in full, by id or by careers link: the job's own text apart from the company's boilerplate, with its level, experience, roles and required / nice-to-have skills. On your own server a link to a job not yet indexed is read live, and `check_live: true` re-reads the board to confirm the job is still open. | index only: no `check_live`, no links outside the index |
+| `search_jobs` | India jobs by role, skills, level, years of experience (`max_experience_years`, and `min_experience_years` for a person who rules out jobs below them), employment type, city, remote, company, ATS, days since posting (30 by default), and words weighted by where they appear (title > skills > requirements > rest; company boilerplate is not searched). City takes one city or a list (jobs in any of them), and old names work (Bangalore, Gurgaon); with no city it searches all of India. Each result is a **strong** or **partial** match with why (words are strong when one is in the title or the job asks for every one: title, required skills or requirements); repeats of one opening come back once with all their cities; a thin city search says where else the same search matches. | yes |
+| `get_job` | One job in full, by id or by careers link, or up to 10 jobs in one call (`ids`): the job's own text apart from the company's boilerplate, with its level, experience, roles and required / nice-to-have skills. On your own server a link to a job not yet indexed is read live, and `check_live: true` re-reads the board to confirm the job is still open. | index only: no `check_live`, no links outside the index |
 | `get_application_form` | The form's questions (label, required, type, options), with flags for the ones that can rule a candidate out: residency, work authorization, language, CTC, notice period, declarations, background checks, recorded interviews. Greenhouse, Lever, Ashby, Recruitee. Read live. | no |
 | `new_jobs_since` | Jobs first seen, and jobs closed, since a date: for alerts and digests. Narrow it by words, city (one or a list), company or remote. | yes |
 | `find_company` | Which ATS an employer uses, its board name and India job count. Looks in the index; on your own server it then tries the name live on every ATS. | index only |
@@ -164,7 +164,9 @@ These are employers' public job boards, so the refresh is built not to look like
 - each board is read once per refresh, and SmartRecruiters descriptions only once per job;
   tool calls are answered from the index, never by re-reading the boards (except, on your own server
   only, `get_job`'s `check_live`, `get_application_form` and `find_company`'s live probe, one board each);
-- a board that fails keeps its jobs as they were: only a successful read can close a job.
+- a board that fails keeps its jobs as they were: only a successful read can close a job. A board
+  the ATS says no longer exists (moved or deleted) counts as a read that lists nothing: its jobs are
+  held once, and close when the next read agrees.
 
 `USER_AGENT` sets the user agent the refresh sends. The default, `openroles-india-mcp/<version>
 (+<repo URL>)`, tells employers' systems who is reading and where to write; a fork run at scale

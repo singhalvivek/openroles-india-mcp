@@ -31,6 +31,11 @@ export interface RefreshStats {
   pruned: number;
   /** Boards that suddenly listed no India jobs: their jobs stay open until the next read agrees. */
   held: string[];
+  /**
+   * Boards the ATS says do not exist (moved or deleted). Counted as an empty read, not a failure:
+   * their jobs are held once and close when the next read agrees, like any board that empties.
+   */
+  gone: string[];
   /** Jobs written: new, reopened or changed. Unchanged jobs are left alone. */
   written: number;
   descriptions_fetched: number;
@@ -82,6 +87,7 @@ const emptyStats = (boards: Board[]): RefreshStats => ({
   reopened: 0,
   pruned: 0,
   held: [],
+  gone: [],
   written: 0,
   descriptions_fetched: 0,
   seconds: 0,
@@ -96,13 +102,16 @@ async function readBoards(store: Store, boards: Board[], http: Http, opts: Optio
     stats.failed.push({ board: `${b.ats}/${b.slug}`, error });
   };
 
-  const read: { board: Board; jobs: Job[]; total: number }[] = [];
+  const read: { board: Board; jobs: Job[]; total: number; gone?: boolean }[] = [];
   let done = 0;
   await mapLimit(boards, opts.concurrency ?? 6, async (b) => {
     const adapter = ADAPTERS[b.ats];
     try {
       const listing = await adapter.list(b.slug, http);
-      if (!listing) throw new Error("board not found");
+      if (!listing) {
+        read.push({ board: b, jobs: [], total: 0, gone: true });
+        return;
+      }
       // A job with no posting date counts as first seen now; the store checks it against when it was.
       let jobs: Job[] = listing.jobs.filter((j) => !junkTitle(j.title) && inWindow(j.published_at, started.toISOString(), started));
       if (adapter.complete) {
@@ -139,6 +148,10 @@ async function readBoards(store: Store, boards: Board[], http: Http, opts: Optio
       stats.reopened += s.reopened;
       stats.written += s.written;
       if (s.held) stats.held.push(`${r.board.ats}/${r.board.slug} (${s.held} jobs)`);
+      if (r.gone) {
+        stats.gone.push(`${r.board.ats}/${r.board.slug}`);
+        await store.boardError(r.board, "board not found: its jobs close once a second read agrees");
+      }
     } catch (e) {
       await fail(r.board, e);
     }

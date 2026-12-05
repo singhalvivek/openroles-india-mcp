@@ -552,7 +552,7 @@ export function llmsTxt(stats: HomeStats, limits: { perMinute: number; perDay: n
 ## Tools
 
 - search_jobs: search by role, skills, level, years of experience, city, remote, employment type, company or words. City takes one city or a list; with none it covers all of India. Each result is a strong or a partial match, with why; repeats of one opening come back once.
-- get_job: one job from the index in full, with its apply link.
+- get_job: one job from the index in full, with its apply link; or up to 10 jobs in one call.
 - list_companies: employers with open jobs in India, most first.
 - find_company: whether an employer's board is in the index, and on which system.
 - new_jobs_since: jobs first seen, and jobs closed, since a date.

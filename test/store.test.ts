@@ -274,3 +274,41 @@ test("companies and status", async () => {
   ]);
   await s.close();
 });
+
+test("words all asked for in a job's skills or requirements are a strong match, whatever its title", async () => {
+  const s = await Store.open(":memory:", { now: clock("2026-11-23T00:00:00Z") });
+  await s.syncBoard(
+    board,
+    [
+      job({ id: "greenhouse:acme:1", title: "Software Engineer", description: "Build our agents.\n\nRequirements\n- Python\n- LangChain\n- FastAPI\n- 2-4 years of experience" }),
+      job({ id: "greenhouse:acme:2", title: "Payroll Analyst", description: "Run payroll. Our tools team uses Python, LangChain and FastAPI.\n\nRequirements\n- Excel" }),
+    ],
+    2,
+    T1,
+  );
+  const r = await s.search({ query: "python langchain fastapi" });
+  assert.deepEqual(ids(r), ["greenhouse:acme:1", "greenhouse:acme:2"]);
+  assert.deepEqual(r.jobs.map((j) => j.match), ["strong", "partial"], "words only mentioned elsewhere stay partial");
+  assert.match(r.jobs[0]!.why[0]!, /3 of 3, 0 in title, 3 asked for/);
+  await s.close();
+});
+
+test("min_experience_years: jobs below the floor are partial, after the close ones; up to N years alone keeps them strong", async () => {
+  const s = await Store.open(":memory:", { now: clock("2026-11-23T00:00:00Z") });
+  await s.syncBoard(
+    board,
+    [
+      job({ id: "greenhouse:acme:1", title: "Associate Java Developer", description: "Java. 0-1 years of experience.", published_at: "2026-11-21T00:00:00.000Z" }),
+      job({ id: "greenhouse:acme:2", title: "Java Developer", description: "Java. 2-4 years of experience." }),
+    ],
+    2,
+    T1,
+  );
+  const upTo = await s.search({ query: "java", max_experience_years: 3 });
+  assert.deepEqual(upTo.jobs.map((j) => j.match), ["strong", "strong"]);
+  const floor = await s.search({ query: "java", max_experience_years: 3, min_experience_years: 2 });
+  assert.deepEqual(ids(floor), ["greenhouse:acme:2", "greenhouse:acme:1"]);
+  assert.deepEqual(floor.jobs.map((j) => j.match), ["strong", "partial"]);
+  assert.ok(floor.jobs[1]!.why.some((w) => /^below 2 years: entry 0–1 years/.test(w)), floor.jobs[1]!.why.join(" | "));
+  await s.close();
+});

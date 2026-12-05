@@ -112,8 +112,8 @@ const noted = new WeakMap<Kv, Set<string>>();
  * marker under the caller's key, gone in two days, makes the count distinct across servers; the
  * count itself (usage:{date}:limited_callers) holds no caller keys.
  */
-async function noteLimited(kv: Kv, caller: string) {
-  const day = today();
+async function noteLimited(kv: Kv, caller: string, now: number) {
+  const day = today(now);
   const seen = noted.get(kv) ?? new Set<string>();
   noted.set(kv, seen);
   if (seen.has(`${day}:${caller}`)) return;
@@ -127,13 +127,17 @@ async function noteLimited(kv: Kv, caller: string) {
 }
 
 /** May this caller make one more call on this channel? Checked before any database work. */
-export async function gate(deps: { settings: () => Promise<Settings>; kv: Kv; limiter: Limiter }, caller: string, channel: Channel): Promise<GateResult> {
+export async function gate(
+  deps: { settings: () => Promise<Settings>; kv: Kv; limiter: Limiter; now?: () => number },
+  caller: string,
+  channel: Channel,
+): Promise<GateResult> {
   const s = await deps.settings();
   if (s.maintenance.on) return { ok: false, status: 503, message: s.maintenance.notice || "Down for maintenance; try again later." };
   if (Object.hasOwn(s.blocked, caller)) return { ok: false, status: 403, message: `This caller (${caller}) is blocked.` };
   const w = s.limits[channel];
   const r = await deps.limiter.limit(`${channel}:${caller}`, w);
   if (r.ok) return { ok: true, caller };
-  await noteLimited(deps.kv, caller);
+  await noteLimited(deps.kv, caller, (deps.now ?? Date.now)());
   return { ok: false, status: 429, message: `Too many ${WHAT[channel]}: the limit is ${limitText(w)} per caller. Try again in ${r.retryAfter} s.`, retryAfter: r.retryAfter };
 }
