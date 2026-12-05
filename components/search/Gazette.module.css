@@ -141,12 +141,16 @@
   color: var(--gazette-red);
 }
 
-/* The ink circle: drawn along the loop's length when the notice is hovered or focused. */
+/*
+ * The ink circle: drawn along the loop's length when the notice is hovered or focused.
+ * It stays inside the notice's box (inset 0): a box reaching past it, even by a few pixels, kept
+ * Chrome from balancing the columns, and every notice fell into the first one (found 2026-12-05).
+ */
 .circle {
   position: absolute;
-  inset: -3px -6px -5px -6px;
-  width: calc(100% + 12px);
-  height: calc(100% + 8px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
   pointer-events: none;
 }
@@ -155,7 +159,9 @@
   stroke: var(--gazette-red);
   stroke-width: 1.5;
   stroke-linecap: round;
-  stroke-dasharray: 1;
+  /* A gap longer than the loop: with "1" alone the hidden loop ended on a zero-length dash, which a
+     round cap draws as a red dot on every notice. */
+  stroke-dasharray: 1 2;
   stroke-dashoffset: 1;
   opacity: 0.85;
   transition: stroke-dashoffset 0.6s cubic-bezier(0.55, 0.1, 0.25, 1);
