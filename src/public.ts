@@ -49,7 +49,8 @@ const PUBLIC_INSTRUCTIONS = `Jobs located in India, posted in the last ${KEEP_DA
 boards (${ATS_IDS.join(", ")}) and refreshed every 2 hours. Every answer comes from this index: nothing here reads an
 employer's site live, applies to a job or changes anything. Every job links to the employer's own application form.
 Start with search_jobs: turn what the person asks into its filters (role, skills, level, experience, city, remote,
-employment type) rather than packing everything into query words. Each result is a strong or a partial match, with
+employment type) rather than packing everything into query words. Several cities go in one call as a list; with no
+city it searches all of India. Each result is a strong or a partial match, with
 why; say how many are strong ("these 3 match closely, these 7 are related"). get_job gives the full posting, the job's
 own text apart from the company's boilerplate.
 ${EMPLOYER_TEXT}
@@ -101,11 +102,11 @@ async function cached(kv: Kv, tool: string, args: unknown, make: () => Promise<s
 }
 
 /** Counts a call for the maintainer: per tool and day, and for searches the cities and roles asked. No caller keys. */
-async function count(kv: Kv, name: string, search?: { city?: string; role?: string | string[] }) {
+async function count(kv: Kv, name: string, search?: { city?: string | string[]; role?: string | string[] }) {
   const day = today();
   const ops: Promise<unknown>[] = [kv.incr(`usage:${day}:${name}`, COUNT_SECONDS)];
   // Only known city names are kept: a caller's free text never becomes a member.
-  if (search?.city) ops.push(kv.zincrby(`top:${day}:cities`, 1, canonicalCity(search.city) ?? "(other)", COUNT_SECONDS));
+  for (const c of new Set(list(search?.city).map((c) => canonicalCity(c) ?? "(other)"))) ops.push(kv.zincrby(`top:${day}:cities`, 1, c, COUNT_SECONDS));
   for (const r of new Set(list(search?.role))) ops.push(kv.zincrby(`top:${day}:roles`, 1, r, COUNT_SECONDS));
   await quiet(Promise.all(ops), []);
 }
@@ -206,7 +207,7 @@ const SEARCH_FILTER = z.object(SEARCH_INPUT);
 /** The website's parameter names, for error messages. */
 const PARAM_OF: Record<string, string> = { query: "q", max_experience_years: "years", employment_type: "type", posted_within_days: "days" };
 
-/** GET /api/search parameters as search_jobs' input; comma-separated lists for role, level and skills. */
+/** GET /api/search parameters as search_jobs' input; comma-separated lists for role, city, level and skills. */
 export function searchArgs(q: URLSearchParams): Record<string, unknown> {
   const s = (k: string) => q.get(k)?.trim() || undefined;
   const n = (k: string) => (s(k) === undefined ? undefined : Number(s(k)));
@@ -222,7 +223,7 @@ export function searchArgs(q: URLSearchParams): Record<string, unknown> {
   const args: Record<string, unknown> = {
     query: s("q"),
     role: one("role"),
-    city: s("city"),
+    city: one("city"),
     max_experience_years: n("years"),
     level: one("level"),
     skills: many("skills"),

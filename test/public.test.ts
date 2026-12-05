@@ -4,7 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { callerKey, MemoryLimiter } from "../src/gate.ts";
 import { MemoryKv, today } from "../src/kv.ts";
-import { buildPublicServer, handleMcp, handleSearch, openPublicDeps, type PublicDeps } from "../src/public.ts";
+import { buildPublicServer, handleMcp, handleSearch, openPublicDeps, searchArgs, type PublicDeps } from "../src/public.ts";
 import { DEFAULT_SETTINGS, mergeSettings, readSettings, settingsReader, writeSetting, type Settings } from "../src/settings.ts";
 import { Store, type SearchFilter } from "../src/store.ts";
 import { job } from "./helpers.ts";
@@ -245,4 +245,9 @@ test("GET /api/search: parameters as search_jobs' filters, the same limits, the 
   assert.match(((await over.json()) as { error: string }).error, /Too many searches/);
   assert.equal((await handleMcp(mcp(toolCall(1)), fresh)).status, 200);
   assert.deepEqual(fetched, []);
+});
+
+test("the website's search takes several cities, comma-separated, as search_jobs does", () => {
+  assert.deepEqual(searchArgs(new URLSearchParams("city=Pune, Bangalore,Pune")), { city: ["Pune", "Bangalore"] });
+  assert.deepEqual(searchArgs(new URLSearchParams("city=Pune")), { city: "Pune" });
 });

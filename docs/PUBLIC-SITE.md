@@ -78,6 +78,7 @@ what the public can trigger. The maintainer controls everything from their own P
 - Static and incrementally rebuilt pages (revalidate every 2 h): served from Vercel's cache; most
   visits touch neither Postgres nor Redis.
 - Interactive search: `GET /api/search?role=&city=&years=&skills=&q=&level=&remote=&type=&view=`
+  (role, city, level and skills take comma-separated lists)
   → same steps as Flow 2 (caller key, settings, its own rate-limit counter, cache, count), returns
   the `SearchResult` JSON of `src/search.ts` with summaries only.
 - The search lives in the URL (`/?role=backend&city=pune&years=2&view=board`): shareable, crawlable.

@@ -46,6 +46,9 @@ test("the MCP tools end to end", async () => {
   const all = await call("search_jobs", {});
   assert.equal(all.total, 3);
   assert.deepEqual((await call("search_jobs", { city: "Hyderabad" })).jobs.map((j: { id: string }) => j.id), [`lever:acme:${F.LEVER_ID}`]);
+  const two = (await call("search_jobs", { city: ["Hyderabad", "Bangalore"] })).jobs.map((j: { id: string }) => j.id);
+  assert.ok(two.includes(`lever:acme:${F.LEVER_ID}`) && two.includes("greenhouse:acme:101"), "several cities in one call");
+  assert.deepEqual((await call("new_jobs_since", { since: "2000-01-01", city: ["Hyderabad"] })).new.jobs.map((j: { id: string }) => j.id), [`lever:acme:${F.LEVER_ID}`]);
   assert.equal((await call("search_jobs", { query: "payments" })).jobs[0].id, "greenhouse:acme:101");
 
   const byUrl = await call("get_job", { url: "https://job-boards.greenhouse.io/acme/jobs/101" });

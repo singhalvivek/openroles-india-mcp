@@ -24,15 +24,20 @@ fetch descriptions only for new jobs. The plan, decisions and open questions are
 
 ## Tools
 
-| Tool | What it returns |
-|---|---|
-| `search_jobs` | India jobs by role, skills, level, years of experience, employment type, city (old names work: Bangalore, Gurgaon), remote, company, ATS, days since posting (30 by default), and words weighted by where they appear (title > skills > requirements > rest; company boilerplate is not searched). Each result is a **strong** or **partial** match with why; repeats of one opening come back once with all their cities; a thin city search says where else the same search matches. |
-| `get_job` | One job in full, by id or by any supported careers link (also jobs not yet indexed): the job's own text apart from the company's boilerplate, with its level, experience, roles and required / nice-to-have skills. `check_live` re-reads the board to confirm it is still open. |
-| `get_application_form` | The form's questions (label, required, type, options), with flags for the ones that can rule a candidate out: residency, work authorization, language, CTC, notice period, declarations, background checks, recorded interviews. Greenhouse, Lever, Ashby, Recruitee. |
-| `new_jobs_since` | Jobs first seen, and jobs closed, since a date: for alerts and digests. |
-| `find_company` | Which ATS an employer uses, its board name and India job count. Looks in the index, then tries the name live on every ATS. |
-| `list_companies` | Employers in the index with their open India jobs. |
-| `index_status` | Coverage and freshness: companies, open jobs, per ATS and city, last refresh. |
+There are two servers with different tool sets. **Your own server** (stdio, or `npm run start:http`)
+has every tool, including the ones that read an employer's site live. **The public endpoint**
+(`https://openroles-india.vercel.app/mcp`) answers from the index only: it has no
+`get_application_form`, and no live reads in `get_job` or `find_company`.
+
+| Tool | What it returns | Public endpoint |
+|---|---|---|
+| `search_jobs` | India jobs by role, skills, level, years of experience, employment type, city, remote, company, ATS, days since posting (30 by default), and words weighted by where they appear (title > skills > requirements > rest; company boilerplate is not searched). City takes one city or a list (jobs in any of them), and old names work (Bangalore, Gurgaon); with no city it searches all of India. Each result is a **strong** or **partial** match with why; repeats of one opening come back once with all their cities; a thin city search says where else the same search matches. | yes |
+| `get_job` | One job in full, by id or by careers link: the job's own text apart from the company's boilerplate, with its level, experience, roles and required / nice-to-have skills. On your own server a link to a job not yet indexed is read live, and `check_live: true` re-reads the board to confirm the job is still open. | index only: no `check_live`, no links outside the index |
+| `get_application_form` | The form's questions (label, required, type, options), with flags for the ones that can rule a candidate out: residency, work authorization, language, CTC, notice period, declarations, background checks, recorded interviews. Greenhouse, Lever, Ashby, Recruitee. Read live. | no |
+| `new_jobs_since` | Jobs first seen, and jobs closed, since a date: for alerts and digests. Narrow it by words, city (one or a list), company or remote. | yes |
+| `find_company` | Which ATS an employer uses, its board name and India job count. Looks in the index; on your own server it then tries the name live on every ATS. | index only |
+| `list_companies` | Employers in the index with their open India jobs; filter by name, city (one or a list) or ATS. | yes |
+| `index_status` | Coverage and freshness: companies, open jobs, per ATS and city, last refresh. | yes |
 
 ## Quick start
 
@@ -157,8 +162,8 @@ These are employers' public job boards, so the refresh is built not to look like
 - at most 3 requests in flight to one host, their starts spaced 150 ms apart;
 - 429 and 5xx answers are retried, honouring `Retry-After` (up to 60 s);
 - each board is read once per refresh, and SmartRecruiters descriptions only once per job;
-  customers' calls are answered from the index, never by re-reading the boards (except `check_live`,
-  `get_application_form` and `find_company`'s live probe, one board each);
+  tool calls are answered from the index, never by re-reading the boards (except, on your own server
+  only, `get_job`'s `check_live`, `get_application_form` and `find_company`'s live probe, one board each);
 - a board that fails keeps its jobs as they were: only a successful read can close a job.
 
 `USER_AGENT` sets the user agent the refresh sends. The default, `openroles-india-mcp/<version>

@@ -29,7 +29,8 @@ export interface SearchFilter {
   skills?: string[];
   level?: Level | Level[];
   employment_type?: string;
-  city?: string;
+  /** One city or several (a job in any of them); none: all of India. */
+  city?: string | string[];
   remote?: boolean;
   company?: string;
   ats?: AtsId;
@@ -129,19 +130,29 @@ export function summary(r: Row): JobSummary {
   };
 }
 
+/**
+ * One city or several: a job in any of them. Known names (old ones too: Bangalore, Gurgaon) match
+ * the job's cities, others its location text. None given: all of India, so no condition. known is
+ * the parameter holding the cities' names when every name given is a known city (and only then:
+ * a query that drops cond must not leave a location parameter unused).
+ */
+export function cityCondition(city: string | string[] | undefined, p: (v: unknown) => string, alias = "") {
+  const names = [...new Set((Array.isArray(city) ? city : city ? [city] : []).map((c) => c.trim()).filter(Boolean))];
+  const canon = [...new Set(names.map(canonicalCity).filter((c): c is string => c !== null))];
+  const other = names.filter((c) => canonicalCity(c) === null);
+  const known = canon.length ? `${p(canon)}::text[]` : null;
+  const parts = [
+    ...(known ? [`${alias}cities && ${known}`] : []),
+    ...(other.length ? [`${alias}location ilike any (${p(other.map((c) => `%${c}%`))}::text[])`] : []),
+  ];
+  return { cond: parts.length ? (parts.length > 1 ? `(${parts.join(" or ")})` : parts[0]!) : null, known: other.length ? null : known };
+}
+
 /** The filters shared by search and new_jobs_since: where-conditions and their parameters. */
 export function placeFilters(f: Pick<SearchFilter, "city" | "remote" | "company" | "ats">, p: (v: unknown) => string) {
   const where: string[] = [];
-  let cityFilter: string | null = null;
-  let cityParam: string | null = null;
-  if (f.city) {
-    const canon = canonicalCity(f.city);
-    if (canon) {
-      cityParam = `${p(canon)}::text`;
-      cityFilter = `${cityParam} = any(cities)`;
-    } else cityFilter = `location ilike ${p(`%${f.city.trim()}%`)}::text`;
-    where.push(cityFilter);
-  }
+  const { cond: cityFilter, known: cityParam } = cityCondition(f.city, p);
+  if (cityFilter) where.push(cityFilter);
   if (f.remote === true) where.push(`workplace = 'remote'`);
   if (f.remote === false) where.push(`coalesce(workplace, '') <> 'remote'`);
   if (f.company) {
@@ -341,13 +352,13 @@ export async function search(db: Db, f: SearchFilter, now: Date): Promise<Search
   }));
   const strongCount = all.filter((g) => g.row.strong).length;
 
-  // A city search with few strong matches: the same search's strong matches in other cities.
+  // A city search with few strong matches: the same search's strong matches in the cities not asked.
   let similar: SearchResult["similar_in_other_cities"] = [];
   if (place.cityParam && strongCount < 3) {
     const elsewhere = where.filter((w) => w !== place.cityFilter);
     const counts = await read(
       `select c as city, count(distinct fold_key) as n from ${from}, unnest(cities) c
-       where ${elsewhere.join(" and ")} and (${strong}) and c <> ${place.cityParam} group by c order by n desc, c limit 5`,
+       where ${elsewhere.join(" and ")} and (${strong}) and c <> all (${place.cityParam}) group by c order by n desc, c limit 5`,
       params,
     );
     similar = counts.map((r) => ({ city: String(r.city), openings: Number(r.n) }));

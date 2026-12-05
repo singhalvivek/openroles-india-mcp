@@ -50,7 +50,8 @@ const guard = async (fn: () => unknown) => {
 const INSTRUCTIONS = `Jobs located in India, posted in the last ${KEEP_DAYS} days, read straight from employers' own careers
 boards (${ATS_IDS.join(", ")}). Every job links to the employer's real application form.
 Start with search_jobs: turn what the person asks into its filters (role, skills, level, experience, city, remote,
-employment type) rather than packing everything into query words. Each result is a strong or a partial match, with
+employment type) rather than packing everything into query words. Several cities go in one call as a list; with no
+city it searches all of India. Each result is a strong or a partial match, with
 why; say how many are strong ("these 3 match closely, these 7 are related"). get_job gives the full posting, the job's
 own text apart from the company's boilerplate; get_application_form lists what the form will ask before anyone opens
 it. Job boards that forbid automated reading (Naukri, LinkedIn, Indeed and the like) are not sources, so a job only
@@ -70,6 +71,9 @@ const READ = { readOnlyHint: true, openWorldHint: true } as const;
 
 const roleEnum = z.enum(SEARCH_ROLES as [string, ...string[]]);
 const levelEnum = z.enum(LEVELS);
+/** One city or a list of them, for every tool that narrows by place. */
+const CITY = z.union([z.string().max(60), z.array(z.string().max(60)).min(1).max(10)]).optional();
+const CITY_HELP = `One Indian city, or a list of up to 10 for jobs in any of them (["Gurugram", "Bengaluru", "Hyderabad"]). Old and alternative names work (Bangalore, Gurgaon, Bombay). Known: ${CITY_NAMES.slice(0, 12).join(", ")}…`;
 /** search_jobs' input. The website's search (src/public.ts) checks its parameters against it too, so both have the same limits. */
 export const SEARCH_INPUT = {
   query: z
@@ -95,7 +99,7 @@ export const SEARCH_INPUT = {
       "The person's years of experience. A job whose stated minimum is within it is a strong match, one year over a partial one; a job stating none is judged by its level. Internships are left out from 1 year up.",
     ),
   employment_type: z.enum(EMPLOYMENT_TYPES).optional().describe("From the title and the board's field."),
-  city: z.string().max(60).optional().describe(`An Indian city. Old and alternative names work (Bangalore, Gurgaon, Bombay). Known: ${CITY_NAMES.slice(0, 12).join(", ")}…`),
+  city: CITY.describe(`${CITY_HELP} Leave it out to search all of India.`),
   remote: z.boolean().optional().describe("true: only remote jobs; false: only jobs that are not remote. From the board's workplace field, else the title and location."),
   company: z.string().max(100).optional().describe("Part of the employer's name."),
   ats: z.enum(ATS_IDS).optional().describe("Only jobs from one applicant tracking system."),
@@ -137,7 +141,7 @@ export const searchJobs = (store: Store) =>
   tool({
     name: "search_jobs",
     title: "Search jobs in India",
-    description: `Search jobs located in India, posted in the last ${DEFAULT_POSTED_WITHIN_DAYS} days unless asked otherwise, from employers' own careers boards. Every filter and word counts towards the ranking; each result is a strong or partial match with why, strong ones first. Repeats of one opening (the same job posted for several cities) come back once, with all their cities and the count in openings. A city search with few strong matches also says where else the same search matches strongly (similar_in_other_cities). Call get_job for the full posting.`,
+    description: `Search jobs located in India, posted in the last ${DEFAULT_POSTED_WITHIN_DAYS} days unless asked otherwise, from employers' own careers boards. Every filter and word counts towards the ranking; each result is a strong or partial match with why, strong ones first. Repeats of one opening (the same job posted for several cities) come back once, with all their cities and the count in openings. Leave city out to search all of India, or give several cities in one call. A city search with few strong matches also says where else the same search matches strongly (similar_in_other_cities). Call get_job for the full posting.`,
     inputSchema: SEARCH_INPUT,
     annotations: READ,
     run: async (a) => {
@@ -231,7 +235,7 @@ const newJobsSince = (store: Store) =>
     inputSchema: {
       since: z.string().max(40).describe("A date or time, e.g. 2026-11-20 or 2026-11-20T09:00:00Z."),
       query: z.string().max(200).optional(),
-      city: z.string().max(60).optional(),
+      city: CITY.describe(`${CITY_HELP} Leave it out for all of India.`),
       company: z.string().max(100).optional(),
       remote: z.boolean().optional(),
       limit: z.number().int().min(1).max(100).default(50),
@@ -294,7 +298,7 @@ const listCompanies = (store: Store) =>
     description: "Employers in the index with their open India jobs, most first. Filter by name, city or ATS.",
     inputSchema: {
       query: z.string().max(100).optional().describe("Part of the name."),
-      city: z.string().max(60).optional().describe("Only count jobs in this city."),
+      city: CITY.describe(`Only count jobs in these places. ${CITY_HELP}`),
       ats: z.enum(ATS_IDS).optional(),
       min_open_jobs: z.number().int().min(0).default(1),
       limit: z.number().int().min(1).max(200).default(50),

@@ -17,8 +17,7 @@ import {
   type IsBoiler,
   type Level,
 } from "./extract.ts";
-import { canonicalCity } from "./india.ts";
-import { experienceText, isoOf, MAX_TERMS, placeFilters, search, summary, SUMMARY_COLUMNS, terms, type JobSummary, type SearchFilter, type SearchResult } from "./search.ts";
+import { cityCondition, experienceText, isoOf, MAX_TERMS, placeFilters, search, summary, SUMMARY_COLUMNS, terms, type JobSummary, type SearchFilter, type SearchResult } from "./search.ts";
 import { DEFAULT_SETTINGS } from "./settings.ts";
 import type { AtsId, Board, Job, Workplace } from "./types.ts";
 
@@ -534,7 +533,7 @@ export class Store {
   }
 
   /** Jobs first seen, and jobs closed, since a moment, optionally narrowed like a search (every word must appear). */
-  async since(sinceIso: string, f: { query?: string; city?: string; company?: string; remote?: boolean; limit?: number }) {
+  async since(sinceIso: string, f: { query?: string; city?: string | string[]; company?: string; remote?: boolean; limit?: number }) {
     const params: unknown[] = [];
     const p = (v: unknown) => (params.push(v), `$${params.length}`);
     const where = placeFilters(f, p).where;
@@ -554,17 +553,15 @@ export class Store {
     };
   }
 
-  async companies(f: { query?: string; city?: string; ats?: AtsId; min_open_jobs?: number; limit?: number; offset?: number } = {}): Promise<{
+  async companies(f: { query?: string; city?: string | string[]; ats?: AtsId; min_open_jobs?: number; limit?: number; offset?: number } = {}): Promise<{
     total: number;
     companies: CompanySummary[];
   }> {
     const params: unknown[] = [];
     const p = (v: unknown) => (params.push(v), `$${params.length}`);
     const jobCond = ["j.closed_at is null"];
-    if (f.city) {
-      const canon = canonicalCity(f.city);
-      jobCond.push(canon ? `${p(canon)}::text = any(j.cities)` : `j.location ilike ${p(`%${f.city.trim()}%`)}::text`);
-    }
+    const city = cityCondition(f.city, p, "j.").cond;
+    if (city) jobCond.push(city);
     const where: string[] = [];
     if (f.query) where.push(`(c.name ilike ${p(`%${f.query.trim()}%`)}::text or c.slug ilike ${p(`%${f.query.trim().toLowerCase()}%`)}::text)`);
     if (f.ats) where.push(`c.ats = ${p(f.ats)}::text`);

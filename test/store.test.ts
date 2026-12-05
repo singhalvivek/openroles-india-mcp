@@ -44,6 +44,9 @@ test("search by text, city (old names too), remote and experience", async () => 
   assert.equal((await s.search({ query: "java OR react", sort: "relevance" })).total, 2, "every word counts; not every word must appear");
   assert.deepEqual(ids(await s.search({ city: "Gurgaon" })), ["greenhouse:acme:3"]);
   assert.deepEqual(ids(await s.search({ city: "bangalore" })), ["greenhouse:acme:1"]);
+  assert.deepEqual(ids(await s.search({ city: ["Gurgaon", "bangalore"] })).sort(), ["greenhouse:acme:1", "greenhouse:acme:3"], "several cities: a job in any of them");
+  assert.deepEqual(ids(await s.search({ city: ["Pune", "Nowhere-pur"] })), ["greenhouse:acme:2"], "an unknown name beside a known one");
+  assert.equal((await s.search({ city: [] as string[] })).total, 3, "no city: all of India");
   assert.deepEqual(ids(await s.search({ remote: true })), ["greenhouse:acme:2"]);
   // A job that states no experience and no level is kept; one asking 6+ years is not.
   assert.deepEqual(ids(await s.search({ max_experience_years: 3 })).sort(), ["greenhouse:acme:1", "greenhouse:acme:3"]);
@@ -219,6 +222,9 @@ test("repeats of one opening fold into one result with all its cities; thin city
   const inPune = await s.search({ role: "backend", city: "Pune" });
   assert.equal(inPune.strong, 1);
   assert.deepEqual(inPune.similar_in_other_cities, [{ city: "Bengaluru", openings: 2 }]);
+  const inPuneOrBengaluru = await s.search({ role: "backend", city: ["Pune", "Bangalore"] });
+  assert.equal(inPuneOrBengaluru.openings, 2);
+  assert.deepEqual(inPuneOrBengaluru.similar_in_other_cities, [], "the cities asked are not counted as elsewhere");
   await s.close();
 });
 
@@ -255,6 +261,7 @@ test("companies and status", async () => {
   );
   assert.equal((await s.companies({ min_open_jobs: 0 })).total, 2);
   assert.equal((await s.companies({ city: "Pune" })).companies[0]?.open_jobs, 1);
+  assert.equal((await s.companies({ city: ["Pune", "Gurgaon"] })).companies[0]?.open_jobs, 2);
   const st = await s.status();
   assert.equal(st.open_jobs, 3);
   assert.equal(st.companies, 2);

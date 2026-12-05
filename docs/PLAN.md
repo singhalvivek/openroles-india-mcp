@@ -16,10 +16,13 @@ terms forbid reading them by program.
 
 1. **Company list:** `data/companies.json`, 958 employers since round 1 (below): 96 found first by
    trying seed names on each system, the rest from boards named in the Common Crawl web archive.
-2. **Refresh:** reads every board, keeps India jobs, stores them in SQLite (`data/index.db`, 41 MB).
+2. **Refresh:** reads every board, keeps India jobs, stores them in Postgres (Supabase; PGlite for
+   tests and local runs). It started on SQLite (`data/index.db`, 41 MB): see Decisions.
 3. **Tools:** `search_jobs`, `get_job`, `get_application_form`, `new_jobs_since`, `find_company`,
-   `list_companies`, `index_status`. Answered from the index; only `check_live`,
-   `get_application_form` and `find_company`'s live lookup reach the employer's site.
+   `list_companies`, `index_status`. Answered from the index; only `get_job`'s `check_live`,
+   `get_application_form` and `find_company`'s live lookup reach the employer's site, and only on the
+   maintainer's own server. The public endpoint has the other six tools, index only
+   (`docs/PUBLIC-SITE.md`).
 
 Index built 2026-12-02: 2,798 open India jobs, 95 of 96 boards read (`ashby/cursor` not found), 236 s.
 Bengaluru 1,631 jobs. The same 96 boards hold 23,407 jobs worldwide.
