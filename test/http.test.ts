@@ -10,6 +10,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { databaseFor, loadEnvFile, ROOT, underTest } from "../src/config.ts";
 import { serveHttp } from "../src/http-server.ts";
+import { politenessKey } from "../src/http.ts";
 import { Store } from "../src/store.ts";
 import { FakeHttp, job } from "./helpers.ts";
 
@@ -65,4 +66,13 @@ test("hosted mode: /health, the API key, and tools over Streamable HTTP", async 
     server.close();
     await store.close();
   }
+});
+
+test("boards on a system that gives each employer a subdomain count as one host for the rate limits", () => {
+  assert.equal(politenessKey("acme.jobs.personio.de"), "jobs.personio.de");
+  assert.equal(politenessKey("Beta.Jobs.Personio.com"), "jobs.personio.com");
+  assert.equal(politenessKey("acme.teamtailor.com"), "teamtailor.com");
+  assert.equal(politenessKey("acme.recruitee.com"), "recruitee.com");
+  assert.equal(politenessKey("boards-api.greenhouse.io"), "boards-api.greenhouse.io", "others by their own host");
+  assert.equal(politenessKey("notteamtailor.com"), "notteamtailor.com");
 });

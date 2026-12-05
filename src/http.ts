@@ -40,6 +40,21 @@ export const result = (status: number, text: string, url: string): HttpResult =>
 });
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Systems that give each employer its own subdomain on the same servers: every board on one of
+ * them counts as one host for the limits below, or reading many boards at once would hit the
+ * system with many times the rate meant for one host (Personio answered 429, 2026-12-05).
+ */
+const SHARED_HOSTS = [/(?:^|\.)(jobs\.personio\.(?:de|com))$/i, /(?:^|\.)(teamtailor\.com)$/i, /(?:^|\.)(recruitee\.com)$/i];
+/** The host the per-host limits count a request under: the shared system for a board on one, else the host itself. */
+export function politenessKey(host: string): string {
+  for (const re of SHARED_HOSTS) {
+    const m = host.match(re);
+    if (m?.[1]) return m[1].toLowerCase();
+  }
+  return host.toLowerCase();
+}
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
 
 interface Slot {
@@ -71,7 +86,7 @@ export class FetchHttp implements Http {
   }
 
   async request(url: string, init: HttpInit = {}): Promise<HttpResult> {
-    const host = new URL(url).host;
+    const host = politenessKey(new URL(url).host);
     let slot = this.slots.get(host);
     if (!slot) this.slots.set(host, (slot = { active: 0, next: 0, waiting: [] }));
     while (slot.active >= this.perHost) await new Promise<void>((r) => slot.waiting.push(r));

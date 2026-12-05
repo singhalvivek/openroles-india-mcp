@@ -16,6 +16,9 @@ const BOARDS: [AtsId, string][] = [
   ["workable", "tiger-analytics"],
   // No Recruitee board with India jobs is known yet: this one checks the API's shape only.
   ["recruitee", "bunq"],
+  // Personio's and Teamtailor's own boards: few India jobs on either system, so these check the feeds' shape.
+  ["personio", "personio"],
+  ["teamtailor", "career"],
 ];
 
 const http = new FetchHttp({ userAgent: USER_AGENT });
