@@ -126,6 +126,7 @@ export const SEARCH_INPUT = {
     .optional()
     .describe(`By the employer's first-published date; where a board gives none, by when this index first saw the job. Default ${DEFAULT_POSTED_WITHIN_DAYS}; the index keeps ${KEEP_DAYS}.`),
   include_closed: z.boolean().default(false),
+  strong_only: z.boolean().optional().describe("Only strong (close) matches, leaving out the partial ones (near roles, some words or skills only). For alerts and lists sorted newest."),
   sort: z.enum(["relevance", "newest"]).optional().describe("Default: relevance when anything but place and date narrows the search, else newest."),
   limit: z.number().int().min(1).max(50).default(20),
   offset: z.number().int().min(0).max(350).default(0),

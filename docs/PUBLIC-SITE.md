@@ -77,7 +77,7 @@ what the public can trigger. The maintainer controls everything from their own P
 
 - Static and incrementally rebuilt pages (revalidate every 2 h): served from Vercel's cache; most
   visits touch neither Postgres nor Redis.
-- Feeds: `GET /feed` with the same parameters → RSS 2.0, the newest 50 (`src/feed.ts`); same gate
+- Feeds: `GET /feed` with the same parameters → RSS 2.0, the newest 50 strong matches (`src/feed.ts`); same gate
   ("web"), cache entry and counting (`usage:{date}:feed`); `cache-control: public, s-maxage=1800` so
   feed readers are answered from Vercel's CDN.
 - Interactive search: `GET /api/search?role=&city=&years=&skills=&q=&level=&remote=&type=&view=`

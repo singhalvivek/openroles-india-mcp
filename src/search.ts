@@ -42,6 +42,8 @@ export interface SearchFilter {
   /** A floor: jobs below it (entry level, internships, or asking at most fewer years) are partial. */
   min_experience_years?: number;
   include_closed?: boolean;
+  /** Only strong matches. */
+  strong_only?: boolean;
   /** relevance by default when anything but place and date narrows the search, else newest. */
   sort?: "relevance" | "newest";
   limit?: number;
@@ -381,13 +383,15 @@ export async function search(db: Db, f: SearchFilter, now: Date, opts: { walkIn?
   const recency = `greatest(0, 1 - extract(epoch from ${at(now)} - ${posted}) / 86400 / 30)`;
   const newest = `${posted} desc, id`;
   const order = f.sort === "newest" || !parts.length ? newest : `(${strong}) desc, ${score} + 0.05 * ${recency} desc, ${newest}`;
-  const cond = where.join(" and ");
+  // strong_only: close matches alone (a feed sorted newest would otherwise lead with near roles).
+  const cond = [...where, ...(f.strong_only ? [`(${strong})`] : [])].join(" and ");
 
   const rows = await read(
     `select ${summaryColumns(walkIn, now)}, fold_key, (${strong}) as strong, ${why} as why from ${from} where ${cond} order by ${order} limit 400`,
     params,
   );
-  const [count] = await read(`select count(*) as n from ${filtered} where ${cond}`, params);
+  // The strong test may read the words' places, which only the lateral join (from) works out.
+  const [count] = await read(`select count(*) as n from ${f.strong_only ? from : filtered} where ${cond}`, params);
 
   // Fold repeats of one opening into its best-ranked copy.
   const folded = new Map<string, { row: Row; cities: string[]; openings: number }>();

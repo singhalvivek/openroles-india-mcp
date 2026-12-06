@@ -355,3 +355,16 @@ test("a public server opened before a refresh adds the walk-in columns reads the
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("strong_only: close matches alone, by role and by words, the count too", async () => {
+  const s = await seeded();
+  await s.syncBoard({ ats: "lever", slug: "beta", name: "Beta" }, [job({ id: "lever:beta:1", title: "Full Stack Developer", description: "Node and React. 1-2 years of experience." })], 1, T1);
+  const all = await s.search({ role: "backend", sort: "newest" });
+  assert.ok(all.jobs.some((j) => j.match === "partial"));
+  const close = await s.search({ role: "backend", sort: "newest", strong_only: true });
+  assert.deepEqual(ids(close), ["greenhouse:acme:1"]);
+  assert.equal(close.total, 1);
+  const words = await s.search({ query: "java kafka", strong_only: true });
+  assert.deepEqual([ids(words), words.total], [["greenhouse:acme:1"], 1]);
+  await s.close();
+});

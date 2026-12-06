@@ -293,7 +293,8 @@ export async function handleFeed(req: Request, deps: PublicDeps): Promise<Respon
       delete asked.limit;
       delete asked.offset;
       delete asked.sort;
-      const parsed = SEARCH_FILTER.safeParse({ ...asked, sort: "newest", limit: FEED_ITEMS, offset: 0 });
+      // Close matches only: sorted newest, partial ones (near roles) would lead the feed.
+      const parsed = SEARCH_FILTER.safeParse({ ...asked, sort: "newest", strong_only: true, limit: FEED_ITEMS, offset: 0 });
       if (!parsed.success) return text(400, parsed.error.issues.map((i) => `${i.path.map((p) => PARAM_OF[String(p)] ?? String(p)).join(".") || "parameters"}: ${i.message}`).join("; "));
       filter = parsed.data;
       const search = searchJobs(deps.store);
