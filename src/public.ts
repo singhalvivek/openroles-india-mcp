@@ -92,11 +92,12 @@ async function indexVersion(kv: Kv): Promise<string> {
   return value;
 }
 
-/** An answer from the cache, else made and stored: cache:{index version}:{tool}:{sha256 of the arguments}. */
+/** An answer from the cache, else made and stored: cache:{index version}:{code version}:{tool}:{sha256 of the arguments}. */
 async function cached(kv: Kv, tool: string, args: unknown, make: () => Promise<string>): Promise<string> {
   const version = await quiet(indexVersion(kv), null);
   if (version === null) return make();
-  const key = `cache:${version}:${tool}:${sha256(canonical(args))}`;
+  // The code's version too: a release that changes an answer's shape is not served answers cached before it.
+  const key = `cache:${version}:${VERSION}:${tool}:${sha256(canonical(args))}`;
   const hit = await quiet(kv.get(key), null);
   if (hit !== null) return hit;
   const text = await make();

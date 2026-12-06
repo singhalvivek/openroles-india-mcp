@@ -66,7 +66,7 @@ what the public can trigger. The maintainer controls everything from their own P
    links not in the index), `list_companies`, `find_company` (index only), `new_jobs_since`,
    `index_status`. Not registered at all: `get_application_form`, live lookups, writes, admin.
 7. **Input checks:** the zod size limits already in `src/server.ts`.
-8. **Cache:** key `cache:{index:version}:{tool}:{sha256(canonical JSON of args)}`; hit → return.
+8. **Cache:** key `cache:{index:version}:{code version}:{tool}:{sha256(canonical JSON of args)}` (the code version, so a release never serves answers cached in an older shape); hit → return.
 9. **Miss:** query Postgres via the read-only login; store the answer with expiry 3 h.
 10. **Count:** `usage:{YYYY-MM-DD}:{tool}` INCR (expiry 90 days); for searches, ZINCRBY
     `top:{date}:cities` / `top:{date}:roles` (expiry 90 days). No caller keys in usage data.

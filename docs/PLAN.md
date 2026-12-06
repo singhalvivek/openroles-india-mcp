@@ -63,6 +63,10 @@ Bengaluru 1,631 jobs. The same 96 boards hold 23,407 jobs worldwide.
 | 2026-12-02 | A refresh writes only jobs that changed, judged by a fingerprint of what each row is built from, not by the dates boards send (question 41). |
 | 2026-12-02 | Guardrails before Supabase: a local leak check on every commit, `main` protected, Dependabot security updates, a board that suddenly lists nothing is not believed the first time, size limits on tool input, the repo's address in the user agent. Supabase and hosting guardrails follow with those steps (Tasks, "Guardrails"). |
 | 2026-12-02 | Storage: design A (stored search columns) plus the full description for now; measured after the first refresh, trimmed to design B or C if it nears Supabase's free 500 MB (question 40). |
+| 2026-12-05 | Releases: v0.1.1 better MCP answers (several cities or all India in one call, strong matches by required skills, `min_experience_years`, `get_job` with up to 10 ids, a deleted board's jobs close); v0.1.2 Personio and Teamtailor, the walk-in label, one rate limit per shared system; v0.2.0 any search as an RSS feed. |
+| 2026-12-05 | **Workday is not a source.** Its Cloudflare front answers our client with HTTP 429 even at a polite pace with an honest user agent; getting past it would be evading bot protection. The adapter is parked on the `workday-adapter` branch until Workday allows automated reads. |
+| 2026-12-05 | SuccessFactors and other custom career sites are reached, if at all, through one general reader of the schema.org `JobPosting` data sites publish for search engines (next section), not one adapter each. |
+| 2026-12-06 | The career-site reader is v1.0.0, with the targets and gates in "Career-site reader" below; each gate is passed on measured numbers before the next step. |
 ## Next, after data and search (proposed 2026-12-02)
 
 1. **Move the work into the repo**: Postgres
@@ -81,6 +85,60 @@ Bengaluru 1,631 jobs. The same 96 boards hold 23,407 jobs worldwide.
    companies (older archives, careers-page detector, Workday and Indian systems), which is what the
    remaining weak searches need; the extraction test set (question 33); your review of q03–q30
    (question 26).
+
+## Career-site reader (v1.0.0, planned 2026-12-06)
+
+Employers whose systems have no public feed often publish their jobs on their own sites as
+schema.org `JobPosting` data (search engines need it). One general reader covers them all.
+
+**How it reads, so it scales on free plans**
+- Sites found from Web Data Commons' `JobPosting` subset of Common Crawl (hosts publishing job
+  postings), never from private lists. A site is admitted only if robots.txt allows it, it has a
+  sitemap of job pages, its pages carry `JobPosting` with a location in India, and the hiring
+  organisation is the site's owner (no agencies).
+- Per pass only the sitemap is read, as a conditional request; a job page is read once, when its URL
+  is new or its `lastmod` moves. A job closes when its URL leaves the sitemap, answers 404/410, or
+  passes `validThrough`. A table of URL hashes remembers pages outside India or too old, read once.
+- Sites are tiered by how often they change: every 6 hours, daily or weekly.
+- One request a second per site (slower if robots.txt asks), an honest user agent, at most 50 new
+  pages per site per pass; a site that refuses (429, 403, a challenge) is backed off and dropped,
+  never worked around. Sites whose jobs exist only in JavaScript are left out.
+- Its own GitHub Actions workflow (`sites`), split into shards, every 6 hours, apart from the
+  2-hour ATS refresh. Redis only for the lock; Vercel not involved.
+- Space guard: jobs from sites get a budget of 150 MB; no new site is admitted while the database
+  is above 420 MB; their window drops to 30 days if needed. A job also on an ATS board keeps the
+  ATS copy.
+
+**Initial target (pilot)**: 100 candidate sites, run by hand, then twice a day for a week.
+
+| Measure | Target |
+|---|---|
+| Sites that qualify | at least 40 of 100 |
+| Open India jobs from them | at least 1,000 |
+| Database added | at most 25 MB |
+| One full pass | at most 20 minutes |
+| Requests per site per pass after the first | at most 5 on average (sitemap and new pages) |
+| Accuracy (title, employer, city, posting date) on 50 jobs checked by hand | at least 95% |
+| Agencies or job boards admitted | none |
+| Sites that refused us and were kept | none |
+| `npm run eval` | holds at 219.5/300 or rises |
+
+**Full target (v1.0.0)**
+
+| Measure | Target |
+|---|---|
+| Qualifying employer sites | 1,000 |
+| Open India jobs from them | 7,000 |
+| Their share of the database | at most 150 MB; the whole database under 420 MB |
+| A full pass, all shards | at most 60 minutes |
+| New job pages read a day | at most 3,000 |
+| A job closed after it leaves its sitemap | within 1 day |
+| Accuracy on 100 jobs checked by hand | at least 95% |
+| Sites that refused us and were kept | none |
+
+**Gates**: 100 → 300 → 600 → 1,000 sites. Each step only if MB per 1,000 jobs, pass time,
+requests per site and accuracy hold at the step before; otherwise stop and fix, or stay at that size.
+Each refresh records a "sites" section (read, skipped, refused, added, MB) for the weekly review.
 
 ## Company list rounds
 
