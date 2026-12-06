@@ -150,5 +150,14 @@ export function apiParams(s: SearchState, cityName: string | undefined): URLSear
   return p;
 }
 
+/** The search as an RSS feed (GET /feed, src/feed.ts): the same filters, the newest jobs first. */
+export function feedHref(s: SearchState, cityName: string | undefined): string {
+  const p = apiParams(s, cityName);
+  p.delete("limit");
+  p.delete("view");
+  const qs = p.toString();
+  return qs ? `/feed?${qs}` : "/feed";
+}
+
 /** Jobs per search page (the search allows up to 50). */
 export const RESULTS_LIMIT = 30;

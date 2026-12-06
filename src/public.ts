@@ -14,8 +14,11 @@ import { isPostgresUrl } from "./db.ts";
 import { callerKey, gate, openLimiter, type GateResult, type Limiter } from "./gate.ts";
 import { canonicalCity } from "./india.ts";
 import { INDEX_VERSION, openKv, today, upstashEnv, type Kv } from "./kv.ts";
+import { FEED_ITEMS, feedTitle, feedUrl, feedXml } from "./feed.ts";
+import type { SearchResult } from "./search.ts";
 import { CallerError, indexTools, register, SEARCH_INPUT, searchJobs } from "./server.ts";
 import { settingsReader, type Settings } from "./settings.ts";
+import { siteUrl } from "./site.ts";
 import { KEEP_DAYS, Store } from "./store.ts";
 import { ATS_IDS } from "./types.ts";
 
@@ -29,8 +32,8 @@ export interface PublicDeps {
 
 /** The public tools: everything else (get_application_form, live lookups, writes) is not registered at all. */
 export const PUBLIC_TOOLS = ["search_jobs", "get_job", "new_jobs_since", "find_company", "list_companies", "index_status"] as const;
-/** What usage is counted under: the public tools, and the website's search. */
-export const USAGE_NAMES = [...PUBLIC_TOOLS, "api_search"] as const;
+/** What usage is counted under: the public tools, the website's search and its feeds. */
+export const USAGE_NAMES = [...PUBLIC_TOOLS, "api_search", "feed"] as const;
 
 const MAX_BODY = 1 << 20;
 /** Answers live until the next refresh retires them, or 3 hours. */
@@ -118,7 +121,10 @@ export function buildPublicServer(deps: PublicDeps): McpServer {
   for (const t of indexTools(deps.store)) {
     register(server, { ...t, description: `${t.description} ${EMPLOYER_TEXT}` }, async (a) => {
       try {
-        const text = await cached(deps.kv, t.name, a, async () => JSON.stringify(await t.run(a)));
+        const answer = await cached(deps.kv, t.name, a, async () => JSON.stringify(await t.run(a)));
+        // A search's answer also carries its RSS feed, so the AI can hand the person a link to follow
+        // it. Added after the cache, which the website's search shares.
+        const text = t.name === "search_jobs" ? JSON.stringify({ ...(JSON.parse(answer) as object), feed_url: feedUrl(siteUrl(), a) }) : answer;
         return { content: [{ type: "text", text }] };
       } catch (e) {
         return { content: [{ type: "text", text: `ERROR: ${publicMessage(e)}` }], isError: true };
@@ -261,6 +267,45 @@ export async function handleSearch(req: Request, deps: PublicDeps): Promise<Resp
     }
   } catch (e) {
     return json(e instanceof CallerError ? 400 : 500, { error: publicMessage(e) });
+  }
+}
+
+/** Feed readers ask again on their own schedule: an answer is shared from the CDN for 30 minutes (refreshes are every 2 hours). */
+const FEED_HEADERS = { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=900, s-maxage=1800, stale-while-revalidate=3600" };
+const text = (status: number, body: string, headers: Record<string, string> = {}) =>
+  new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", ...headers } });
+
+/**
+ * GET /feed: a search as an RSS feed (src/feed.ts), the newest FEED_ITEMS jobs, with /api/search's
+ * parameters, rate limit and cache entry (search_jobs, sorted newest).
+ */
+export async function handleFeed(req: Request, deps: PublicDeps): Promise<Response> {
+  if (req.method !== "GET" && req.method !== "HEAD") return text(405, "GET only", { allow: "GET" });
+  const caller = callerKey(req.headers, deps.salt);
+  let filter: z.infer<typeof SEARCH_FILTER> | undefined;
+  try {
+    const g = await gate(deps, caller, "web");
+    if (!g.ok) return text(g.status, g.message, retryHeaders(g));
+    try {
+      const url = new URL(req.url);
+      const asked = searchArgs(url.searchParams);
+      delete asked.limit;
+      delete asked.offset;
+      delete asked.sort;
+      const parsed = SEARCH_FILTER.safeParse({ ...asked, sort: "newest", limit: FEED_ITEMS, offset: 0 });
+      if (!parsed.success) return text(400, parsed.error.issues.map((i) => `${i.path.map((p) => PARAM_OF[String(p)] ?? String(p)).join(".") || "parameters"}: ${i.message}`).join("; "));
+      filter = parsed.data;
+      const search = searchJobs(deps.store);
+      const args = filter as Parameters<typeof search.run>[0];
+      const result = JSON.parse(await cached(deps.kv, search.name, args, async () => JSON.stringify(await search.run(args)))) as SearchResult;
+      const site = siteUrl();
+      const xml = feedXml(result, { title: feedTitle(filter), link: `${site}/`, self: feedUrl(site, filter), now: deps.store.now() });
+      return new Response(req.method === "HEAD" ? null : xml, { status: 200, headers: FEED_HEADERS });
+    } finally {
+      await count(deps.kv, "feed", filter);
+    }
+  } catch (e) {
+    return text(e instanceof CallerError ? 400 : 500, publicMessage(e));
   }
 }
 

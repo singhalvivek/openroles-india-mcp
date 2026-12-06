@@ -4,7 +4,8 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { callerKey, MemoryLimiter } from "../src/gate.ts";
 import { MemoryKv, today } from "../src/kv.ts";
-import { buildPublicServer, handleMcp, handleSearch, openPublicDeps, searchArgs, type PublicDeps } from "../src/public.ts";
+import { feedTitle, feedUrl, xmlEscape } from "../src/feed.ts";
+import { buildPublicServer, handleFeed, handleMcp, handleSearch, openPublicDeps, searchArgs, type PublicDeps } from "../src/public.ts";
 import { DEFAULT_SETTINGS, mergeSettings, readSettings, settingsReader, writeSetting, type Settings } from "../src/settings.ts";
 import { Store, type SearchFilter } from "../src/store.ts";
 import { job } from "./helpers.ts";
@@ -219,7 +220,9 @@ test("GET /api/search: parameters as search_jobs' filters, the same limits, the 
     assert.equal(searches.seen.length, 1, "the second identical search comes from the cache");
     const { call } = await connect(deps);
     const viaMcp = await call("search_jobs", { role: "backend", city: "Bangalore", max_experience_years: 3, skills: ["java", "kafka"], remote: false, limit: 5 });
-    assert.deepEqual(viaMcp, body, "the same search over MCP is the same cache entry");
+    const { feed_url: feedOfMcp, ...mcpAnswer } = viaMcp;
+    assert.deepEqual(mcpAnswer, body, "the same search over MCP is the same cache entry");
+    assert.match(feedOfMcp, /\/feed\?role=backend&city=Bangalore/, "with its feed address added");
     assert.equal(searches.seen.length, 1);
     assert.equal((await handleSearch(search("q=kafka&sort=newest&days=60&type=full-time&level=mid,senior&company=acme"), deps)).status, 200);
     assert.deepEqual(searches.seen[1], { query: "kafka", sort: "newest", posted_within_days: 60, employment_type: "full-time", level: ["mid", "senior"], company: "acme", include_closed: false, limit: 20, offset: 0 });
@@ -257,4 +260,43 @@ test("GET /api/search: parameters as search_jobs' filters, the same limits, the 
 test("the website's search takes several cities, comma-separated, as search_jobs does", () => {
   assert.deepEqual(searchArgs(new URLSearchParams("city=Pune, Bangalore,Pune")), { city: ["Pune", "Bangalore"] });
   assert.deepEqual(searchArgs(new URLSearchParams("city=Pune")), { city: "Pune" });
+});
+
+const feed = (query: string, ip = "203.0.113.20") => new Request(`https://openroles.example/feed?${query}`, { headers: { "x-real-ip": ip } });
+
+test("GET /feed: a search as RSS, newest first, shared from the CDN, under the website's budget", async () => {
+  const deps = depsWith();
+  const res = await handleFeed(feed("role=backend,frontend&city=Bangalore,Pune"), deps);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type")!, /application\/rss\+xml/);
+  assert.match(res.headers.get("cache-control")!, /s-maxage=1800/);
+  const xml = await res.text();
+  assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<rss version="2.0"/);
+  assert.match(xml, /<title>Backend, Frontend jobs in Bengaluru or Pune · OpenRoles India<\/title>/);
+  assert.match(xml, /<atom:link href="https:\/\/openroles-india.vercel.app\/feed\?role=backend%2Cfrontend&amp;city=Bangalore%2CPune" rel="self"/);
+  assert.equal(xml.match(/<item>/g)?.length, 2);
+  assert.match(xml, /<guid isPermaLink="false">greenhouse:acme:1<\/guid>/);
+  assert.match(xml, /<title>Backend Engineer \(Java\) · Acme<\/title>/);
+  assert.match(xml, /<description>Acme · Bengaluru · onsite · 2–4 years\n\nSpring Boot and Kafka/);
+  assert.match(xml, /<pubDate>Fri, 20 Nov 2026 00:00:00 GMT<\/pubDate>/);
+  assert.equal((await handleFeed(feed("years=many"), deps)).status, 400);
+  assert.equal(await deps.kv.get(`usage:${today()}:feed`), "2");
+  const head = await handleFeed(new Request("https://openroles.example/feed", { method: "HEAD", headers: { "x-real-ip": "203.0.113.21" } }), deps);
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), "");
+});
+
+test("feeds: the address round-trips to the same search; text is escaped and stripped of what XML forbids", async () => {
+  const f = { query: 'kafka "event streams"', role: ["backend"], city: ["Pune", "Bengaluru"], skills: ["java"], max_experience_years: 3, remote: false, walk_in: true };
+  const url = new URL(feedUrl("https://x.example", f));
+  assert.equal(url.pathname, "/feed");
+  assert.deepEqual(searchArgs(url.searchParams), { query: f.query, role: "backend", city: ["Pune", "Bengaluru"], skills: ["java"], max_experience_years: 3, remote: false, walk_in: true });
+  assert.equal(xmlEscape(`R&D <lead> "x" \u0007ok`), "R&amp;D &lt;lead&gt; &quot;x&quot; ok");
+  assert.equal(feedTitle({ walk_in: true, city: "gurgaon" }), "Walk-in drives in Gurugram · OpenRoles India");
+});
+
+test("search_jobs over MCP answers with the search's feed address", async () => {
+  const { call } = await connect(depsWith());
+  const r = await call("search_jobs", { role: "backend", city: ["Pune", "Bangalore"] });
+  assert.equal(r.feed_url, "https://openroles-india.vercel.app/feed?role=backend&city=Pune%2CBangalore");
 });

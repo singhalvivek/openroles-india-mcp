@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fmtNum, plural } from "../../lib/format.ts";
 import { fromSearch, type Notice, type Results } from "../../lib/results.ts";
-import { apiParams, EMPTY_STATE, filterKey, hasFilters, pageHref, type FilterOptions, type SearchState, type View } from "../../lib/search-state.ts";
+import { apiParams, EMPTY_STATE, feedHref, filterKey, hasFilters, pageHref, type FilterOptions, type SearchState, type View } from "../../lib/search-state.ts";
 import { compose, rewrite, understand, vocabulary, withoutChip, type Chip, type Fields } from "../../lib/understand.ts";
 import type { SearchResult } from "../../src/search.ts";
 import { BoardLens } from "./BoardLens.tsx";
@@ -321,6 +321,14 @@ export function SearchApp({ initialState, initialResults, initialNotice, options
           summary
         )}
       </p>
+      {filtered && !busy && jobs.length > 0 ? (
+        <p className={styles.follow}>
+          <a href={feedHref(state, cityName(state.city))} type="application/rss+xml">
+            Follow this search
+          </a>{" "}
+          in a feed reader: new jobs show up there, with no account.
+        </p>
+      ) : null}
 
       {notice && notice.kind !== "limited" ? (
         <div className={styles.notice} role="alert">

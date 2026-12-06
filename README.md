@@ -111,6 +111,11 @@ public MCP endpoint, deployed on Vercel (region `bom1`). Design and decisions: [
   own server.
 - `/`: one search in three views (departure board, gazette, map); landing pages per city, city and
   role, role and employer; `/connect`, `/how-it-works`, `/status`, `sitemap.xml`, `llms.txt`.
+- `GET /feed`: any search as an RSS feed, with `/api/search`'s parameters (`/feed?role=backend&city=Pune,Bengaluru`,
+  `/feed?walk_in=true`), the newest 50 jobs. Job alerts with no account, no email and nothing stored
+  about the reader. Shared from Vercel's CDN for 30 minutes; a miss counts against the website's
+  rate limit. The search page links its feed, landing pages announce theirs (`<link rel="alternate">`),
+  and `search_jobs` on the public endpoint answers with `feed_url`, so an AI can hand it on.
 - Limits per caller (a salted hash of the IP address; IPv6 by its /64): 10 tool calls a minute and
   400 a day, counted in Upstash Redis; answers are cached there until the next refresh.
 - The index is refreshed every 2 hours by the GitHub Actions workflow `refresh`.

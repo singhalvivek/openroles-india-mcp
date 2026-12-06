@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
 import { isPostgresUrl } from "./db.ts";
 
-export const VERSION = "0.1.2";
+export const VERSION = "0.2.0";
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const DATA = resolve(ROOT, "data");
 

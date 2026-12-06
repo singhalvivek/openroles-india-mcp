@@ -47,6 +47,10 @@ const FAQ: { q: string; a: string }[] = [
     a: `No and no. There are limits instead: ${LIMITS.perMinute} searches a minute and ${LIMITS.perDay} a day for each connection.`,
   },
   {
+    q: "Can I get new jobs as they come?",
+    a: "Yes, with a feed reader and no account: every search has an RSS feed (the \"Follow this search\" link under the results), and city, role and company pages announce theirs. New jobs show up as new items after each refresh.",
+  },
+  {
     q: "What is stored about me?",
     a: "No account and no cookies of the site's own. To apply the limits, your network address is combined with a secret and hashed into a short key that lasts a minute or a day; the address itself is not stored. Daily counts of searches by tool, city and role are kept for 90 days, with no caller key in them.",
   },

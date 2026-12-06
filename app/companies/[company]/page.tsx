@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: landing?.title ?? `Jobs at ${name} in India`,
     description: landing?.description || `${name}'s open jobs in India, read straight from its own careers page and refreshed every 2 hours.`,
     path: landing?.path ?? `/companies/${company}`,
+    feed: { company: name },
     // Thin city and role pages (site.ts: indexable false) stay out of search engines.
     index: landing?.indexable !== false,
   });
