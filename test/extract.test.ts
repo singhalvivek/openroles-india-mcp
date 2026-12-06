@@ -91,6 +91,15 @@ test("fold key: the same opening apart from codes, brackets and places", () => {
   assert.notEqual(foldKey("Acme", "Backend Engineer"), foldKey("Beta", "Backend Engineer"));
 });
 
+test("fold key: underscored places and codes fold; the same title for different jobs does not", () => {
+  // Kotak posts one vacancy per branch, the branch or position codes after underscores.
+  assert.equal(foldKey("Kotak", "Personal Banker-Inbound_Mumbai"), foldKey("Kotak", "Personal Banker-Inbound_Pune"));
+  assert.equal(foldKey("Kotak", "Sky VRM_Sky Channel_0206_1461_1089222"), foldKey("Kotak", "Sky VRM_Sky Channel_0311_1461_1089555"));
+  // Wipro reuses a title for jobs that differ in their skills: those stay apart; the same skills in any order fold.
+  assert.notEqual(foldKey("Wipro", "Developer L4", ["java"]), foldKey("Wipro", "Developer L4", ["sap abap"]));
+  assert.equal(foldKey("Wipro", "Developer L4", ["java", "spring boot"]), foldKey("Wipro", "Developer L4 - Pune", ["spring boot", "java", "java"]));
+});
+
 test("extract: Bosch's underscored titles read as words", () => {
   const x = extract(job({ id: "smartrecruiters:boschgroup:1", title: "BGSW_2026_SAP_CONTROLLING_SME", description: "Run SAP CO." }), none);
   assert.deepEqual(x.roles, ["enterprise-apps"]);

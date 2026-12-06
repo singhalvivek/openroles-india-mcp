@@ -6712,5 +6712,413 @@
   "name": "Zynga Early",
   "india_jobs": 1,
   "total_jobs": 12
+ },
+ {
+  "ats": "eightfold",
+  "slug": "citi.eightfold.ai/citi.com",
+  "name": "Citi",
+  "india_jobs": 597,
+  "total_jobs": 2961,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "eightfold",
+  "slug": "qualcomm.eightfold.ai/qualcomm.com",
+  "name": "Qualcomm",
+  "india_jobs": 509,
+  "total_jobs": 2025,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "keka",
+  "slug": "beebommedia",
+  "name": "Beebom",
+  "india_jobs": 2,
+  "total_jobs": 3,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "keka",
+  "slug": "bolt",
+  "name": "Bolt Earth",
+  "india_jobs": 7,
+  "total_jobs": 7,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "keka",
+  "slug": "deshpandefoundation",
+  "name": "Deshpande Foundation",
+  "india_jobs": 2,
+  "total_jobs": 3,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "keka",
+  "slug": "gurully",
+  "name": "Gurully",
+  "india_jobs": 2,
+  "total_jobs": 2,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "keka",
+  "slug": "inc42",
+  "name": "Inc42",
+  "india_jobs": 22,
+  "total_jobs": 25,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "keka",
+  "slug": "jupiter",
+  "name": "Jupiter",
+  "india_jobs": 7,
+  "total_jobs": 8,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "keka",
+  "slug": "hr",
+  "name": "Keka",
+  "india_jobs": 38,
+  "total_jobs": 41,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "keka",
+  "slug": "msclinical",
+  "name": "MS Clinical Research",
+  "india_jobs": 24,
+  "total_jobs": 25,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "keka",
+  "slug": "nference",
+  "name": "nference",
+  "india_jobs": 2,
+  "total_jobs": 2,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "keka",
+  "slug": "rocketium",
+  "name": "Rocketium",
+  "india_jobs": 4,
+  "total_jobs": 4,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "keka",
+  "slug": "stayvista",
+  "name": "StayVista",
+  "india_jobs": 98,
+  "total_jobs": 98,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "keka",
+  "slug": "petfully",
+  "name": "Supertails",
+  "india_jobs": 17,
+  "total_jobs": 17,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "oracle",
+  "slug": "iabgcp.fa.ocs.oraclecloud.com/CX_1",
+  "name": "Havells",
+  "india_jobs": 712,
+  "total_jobs": 712,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "oracle",
+  "slug": "ibqbjb.fa.ocs.oraclecloud.com/CX_1",
+  "name": "Honeywell",
+  "india_jobs": 254,
+  "total_jobs": 1293,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "oracle",
+  "slug": "fa-etbm-saasfaprod1.fa.ocs.oraclecloud.com/CX_1",
+  "name": "IBS Software",
+  "india_jobs": 64,
+  "total_jobs": 82,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "oracle",
+  "slug": "jpmc.fa.oraclecloud.com/CX_1001",
+  "name": "JPMorgan Chase",
+  "india_jobs": 250,
+  "total_jobs": 6492,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "oracle",
+  "slug": "fa-exph-saasfaprod1.fa.ocs.oraclecloud.com/CX_2005",
+  "name": "Jubilant FoodWorks",
+  "india_jobs": 434,
+  "total_jobs": 435,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "oracle",
+  "slug": "hcbt.fa.em2.oraclecloud.com/CX",
+  "name": "Kotak Mahindra Bank",
+  "india_jobs": 5000,
+  "total_jobs": 12388,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "oracle",
+  "slug": "ejwl.fa.us2.oraclecloud.com/CX",
+  "name": "Marriott International",
+  "india_jobs": 1523,
+  "total_jobs": 12342,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "oracle",
+  "slug": "fa-eqgo-saasfaprod1.fa.ocs.oraclecloud.com/CX_1",
+  "name": "Nippon Life India Asset Management",
+  "india_jobs": 216,
+  "total_jobs": 216,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "oracle",
+  "slug": "eeho.fa.us2.oraclecloud.com/CX_45001",
+  "name": "Oracle",
+  "india_jobs": 502,
+  "total_jobs": 3095,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "oracle",
+  "slug": "iablcp.fa.ocs.oraclecloud.com/CX_1",
+  "name": "Tejas Networks",
+  "india_jobs": 31,
+  "total_jobs": 31,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "oracle",
+  "slug": "iabqiz.fa.ocs.oraclecloud.com/CX_1",
+  "name": "Vikram Solar",
+  "india_jobs": 12,
+  "total_jobs": 12,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "oracle",
+  "slug": "fa-etvl-saasfaprod1.fa.ocs.oraclecloud.com/CX_1",
+  "name": "Zensar Technologies",
+  "india_jobs": 221,
+  "total_jobs": 234,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "jobs.atos.net",
+  "name": "Atos",
+  "india_jobs": 26,
+  "total_jobs": 744,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "jobs.birlasoft.com",
+  "name": "Birlasoft",
+  "india_jobs": 512,
+  "total_jobs": 565,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "jobs.cargill.com",
+  "name": "Cargill",
+  "india_jobs": 87,
+  "total_jobs": 1939,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "careers.clariant.com",
+  "name": "Clariant",
+  "india_jobs": 10,
+  "total_jobs": 102,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "jobs.colgate.com",
+  "name": "Colgate-Palmolive",
+  "india_jobs": 67,
+  "total_jobs": 559,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "jobs.heromotocorp.com",
+  "name": "Hero MotoCorp",
+  "india_jobs": 96,
+  "total_jobs": 96,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "careers.lambda-cro.com",
+  "name": "Lambda Therapeutic Research",
+  "india_jobs": 9,
+  "total_jobs": 9,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "jobs.mahindracareers.com",
+  "name": "Mahindra",
+  "india_jobs": 561,
+  "total_jobs": 563,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "careers.novonordisk.com",
+  "name": "Novo Nordisk",
+  "india_jobs": 39,
+  "total_jobs": 456,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "careers.tataaig.com",
+  "name": "Tata AIG",
+  "india_jobs": 45,
+  "total_jobs": 45,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "careers.tatamotors.com",
+  "name": "Tata Motors",
+  "india_jobs": 144,
+  "total_jobs": 144,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "careers.vodafoneidea.com",
+  "name": "Vodafone Idea",
+  "india_jobs": 336,
+  "total_jobs": 336,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "careers.wipro.com",
+  "name": "Wipro",
+  "india_jobs": 5062,
+  "total_jobs": 6145,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "zoho",
+  "slug": "elephantdesign.zohorecruit.com",
+  "name": "Elephant Design",
+  "india_jobs": 7,
+  "total_jobs": 7,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "zoho",
+  "slug": "instasafe.zohorecruit.com",
+  "name": "InstaSafe",
+  "india_jobs": 11,
+  "total_jobs": 12,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "zoho",
+  "slug": "merillife.zohorecruit.in",
+  "name": "Meril",
+  "india_jobs": 13,
+  "total_jobs": 13,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "zoho",
+  "slug": "notionpress.zohorecruit.com",
+  "name": "Notion Press",
+  "india_jobs": 3,
+  "total_jobs": 3,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "zoho",
+  "slug": "nucleussoftware.zohorecruit.in",
+  "name": "Nucleus Software",
+  "india_jobs": 8,
+  "total_jobs": 21,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "zoho",
+  "slug": "oml.zohorecruit.in",
+  "name": "OML",
+  "india_jobs": 24,
+  "total_jobs": 24,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "zoho",
+  "slug": "skyroot.zohorecruit.in",
+  "name": "Skyroot Aerospace",
+  "india_jobs": 50,
+  "total_jobs": 50,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "zoho",
+  "slug": "eplane.zohorecruit.in",
+  "name": "The ePlane Company",
+  "india_jobs": 92,
+  "total_jobs": 92,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "careers.lupin.com",
+  "name": "Lupin",
+  "india_jobs": 33,
+  "total_jobs": 48,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "www.intasaccordcareers.com",
+  "name": "Intas Pharmaceuticals",
+  "india_jobs": 13,
+  "total_jobs": 36,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "successfactors",
+  "slug": "careers.iolcp.com",
+  "name": "IOL Chemicals and Pharmaceuticals",
+  "india_jobs": 6,
+  "total_jobs": 6,
+  "checked": "2026-12-06"
+ },
+ {
+  "ats": "ashby",
+  "slug": "sophos",
+  "name": "Sophos",
+  "india_jobs": 17,
+  "total_jobs": 91,
+  "checked": "2026-12-06"
  }
 ]

@@ -26,8 +26,9 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    # The first full load took 30 minutes; later ones fetch descriptions only for new jobs.
-    timeout-minutes: 120
+    # The first full load took 30 minutes; later ones fetch descriptions only for new jobs. A load of
+    # many new boards takes longer (Eightfold is read one request every 3 s): up to about 2 hours.
+    timeout-minutes: 170
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       # Optional. With them the refresh takes the lock and, when done, sets index:version, which

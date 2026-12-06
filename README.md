@@ -19,6 +19,10 @@ are deliberately not sources, so a job posted only there is not here.
 | Posted in the last 7 / 30 days | 1,709 / 4,836 |
 | Top cities | Bengaluru 5,186 · Pune 1,255 · Mumbai 1,115 · Hyderabad 898 · Gurugram 896 · Delhi 796 · Chennai 626 |
 
+On 2026-12-06, 51 more employers joined through the new readers (Keka, Zoho Recruit, SuccessFactors,
+Oracle, Eightfold): Wipro, Kotak Mahindra Bank, Mahindra, Tata Motors, Hero MotoCorp, Havells, Marriott,
+Citi, Qualcomm, JPMorgan Chase and others, listing about 17,800 India jobs (fewer within 30 days: Kotak's
+board keeps postings for months, and many boards post one opening per city or branch, folded in search).
 Many large Indian employers (Razorpay, Zomato, Flipkart) use systems not covered yet. Keka, Zoho Recruit,
 SuccessFactors, Oracle and Eightfold were added on 2026-12-06, after these counts; their boards are added by hand
 or by discovery (Keka and Zoho Recruit only). The first

@@ -14,7 +14,7 @@ import { experienceFrom } from "./text.ts";
 import type { Job, Workplace } from "./types.ts";
 import { walkIn } from "./walkin.ts";
 
-export const RULES_VERSION = 2;
+export const RULES_VERSION = 3;
 
 // ---------- the job's own text ----------
 
@@ -584,18 +584,28 @@ export function employmentType(boardField: string | null, title: string, exp: Ex
 const PLACE_WORDS =
   /^(india|remote|hybrid|onsite|on-site|wfh|bengaluru|bangalore|mumbai|pune|hyderabad|chennai|delhi|new delhi|gurugram|gurgaon|noida|kolkata|ahmedabad|kochi|coimbatore|jaipur|chandigarh|indore|thane|navi mumbai|trivandrum|thiruvananthapuram|vadodara|mohali|nagpur|lucknow|bhubaneswar|mysuru|mysore|ncr|pan india|all cities)$/i;
 
-/** Same company and the same title apart from codes, brackets and place names: one opening shown once. */
-export function foldKey(company: string, title: string): string {
+/**
+ * Same company, the same title apart from codes, brackets and place names, and the same skills: one
+ * opening shown once, with all its cities.
+ * - Underscores separate a title's parts too: "Personal Banker-Inbound_Mumbai" and
+ *   "Sky VRM_Sky Channel_0206_1461_1089222" (one vacancy each, posted per branch) fold.
+ * - The skills the job names are part of the key, so a reused title for different jobs
+ *   ("Developer L4" asking Java, and asking SAP ABAP) stays apart, while copies of one opening whose
+ *   wording differs a little still fold (found 2026-12-06 on Wipro's and Kotak's boards; hashing the
+ *   whole text split real copies and lowered the eval).
+ */
+export function foldKey(company: string, title: string, skills: string[] = []): string {
   const t = title
     .toLowerCase()
     .replace(/\(.*?\)|\[.*?\]/g, " ")
     .replace(/\br\d{5,}\b|\bref\w*\d+\w*|\b\d{4,}\b/g, " ")
     .replace(/\b(sr|snr)\.?(?=\s)/g, "senior")
-    .split(/\s*[-–|,@/]\s*/)
+    .split(/\s*[-–|,@/_]\s*/)
     .map((s) => s.replace(/\s+/g, " ").trim())
-    .filter((s) => s && !PLACE_WORDS.test(s))
+    .filter((s) => s && !PLACE_WORDS.test(s) && !/^\d+$/.test(s))
     .join(" ");
-  return `${company.toLowerCase().trim()}|${t}`;
+  const sk = [...new Set(skills)].sort().join(",");
+  return `${company.toLowerCase().trim()}|${t}${sk ? `|${sk}` : ""}`;
 }
 
 // ---------- every field for one job ----------
@@ -660,7 +670,7 @@ export function extract(job: Job, isBoiler: IsBoiler): Extracted {
     workplace: wp.value,
     workplace_source: wp.source,
     employment_type: employmentType(job.employment_type, title, exp),
-    fold_key: foldKey(job.company, job.title),
+    fold_key: foldKey(job.company, job.title, sk.all),
     rules_version: RULES_VERSION,
     ...walkIn(job.title, own, job.published_at),
   };
