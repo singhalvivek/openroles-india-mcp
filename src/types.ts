@@ -1,10 +1,16 @@
 import type { Http } from "./http.ts";
 
 /** The applicant tracking systems read. Each publishes its job boards through a public API. */
-export const ATS_IDS = ["greenhouse", "lever", "lever-eu", "ashby", "smartrecruiters", "workable", "recruitee", "personio", "teamtailor"] as const;
+export const BOARD_ATS_IDS = ["greenhouse", "lever", "lever-eu", "ashby", "smartrecruiters", "workable", "recruitee", "personio", "teamtailor"] as const;
+/**
+ * Every source a job can come from: the ATSs, and "site", employers' own career sites that publish
+ * schema.org JobPosting data (src/sites/), read through their sitemaps by `npm run sites` rather
+ * than listed as boards. A site's "board" is its host.
+ */
+export const ATS_IDS = [...BOARD_ATS_IDS, "site"] as const;
 export type AtsId = (typeof ATS_IDS)[number];
 
-/** One employer's board on one ATS. */
+/** One employer's board on one ATS, or one employer's career site (ats "site", slug its host). */
 export interface Board {
   ats: AtsId;
   slug: string;

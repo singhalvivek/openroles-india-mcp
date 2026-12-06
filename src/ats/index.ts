@@ -4,6 +4,7 @@ import { greenhouse } from "./greenhouse.ts";
 import { lever } from "./lever.ts";
 import { personio } from "./personio.ts";
 import { recruitee } from "./recruitee.ts";
+import { site } from "./site.ts";
 import { smartrecruiters } from "./smartrecruiters.ts";
 import { teamtailor } from "./teamtailor.ts";
 import { workable } from "./workable.ts";
@@ -18,6 +19,7 @@ export const ADAPTERS: Record<AtsId, Adapter> = {
   recruitee,
   personio,
   teamtailor,
+  site,
 };
 
 export interface JobRef {

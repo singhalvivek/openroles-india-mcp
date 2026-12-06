@@ -12,5 +12,6 @@ export const MCP_URL = `${SITE_URL}/mcp`;
 export const REVALIDATE_SECONDS = 7200;
 /** The public limits (the settings table's defaults); shown on /connect and /how-it-works. */
 export const LIMITS = DEFAULT_TOOL_LIMITS;
+/** The systems read. Employers' own career sites (`npm run sites`) join this list once data/sites.json has a site whose jobs are in the index. */
 export const SOURCES = ["Greenhouse", "Lever", "Ashby", "SmartRecruiters", "Workable", "Recruitee", "Personio", "Teamtailor"];
 export const abs = (path: string) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;

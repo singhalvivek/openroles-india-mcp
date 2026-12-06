@@ -40,6 +40,8 @@ export function databaseFor(opts: { hosted: boolean; db?: string; env?: Record<s
 export const DATABASE = databaseFor({ hosted: false });
 /** The company list: which board each employer uses. Committed; grown by `npm run discover`. */
 export const COMPANIES_PATH = process.env.COMPANIES_FILE || resolve(DATA, "companies.json");
+/** The career sites read by `npm run sites`: host, name, sitemaps and the pattern of their job pages. Committed. */
+export const SITES_PATH = process.env.SITES_FILE || resolve(DATA, "sites.json");
 export const SEED_PATH = resolve(DATA, "seed.json");
 /** More seed names and boards kept out of the repo (git-ignored), merged in when present. */
 export const SEED_LOCAL_PATH = resolve(DATA, "seed.local.json");

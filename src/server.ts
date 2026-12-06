@@ -12,7 +12,7 @@ import { CITY_NAMES } from "./india.ts";
 import { DEFAULT_POSTED_WITHIN_DAYS } from "./search.ts";
 import { KEEP_DAYS, type Store } from "./store.ts";
 import { companyName } from "./text.ts";
-import { ATS_IDS } from "./types.ts";
+import { ATS_IDS, BOARD_ATS_IDS } from "./types.ts";
 
 export interface Deps {
   store: Store;
@@ -48,7 +48,7 @@ const guard = async (fn: () => unknown) => {
 };
 
 const INSTRUCTIONS = `Jobs located in India, posted in the last ${KEEP_DAYS} days, read straight from employers' own careers
-boards (${ATS_IDS.join(", ")}). Every job links to the employer's real application form.
+boards (${BOARD_ATS_IDS.join(", ")}). Every job links to the employer's real application form.
 Start with search_jobs: turn what the person asks into its filters (role, skills, level, experience, city, remote,
 employment type) rather than packing everything into query words. Several cities go in one call as a list; with no
 city it searches all of India. Each result is a strong or a partial match, with
@@ -117,7 +117,7 @@ export const SEARCH_INPUT = {
       "true: only walk-in drives (go to the office on the stated days, no application first) whose days are still ahead or not stated; false: no walk-in drives. Every result says walk_in: its days, and passed when the last one is behind us.",
     ),
   company: z.string().max(100).optional().describe("Part of the employer's name."),
-  ats: z.enum(ATS_IDS).optional().describe("Only jobs from one applicant tracking system."),
+  ats: z.enum(ATS_IDS).optional().describe('Only jobs from one applicant tracking system ("site": employers\' own career sites).'),
   posted_within_days: z
     .number()
     .int()
@@ -143,7 +143,8 @@ const refOf = (a: { id?: string; url?: string }): JobRef => {
   }
   if (a.url) {
     const ref = jobFromUrl(a.url);
-    if (!ref) throw new CallerError(`not a careers link this server reads: ${a.url}. Supported: ${ATS_IDS.join(", ")}.`);
+    // Career sites' links are not recognised: their jobs are found by id, from search_jobs.
+    if (!ref) throw new CallerError(`not a careers link this server reads: ${a.url}. Supported: ${BOARD_ATS_IDS.join(", ")}.`);
     return ref;
   }
   throw new CallerError("give id or url");
@@ -366,7 +367,12 @@ const indexStatus = (store: Store) =>
     description: "How much the index covers and how fresh it is: companies, open jobs, jobs per ATS and city, last refresh.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false },
-    run: async () => ({ ...(await store.status()), top_cities: await store.cityCounts(10), sources: ATS_IDS }),
+    run: async () => {
+      const status = await store.status();
+      // Employers' own career sites count as a source once the index holds a job from one.
+      const sources = status.by_ats.some((a) => a.ats === "site") ? ATS_IDS : BOARD_ATS_IDS;
+      return { ...status, top_cities: await store.cityCounts(10), sources };
+    },
   });
 
 // The lists hold tools of different input shapes; each tool's own run is typed by its schema above.

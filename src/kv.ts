@@ -22,6 +22,8 @@ export interface Kv {
 export const INDEX_VERSION = "index:version";
 /** Held by a running refresh, so two never overlap (a scheduled one and a manual rerun). */
 export const REFRESH_LOCK = "lock:refresh";
+/** Held by a running pass of the career-site reader (src/sites/refresh.ts): its own, so it runs beside the ATS refresh. */
+export const SITES_LOCK = "lock:sites";
 
 /** Today in India (YYYY-MM-DD): the day usage is counted by. */
 export const today = (t = Date.now()) => new Date(t + 330 * 60_000).toISOString().slice(0, 10);

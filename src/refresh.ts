@@ -6,7 +6,7 @@ import { mapLimit, type Http } from "./http.ts";
 import { INDEX_VERSION, REFRESH_LOCK, type Kv } from "./kv.ts";
 import { inWindow, type Store } from "./store.ts";
 import { junkTitle } from "./text.ts";
-import { ATS_IDS, type Board, type Job } from "./types.ts";
+import { BOARD_ATS_IDS, type Board, type Job } from "./types.ts";
 
 export interface CompanyEntry extends Board {
   india_jobs?: number;
@@ -14,9 +14,10 @@ export interface CompanyEntry extends Board {
   checked?: string;
 }
 
+/** The ATS boards in the company list. Career sites are not boards: they are in data/sites.json, read by `npm run sites`. */
 export function loadCompanies(path: string): CompanyEntry[] {
   const list = JSON.parse(readFileSync(path, "utf8")) as CompanyEntry[];
-  return list.filter((c) => (ATS_IDS as readonly string[]).includes(c.ats) && c.slug);
+  return list.filter((c) => (BOARD_ATS_IDS as readonly string[]).includes(c.ats) && c.slug);
 }
 
 export interface RefreshStats {
