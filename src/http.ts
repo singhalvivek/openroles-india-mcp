@@ -11,6 +11,10 @@ export interface HttpResult {
   url: string;
   text: string;
   json<T = unknown>(): T | null;
+  /** Response headers, names in lower case, where the transport gives them (ETag and Last-Modified for conditional requests). */
+  headers?: Record<string, string>;
+  /** The body's bytes, kept only when it is gzip (a sitemap.xml.gz), which as text would be garbled. */
+  bytes?: Uint8Array;
 }
 
 /** All network access goes through this, so tests can hand in recorded answers. */
@@ -28,10 +32,11 @@ export class HttpError extends Error {
   }
 }
 
-export const result = (status: number, text: string, url: string): HttpResult => ({
+export const result = (status: number, text: string, url: string, extra: { headers?: Record<string, string>; bytes?: Uint8Array } = {}): HttpResult => ({
   status,
   url,
   text,
+  ...extra,
   json<T>() {
     try {
       return JSON.parse(text) as T;
@@ -126,7 +131,7 @@ export class FetchHttp implements Http {
     if (at > now) await sleep(at - now);
 
     let res: Response;
-    let text: string;
+    let body: Uint8Array;
     try {
       res = await fetch(url, {
         method: init.method ?? "GET",
@@ -141,7 +146,7 @@ export class FetchHttp implements Http {
         return this.attempt(url, init, slot, tries + 1);
       }
       // Inside the try: the timeout also covers reading the body, and a big board can run out of it there.
-      text = await res.text();
+      body = new Uint8Array(await res.arrayBuffer());
     } catch (e) {
       const code = String((e as { cause?: { code?: string } }).cause?.code ?? (e as Error).name);
       // A name that does not resolve will not resolve on a retry either (Recruitee boards are subdomains).
@@ -149,9 +154,15 @@ export class FetchHttp implements Http {
       await sleep(2000 * 2 ** tries);
       return this.attempt(url, init, slot, tries + 1);
     }
-    return result(res.status, text, res.url || url);
+    // Decoded as res.text() would (UTF-8, a byte-order mark dropped).
+    const text = new TextDecoder().decode(body);
+    const headers = Object.fromEntries([...res.headers].map(([k, v]) => [k.toLowerCase(), v]));
+    return result(res.status, text, res.url || url, { headers, ...(isGzip(body) ? { bytes: body } : {}) });
   }
 }
+
+/** Starts with gzip's magic number: a file served compressed as itself (sitemap.xml.gz), not by Content-Encoding. */
+export const isGzip = (b: Uint8Array | undefined): b is Uint8Array => !!b && b.length > 2 && b[0] === 0x1f && b[1] === 0x8b;
 
 /** Runs `fn` over `items`, at most `limit` at a time, keeping order. */
 export async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {

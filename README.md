@@ -52,6 +52,7 @@ with its data in `data/pgdata` (or `PGLITE_DIR`). Set it in the environment, or 
 ```bash
 npm install
 npm run refresh        # reads every board in data/companies.json into the index (30 minutes the first time)
+npm run sites          # reads the career sites in data/sites.json (none listed yet; see "Career sites")
 npm run coverage       # what the index holds
 npm test               # unit tests, no network, no database server (PGlite in memory)
 npm run eval           # the search test set: 30 searches, scored against judged results
@@ -144,6 +145,7 @@ Vercel environment variables:
 |---|---|---|
 | `data/companies.json` | **The company list**: which ATS and board name each employer uses, with its India job count when last checked. This is the asset; review and edit names freely. | yes |
 | `data/seed.json` | Inputs to discovery: employer names to try, and known board names. | yes |
+| `data/sites.json` | Employers' own career sites for `npm run sites`: host, name, sitemaps, and a pattern for the URLs of job pages. Empty so far. | yes |
 | The index | Postgres (`DATABASE_URL`, else PGlite in `data/pgdata`): every India job posted in the last 90 days, open or recently closed, with the fields the rules read from it, built by `npm run refresh`. | no |
 | `eval/` | The search test set: searches, the filters a caller would pass, independent judges' and the maintainer's verdicts, reference runs. | yes |
 
@@ -204,6 +206,34 @@ should name its own address.
 | Oracle Recruiting Cloud | the candidate site's public REST resources, filtered to India on Oracle's side | one call per job, fetched once | not published | the board is `<host>/<site>` (`eeho.fa.us2.oraclecloud.com/CX_45001`). A site number the host lacks answers with the host's jobs, so boards come from careers links, never guesses |
 | Eightfold | the career site's search API (`/api/pcsx/search`), filtered to India on its side, 10 a page | one call per job, fetched once | not published | the board is `<host>/<company domain>` (`qualcomm.eightfold.ai/qualcomm.com`); a careers link names the domain in `?domain=`. Tightly rate limited |
 
+### Career sites
+
+Employers whose systems have no public feed often publish their jobs on their own career sites as
+schema.org `JobPosting` data, for Google for Jobs. `npm run sites` (`src/sites/`, the workflow
+`sites`) reads such sites, listed by hand in `data/sites.json`
+(`{ "host", "name", "sitemaps": [...], "job_pattern": "<regex for job-page URLs>" }`). The reader
+is built and tested; **no site is listed yet**, so the index holds no job from one. Their jobs come
+under `ats: "site"`, with ids `site:<host>:<page path>`.
+
+How it reads:
+
+- each pass asks only for the site's sitemaps (indexes followed, at most 20 files), as conditional
+  requests: an unchanged sitemap answers 304 and nothing more is fetched;
+- a job page is read once, when its URL first appears or its `lastmod` moves, and only if
+  robots.txt allows it; pages found outside India, without `JobPosting`, expired or gone are
+  remembered and not read again (for 180 days);
+- at most 50 pages a site a pass, one request a second to each site (fewer pages where robots.txt
+  asks for a slower pace), 20 sites at a time;
+- a job closes when its URL leaves the sitemap (a sitemap that suddenly lists nothing is believed
+  only on the second read), when its page answers 404 or 410, or when it passes `validThrough`;
+- above 420 MB of database no page is read, though sitemaps still close jobs.
+
+What it never does: retry a refusal another way. A site answering 403 or 429, or a bot challenge
+("Just a moment...", a captcha), is counted as refusing; it is not retried with other headers,
+another user agent or another tool. After 3 refusals in a row it is not read again and its jobs
+close. Pages whose jobs exist only in JavaScript are not read (there is no browser), and no
+application form is read.
+
 **Before charging anyone:** read each ATS's API terms. These endpoints are public and widely used
 by aggregators, but "public" is not the same as "licensed for resale", and Ashby's form endpoint is
 an internal one its pages use.
@@ -228,6 +258,12 @@ shown as published.
   not a source until Workday allows automated reads.
 - **More SuccessFactors, Oracle and Eightfold boards**: each lives on the employer's own host, so
   names cannot be guessed; boards come from careers links and a hand-made list.
+- **TurboHire** (robots.txt disallows everyone but Googlebot) and **PeopleStrong** (its own site's
+  robots.txt disallows the `/api/` path its customers' career portals serve jobs from) are not read.
+- **Employers' own career sites**: the general reader for sites that publish schema.org
+  `JobPosting` data is built ("Career sites" above), but its list of sites is still empty. A pilot
+  over 1,500 Indian companies from Wikidata (2026-12-06) found few such sites: most have no sitemap of
+  job pages, and many use a hiring system instead (Darwinbox most often).
 - **Packaging and billing**: an Apify listing (or another marketplace), pricing, and per-customer keys.
 - **The company list is only as wide as the seed.** Sources for more names: funding databases,
   startup lists, and every careers link customers pass to `get_job`.
@@ -235,7 +271,8 @@ shown as published.
 ## Layout
 
 ```
-src/ats/        one adapter per ATS: list a board, get a job, read its form
+src/ats/        one adapter per ATS: list a board, get a job, read its form (site.ts: one career-site page)
+src/sites/      the career-site reader: JSON-LD JobPosting, sitemaps and robots.txt, what it remembers, a pass
 src/india.ts    is a location in India, and which cities (canonical names)
 src/text.ts     HTML to text, dates, experience years, salary formatting
 src/extract.ts  the rules: own text vs boilerplate, requirements, experience, level, roles, skills, workplace
@@ -252,7 +289,7 @@ src/gate.ts     maintenance, blocked callers, rate limits per caller
 src/kv.ts       the small Redis surface (Upstash, or memory in tests)
 src/settings.ts the public site's settings, from the settings table
 src/site.ts     what the website's pages read: counts, landing pages, sitemap, llms.txt
-src/cli/        discover, refresh, coverage, smoke, eval, admin
+src/cli/        discover, refresh, sites, coverage, smoke, eval, admin
 app/            the website and the /mcp and /api/search routes (Next.js)
 components/     the website's components: the three search views, landing pages
 lib/            the website's data layer, formatting, structured data

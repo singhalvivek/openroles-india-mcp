@@ -109,6 +109,29 @@ schema.org `JobPosting` data (search engines need it). One general reader covers
   is above 420 MB; their window drops to 30 days if needed. A job also on an ATS board keeps the
   ATS copy.
 
+**Built (2026-12-06, branch `sites-reader`; not run against any real site yet)**
+- `site` as a source (`src/ats/site.ts`): a board is a site's host, a job id `site:<host>:<path and
+  query>`; `get_job` reads one page live on the maintainer's server. Kept out of discovery and
+  `data/companies.json`; source lists name it only once a site's jobs are in the index.
+- JSON-LD reading (`src/sites/jsonld.ts`): `JobPosting` alone, in lists, in `@graph` or nested;
+  locations as Place / PostalAddress with the country as a code, a name or an object (a country
+  other than India settles it), remote work open to India, salary, months of experience,
+  `validThrough`, the canonical link; broken blocks skipped.
+- One pass (`npm run sites`, `src/sites/refresh.ts`, workflow `sites` every 6 hours as a fallback
+  schedule): sitemaps by conditional request (indexes followed, 20 files a site, gzip unpacked);
+  a URL table (`site_urls`) so a page is read once, again only when its `lastmod` moves, and pages
+  outside India, without `JobPosting`, expired, gone or disallowed by robots.txt are not read again
+  for 180 days; robots.txt obeyed (its own group, longest rule, crawl delay as fewer pages); 50
+  pages a site a pass, one request a second per site, 20 sites at a time; the site's jobs through
+  `syncBoard` like an ATS board; refusals (403, 429, a challenge) counted, never worked around,
+  3 in a row and the site is dropped and its jobs closed; space guard at 420 MB (no pages read,
+  sitemaps still close jobs); a run of kind "sites" with sites read, skipped, refused, sitemaps
+  unchanged, pages read and waiting, jobs added and closed, MB and seconds; lock `lock:sites`, and
+  `index:version` bumped when done.
+- Not built yet: finding and admitting sites (`data/sites.json` is empty), tiers by how often a
+  site changes, shards, the 150 MB budget for site jobs and the 30-day window, preferring the ATS
+  copy of a job found on both, and a closed job's 404 noticed without its `lastmod` moving.
+
 **Initial target (pilot)**: 100 candidate sites, run by hand, then twice a day for a week.
 
 | Measure | Target |
@@ -364,7 +387,8 @@ Recommendations are mine; nothing here is decided until you answer.
   - Links users pass to `get_job` queue new boards.
   - New readers: Personio and Teamtailor (public feeds answered 2026-11-23); Workday (public feed,
     but refused with HTTP 429 twice); Keka, Darwinbox, Zoho Recruit (no public feed found yet).
-  - General reader for custom sites that embed schema.org `JobPosting` data.
+  - General reader for custom sites that embed schema.org `JobPosting` data: built 2026-12-06
+    ("Career-site reader" above); the list of sites is still to be made.
 - **Company profiles:** type, industries, headquarters country, founded, size. Sources: the
   "About us" paragraph at the top of the company's job descriptions, Wikidata, the company website.
   Not usable: Crunchbase and Tracxn (restrict reuse), LinkedIn (forbids reading by program).

@@ -1,0 +1,56 @@
+name: sites
+# One pass of the career-site reader (`npm run sites`): every site in data/sites.json, read through
+# its sitemaps into the index in the Postgres server named by the repository secret DATABASE_URL,
+# apart from the 2-hour ATS refresh (its own lock, lock:sites). GitHub's schedule below, every 6
+# hours at 01:00, 07:00, 13:00 and 19:00 UTC (between the ATS refresh's runs at :30 past even
+# hours), is a fallback: on the free plan it runs late and sometimes not at all, so a more reliable
+# trigger (a QStash schedule calling the dispatch API, as for refresh) can be added. A pass that
+# starts within the hour of the last does nothing (`npm run sites` skips it; force overrides).
+# By hand: the Actions tab (tick force to run regardless). A run still going when the next is due
+# makes it wait (concurrency below). Until the secret exists, a run only says so.
+on:
+  schedule:
+    - cron: "0 1,7,13,19 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Read the sites even if a pass started within the hour"
+        type: boolean
+        default: false
+concurrency:
+  group: sites
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  sites:
+    runs-on: ubuntu-latest
+    # One request a second per site and at most 50 pages a site a pass keep a pass well under this.
+    timeout-minutes: 90
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # Optional. With them the pass takes the lock and, when done, sets index:version, which
+      # retires the public site's cached answers; without them both are skipped.
+      UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+      UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+    steps:
+      - name: Database secret
+        id: db
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::notice::No DATABASE_URL secret yet: nothing to read."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.db.outputs.ready == 'true'
+        uses: actions/checkout@v5
+      - if: steps.db.outputs.ready == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.db.outputs.ready == 'true'
+        run: npm ci --omit=dev
+      - if: steps.db.outputs.ready == 'true'
+        run: npm run sites -- ${{ inputs.force && '--force' || '' }}

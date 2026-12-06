@@ -7,6 +7,7 @@ import { lever } from "./lever.ts";
 import { oracle } from "./oracle.ts";
 import { personio } from "./personio.ts";
 import { recruitee } from "./recruitee.ts";
+import { site } from "./site.ts";
 import { smartrecruiters } from "./smartrecruiters.ts";
 import { successfactors } from "./successfactors.ts";
 import { teamtailor } from "./teamtailor.ts";
@@ -28,6 +29,7 @@ export const ADAPTERS: Record<AtsId, Adapter> = {
   successfactors,
   oracle,
   eightfold,
+  site,
 };
 
 export interface JobRef {

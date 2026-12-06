@@ -92,6 +92,21 @@ alter table companies add column if not exists read_at timestamptz;
 -- The public site's settings (maintenance, rate limits, blocked callers; src/settings.ts), changed
 -- by \`npm run admin\` and read by the public server once a minute.
 create table if not exists settings (key text primary key, value jsonb not null, updated_at timestamptz not null default now());
+-- The career-site reader (src/sites/), between passes: each site's refusals in a row; each sitemap
+-- file's validators for conditional requests (and an index's files, for when it answers 304); and
+-- each job-page URL its sitemaps list, with what reading the page found (kind: job, not_india,
+-- not_jobposting, expired, gone or disallowed; null until read), so a page is read again only when
+-- its lastmod moves. The public site never reads these.
+create table if not exists sites (
+  host text primary key, refusals integer not null default 0, refused_at timestamptz, read_at timestamptz, note text);
+create table if not exists site_sitemaps (
+  host text not null, url text not null, kind text not null, etag text, last_modified text,
+  children text[] not null default '{}', read_at timestamptz not null, primary key (host, url));
+create table if not exists site_urls (
+  hash text primary key, host text not null, url text not null, sitemap text not null, listed boolean not null,
+  lastmod text, read_lastmod text, kind text, job_id text, valid_through timestamptz,
+  first_seen timestamptz not null, last_seen timestamptz not null, read_at timestamptz);
+create index if not exists site_urls_host on site_urls (host);
 -- Row-level security with no policies: a login that does not own the tables (Supabase's web API,
 -- for one) reads and writes nothing unless a policy allows it. The owner, which this code uses, is
 -- not affected. The website's read-only login gets a select policy from db/web-login.sql.
@@ -101,11 +116,14 @@ alter table jobs enable row level security;
 alter table company_text enable row level security;
 alter table runs enable row level security;
 alter table settings enable row level security;
+alter table sites enable row level security;
+alter table site_sitemaps enable row level security;
+alter table site_urls enable row level security;
 -- Supabase grants its web-API roles access to every new table by default: take it back.
 do $$ declare r text; begin
   foreach r in array array['anon', 'authenticated'] loop
     if exists (select from pg_roles where rolname = r) then
-      execute format('revoke all on schema_info, companies, jobs, company_text, runs, settings from %I', r);
+      execute format('revoke all on schema_info, companies, jobs, company_text, runs, settings, sites, site_sitemaps, site_urls from %I', r);
       execute format('revoke all on sequence runs_id_seq from %I', r);
     end if;
   end loop;
@@ -484,12 +502,32 @@ export class Store {
     await this.db.query(`update jobs set closed_at = $2::timestamptz where lower(id) = lower($1) and closed_at is null`, [id, now.toISOString()]);
   }
 
+  /** Closes every open job of a board no longer read (a career site that refused us): returns how many. */
+  async closeBoard(board: Board, now: Date = this.now()): Promise<number> {
+    const rows = await this.db.query(`update jobs set closed_at = $3::timestamptz where ats = $1 and slug = $2 and closed_at is null returning id`, [
+      board.ats,
+      board.slug,
+      now.toISOString(),
+    ]);
+    return rows.length;
+  }
+
   // ---------- reading ----------
 
   /** What a refresh reuses rather than fetching again: each saved job's description and full links. */
   async savedJobs(board: Board): Promise<Map<string, { description: string; url: string; apply_url: string }>> {
     const rows = await this.db.query(`select id, description, url, apply_url from jobs where ats = $1 and slug = $2`, [board.ats, board.slug]);
     return new Map(rows.map((r) => [String(r.id), { description: String(r.description), url: String(r.url), apply_url: String(r.apply_url) }]));
+  }
+
+  /**
+   * A board's stored jobs, open or closed, as the jobs they were read as. The career-site reader
+   * reads a page once, so a site's current jobs are mostly these, passed back to syncBoard with the
+   * few pages read this time; read back like this, an unchanged job keeps its fingerprint.
+   */
+  async boardJobs(board: Board): Promise<Map<string, Job>> {
+    const rows = await this.db.query(`select * from jobs where ats = $1 and slug = $2`, [board.ats, board.slug]);
+    return new Map(rows.map((r) => [String(r.id), jobOf(r)]));
   }
 
   /** One stored job as get_job shows it; ids match case-insensitively. */

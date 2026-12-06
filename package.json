@@ -13,6 +13,7 @@
     "start:http": "node --disable-warning=ExperimentalWarning --import tsx src/main.ts --http",
     "discover": "node --disable-warning=ExperimentalWarning --import tsx src/cli/discover.ts",
     "refresh": "node --disable-warning=ExperimentalWarning --import tsx src/cli/refresh.ts",
+    "sites": "node --disable-warning=ExperimentalWarning --import tsx src/cli/sites.ts",
     "coverage": "node --disable-warning=ExperimentalWarning --import tsx src/cli/coverage.ts",
     "smoke": "node --disable-warning=ExperimentalWarning --import tsx src/cli/smoke.ts",
     "test": "node --disable-warning=ExperimentalWarning --import tsx --test --test-concurrency=1 \"test/**/*.test.ts\"",
