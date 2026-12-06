@@ -1,5 +1,5 @@
 /**
- * The index, in Postgres: every India job posted in the last 90 days, open or closed, with the
+ * The index, in Postgres: every India job posted in the last 30 days, open or closed, with the
  * fields src/extract.ts works out when a job is saved; each board's company boilerplate, stored
  * once; the company list's read status; and refresh runs. Search queries are in src/search.ts.
  */
@@ -22,7 +22,12 @@ import { DEFAULT_SETTINGS } from "./settings.ts";
 import type { AtsId, Board, Job, Workplace } from "./types.ts";
 
 /** Jobs posted (or, where a board gives no date, first seen) longer ago than this are dropped. */
-export const KEEP_DAYS = 90;
+/**
+ * Jobs posted (or, with no date, first seen) in the last this many days are kept. 90 until
+ * 2026-12-06; 30 since, to make room on the free database for the new sources (searches already
+ * covered 30 days by default).
+ */
+export const KEEP_DAYS = 30;
 const DAY = 86_400_000;
 export const windowStart = (now: Date) => new Date(now.getTime() - KEEP_DAYS * DAY);
 /** Is a job recent enough to keep? A job with no posting date counts from when it was first seen. */
@@ -471,6 +476,12 @@ export class Store {
       };
     });
     return result;
+  }
+
+  /** When each board was last read successfully, by "ats/slug". */
+  async readTimes(): Promise<Map<string, string>> {
+    const rows = await this.db.query(`select ats, slug, read_at from companies where read_at is not null`);
+    return new Map(rows.map((r) => [`${r.ats}/${r.slug}`, isoOf(r.read_at)!]));
   }
 
   /** A board that could not be read keeps its jobs as they were. */

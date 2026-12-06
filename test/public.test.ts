@@ -224,8 +224,8 @@ test("GET /api/search: parameters as search_jobs' filters, the same limits, the 
     assert.deepEqual(mcpAnswer, body, "the same search over MCP is the same cache entry");
     assert.match(feedOfMcp, /\/feed\?role=backend&city=Bangalore/, "with its feed address added");
     assert.equal(searches.seen.length, 1);
-    assert.equal((await handleSearch(search("q=kafka&sort=newest&days=60&type=full-time&level=mid,senior&company=acme"), deps)).status, 200);
-    assert.deepEqual(searches.seen[1], { query: "kafka", sort: "newest", posted_within_days: 60, employment_type: "full-time", level: ["mid", "senior"], company: "acme", include_closed: false, limit: 20, offset: 0 });
+    assert.equal((await handleSearch(search("q=kafka&sort=newest&days=20&type=full-time&level=mid,senior&company=acme"), deps)).status, 200);
+    assert.deepEqual(searches.seen[1], { query: "kafka", sort: "newest", posted_within_days: 20, employment_type: "full-time", level: ["mid", "senior"], company: "acme", include_closed: false, limit: 20, offset: 0 });
   } finally {
     searches.restore();
   }

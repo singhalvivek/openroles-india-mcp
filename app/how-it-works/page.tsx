@@ -125,7 +125,7 @@ export default async function HowItWorksPage() {
             <h3>In</h3>
             <ul>
               <li>Jobs located in India, in a named city or anywhere in India, including remote ones open to India.</li>
-              <li>Jobs posted in the last 90 days that the employer still lists.</li>
+              <li>Jobs posted in the last 30 days that the employer still lists.</li>
               <li>One entry per opening: the same job posted for several cities shows once, with every city.</li>
             </ul>
             <h3>Not in</h3>

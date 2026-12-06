@@ -96,4 +96,9 @@ export interface Adapter {
   form?(slug: string, jobId: string, http: Http): Promise<FormQuestion[] | null>;
   /** Fills what the list omits (SmartRecruiters, Oracle and Eightfold descriptions). */
   complete?(job: Job, http: Http): Promise<Job>;
+  /**
+   * Read a board at most this often (hours): for systems whose boards are heavy to read (a
+   * SuccessFactors feed can be 50 MB). A board read sooner is left as it is, like one not read.
+   */
+  readEveryHours?: number;
 }

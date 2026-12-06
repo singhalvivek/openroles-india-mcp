@@ -39,6 +39,8 @@ export interface RefreshStats {
   gone: string[];
   /** Jobs written: new, reopened or changed. Unchanged jobs are left alone. */
   written: number;
+  /** Boards not read this time because their system is read less often (readEveryHours) and they were read recently. */
+  not_due: number;
   descriptions_fetched: number;
   seconds: number;
   /** Why nothing was read, when another refresh held the lock. */
@@ -64,7 +66,7 @@ const LOCK_SECONDS = 3 * 3600;
  * Reads every board once and brings the index up to date, in three steps: read every board; work
  * out the paragraphs common to many boards (equal-opportunity and privacy notices), which no job
  * is searched by; then write each board's jobs. Only jobs posted in the window the index keeps
- * (90 days) are written, and descriptions are fetched only for those. A board that fails keeps its
+ * (KEEP_DAYS, 30 days) are written, and descriptions are fetched only for those. A board that fails keeps its
  * jobs as they were: only a successful read may close a job.
  * With a Kv (Redis), a refresh first takes the lock lock:refresh and returns at once if another
  * holds it; when done it sets index:version to its finish time, which retires the public site's
@@ -107,6 +109,7 @@ const emptyStats = (boards: Board[]): RefreshStats => ({
   held: [],
   gone: [],
   written: 0,
+  not_due: 0,
   descriptions_fetched: 0,
   seconds: 0,
 });
@@ -122,7 +125,17 @@ async function readBoards(store: Store, boards: Board[], http: Http, opts: Optio
 
   const read: { board: Board; jobs: Job[]; total: number; gone?: boolean }[] = [];
   let done = 0;
-  await mapLimit(boards, opts.concurrency ?? 6, async (b) => {
+  const lastRead = await store.readTimes();
+  // A board whose system is read less often, read within that time (less half an hour of slack, so
+  // a refresh starting a little early does not skip a day), is left as it is.
+  const due = (b: Board) => {
+    const every = ADAPTERS[b.ats].readEveryHours;
+    const at = lastRead.get(`${b.ats}/${b.slug}`);
+    return !every || !at || started.getTime() - Date.parse(at) >= (every - 0.5) * 3_600_000;
+  };
+  const dueBoards = boards.filter(due);
+  stats.not_due = boards.length - dueBoards.length;
+  await mapLimit(dueBoards, opts.concurrency ?? 6, async (b) => {
     const adapter = ADAPTERS[b.ats];
     try {
       const listing = await adapter.list(b.slug, http);

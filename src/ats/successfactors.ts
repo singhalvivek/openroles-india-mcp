@@ -91,6 +91,8 @@ function channelName(xml: string): string {
 
 export const successfactors: Adapter = {
   ats: "successfactors",
+  // Whole feeds of every job worldwide (Wipro's is 49 MB): once a day is enough, and kind to the employer.
+  readEveryHours: 24,
   boardUrl: (slug) => `https://${slug.toLowerCase()}/`,
 
   async list(slug, http) {

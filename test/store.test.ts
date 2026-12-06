@@ -165,7 +165,7 @@ test("only the first 12 words or phrases of a query count", async () => {
   await s.close();
 });
 
-test("only jobs posted in the last 90 days are kept", async () => {
+test("only jobs posted in the window the index keeps (KEEP_DAYS) are kept", async () => {
   const s = await seeded();
   const r = await s.syncBoard(board, [job({ id: "greenhouse:acme:1" }), job({ id: "greenhouse:acme:9", published_at: "2026-08-01T00:00:00.000Z" })], 10, T2);
   assert.equal(r.open, 1, "an old job still listed is not written");

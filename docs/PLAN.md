@@ -66,6 +66,8 @@ Bengaluru 1,631 jobs. The same 96 boards hold 23,407 jobs worldwide.
 | 2026-12-05 | Releases: v0.1.1 better MCP answers (several cities or all India in one call, strong matches by required skills, `min_experience_years`, `get_job` with up to 10 ids, a deleted board's jobs close); v0.1.2 Personio and Teamtailor, the walk-in label, one rate limit per shared system; v0.2.0 any search as an RSS feed. |
 | 2026-12-05 | **Workday is not a source.** Its Cloudflare front answers our client with HTTP 429 even at a polite pace with an honest user agent; getting past it would be evading bot protection. The adapter is parked on the `workday-adapter` branch until Workday allows automated reads. |
 | 2026-12-05 | SuccessFactors and other custom career sites are reached, if at all, through one general reader of the schema.org `JobPosting` data sites publish for search engines (next section), not one adapter each. |
+| 2026-12-06 | **The index keeps 30 days, not 90**, to make room on the free 500 MB database for the new sources (about 7,000 more jobs, Wipro's 5,000 among them); searches already covered 30 days by default, and the eval holds. SuccessFactors feeds (up to 49 MB) are read once a day, not every 2 hours. |
+| 2026-12-06 | New readers: Keka, Zoho Recruit, SuccessFactors, Oracle Recruiting Cloud, Eightfold. Not read: Darwinbox and Workday (blocked by Cloudflare), TurboHire (robots.txt allows only Googlebot), PeopleStrong (its own site's robots.txt disallows the `/api/` path its customers' portals serve jobs from; the maintainer chose to honour it). |
 | 2026-12-06 | The career-site reader is v1.0.0, with the targets and gates in "Career-site reader" below; each gate is passed on measured numbers before the next step. |
 ## Next, after data and search (proposed 2026-12-02)
 
@@ -158,6 +160,30 @@ schema.org `JobPosting` data (search engines need it). One general reader covers
 | A job closed after it leaves its sitemap | within 1 day |
 | Accuracy on 100 jobs checked by hand | at least 95% |
 | Sites that refused us and were kept | none |
+
+**Pilot result (2026-12-06): target missed.** Candidates were 2,965 Indian companies with a
+website from Wikidata (Web Data Commons' server refused connections all day). Checked them all:
+
+| Class | Sites |
+|---|---|
+| Qualifies (job sitemap, JobPosting JSON-LD, an India job, the employer's own site) | 28 |
+| On a known hiring system | 113 (Darwinbox 32, Keka 14, Workday 12, PeopleStrong 10, Oracle 9, SuccessFactors 8, Zoho Recruit 8, TurboHire 7, others 13) |
+| No sitemap of job pages | 2,025 |
+| Refused us (403, bot challenge, 429) | 288 |
+| Unreachable | 440 |
+| JSON-LD without an India job, microdata only, JS only, other | 71 |
+
+- 28 of 100 against a target of 40, and the 28 are mostly global employers' job sites (Citi,
+  Amgen, L'Oréal, Boeing, Sanofi, Novartis, Roche, P&G) plus Cadila Pharmaceuticals and small Indian
+  firms: about 24,000 job URLs, of which roughly 1,500 to 4,200 in India.
+- The largest Indian firms mostly refuse automated readers outright (TCS, Infosys, Swiggy, Zoho,
+  Dr. Reddy's) or publish no job sitemap.
+- What does reach Indian employers is their hiring systems' public feeds: SuccessFactors (Wipro,
+  Mahindra, Hero MotoCorp, Lupin, Vodafone Idea…), Keka, Zoho Recruit, Oracle, Eightfold. Those
+  readers were built the same day; Darwinbox, Workday, TurboHire and PeopleStrong are not read.
+- Decision: the reader stays (cheap, and it covers multinationals' sites), with the 28 sites as its
+  first list once space allows; the gates below are not pursued until a better list of sites
+  (Web Data Commons' JobPosting hosts) can be had.
 
 **Gates**: 100 → 300 → 600 → 1,000 sites. Each step only if MB per 1,000 jobs, pass time,
 requests per site and accuracy hold at the step before; otherwise stop and fix, or stay at that size.

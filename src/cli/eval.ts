@@ -22,7 +22,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { ROOT } from "../config.ts";
 import { boardKey, commonBoilerplate } from "../extract.ts";
 import type { SearchFilter, SearchResult } from "../search.ts";
-import { KEEP_DAYS, Store } from "../store.ts";
+import { Store } from "../store.ts";
 import type { Job } from "../types.ts";
 
 const EVAL = resolve(ROOT, "eval");
@@ -37,6 +37,8 @@ interface Case {
 }
 const suite = JSON.parse(readFileSync(resolve(EVAL, "tests.json"), "utf8")) as { now: string; cases: Case[] };
 /** When the verdicts were given: the 90-day window of frozen jobs and the 30 days searched count back from it. */
+/** The window the jobs were frozen with (the index kept 90 days then). */
+const FROZEN_DAYS = 90;
 const NOW = new Date(suite.now);
 
 const args = process.argv.slice(2);
@@ -54,7 +56,7 @@ if (opt("freeze")) {
 async function freeze(path: string) {
   const { DatabaseSync } = await import("node:sqlite");
   const db = new DatabaseSync(path, { readOnly: true });
-  const from = new Date(NOW.getTime() - KEEP_DAYS * 86_400_000).toISOString();
+  const from = new Date(NOW.getTime() - FROZEN_DAYS * 86_400_000).toISOString();
   const rows = db.prepare(`select * from jobs where closed_at is null and published_at >= ? order by id`).all(from) as Record<string, unknown>[];
   const jobs: Job[] = rows.map((r) => ({
     id: String(r.id),

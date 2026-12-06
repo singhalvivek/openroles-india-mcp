@@ -61,7 +61,7 @@ test("refresh: boards read into the index; a failing board keeps its jobs", asyn
 });
 
 test("refresh: jobs older than the window are neither fetched nor written", async () => {
-  const store = await Store.open(":memory:", { now: () => new Date("2027-01-10T00:00:00Z") });
+  const store = await Store.open(":memory:", { now: () => new Date("2026-12-10T00:00:00Z") });
   const old = { ...F.srPosting("2001"), releasedDate: "2026-09-01T00:00:00.000Z" };
   const http = new FakeHttp({
     [`${F.GH}/acme/jobs?content=true`]: F.greenhouseBoard,
@@ -172,5 +172,35 @@ test("refresh: a start within the gap of the last start does nothing; a later on
   now = new Date("2026-12-06T04:30:00Z");
   assert.equal((await refresh(store, boards, http, { minGapMinutes: 60 })).read, 1, "two hours on, it runs");
   assert.equal((await refresh(store, boards, http)).read, 1, "with no gap (--force), always");
+  await store.close();
+});
+
+test("refresh: a system read once a day (SuccessFactors) is left as it is until a day has passed", async () => {
+  let now = new Date("2026-12-06T02:30:00Z");
+  const store = await Store.open(":memory:", { now: () => now });
+  const feed = "https://careers.acme.com/sitemal.xml";
+  const http = new FakeHttp({ [feed]: F.sfFeed, [`${F.GH}/acme/jobs?content=true`]: F.greenhouseBoard });
+  const boards = [
+    { ats: "successfactors" as const, slug: "careers.acme.com", name: "Acme" },
+    { ats: "greenhouse" as const, slug: "acme", name: "Acme" },
+  ];
+  const first = await refresh(store, boards, http);
+  assert.equal(first.read, 2);
+  assert.equal(first.not_due, 0);
+  const sfOpen = (await store.companies({ ats: "successfactors" })).companies[0]!.open_jobs;
+  assert.ok(sfOpen > 0);
+
+  now = new Date("2026-12-06T04:30:00Z");
+  http.calls = [];
+  const second = await refresh(store, boards, http);
+  assert.deepEqual([second.read, second.not_due], [1, 1], "two hours on: Greenhouse read, SuccessFactors not due");
+  assert.ok(!http.calls.includes(feed));
+  assert.equal((await store.companies({ ats: "successfactors" })).companies[0]!.open_jobs, sfOpen, "its jobs stay as they were");
+
+  now = new Date("2026-12-07T02:10:00Z");
+  http.calls = [];
+  const third = await refresh(store, boards, http);
+  assert.equal(third.not_due, 0, "a day on (less the half hour of slack), it is read again");
+  assert.ok(http.calls.includes(feed));
   await store.close();
 });

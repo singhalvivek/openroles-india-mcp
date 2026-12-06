@@ -327,7 +327,7 @@ async function readSite(store: Store, s: SiteEntry, http: Http, opts: SitesOptio
     for (const [url, o] of results) {
       let kind: S.UrlKind = o.kind;
       const job = o.kind === "job" || o.kind === "expired" ? o.job : null;
-      // A test posting is no job; one older than the index keeps (90 days) is never written, so it counts as expired.
+      // A test posting is no job; one older than the index keeps (KEEP_DAYS) is never written, so it counts as expired.
       if (job && kind === "job" && junkTitle(job.title)) kind = "not_jobposting";
       if (job && kind === "job" && !inWindow(job.published_at, nowIso, started)) kind = "expired";
       const validThrough = o.kind === "job" || o.kind === "expired" ? o.validThrough : null;

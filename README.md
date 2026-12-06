@@ -15,7 +15,7 @@ are deliberately not sources, so a job posted only there is not here.
 | | |
 |---|---|
 | Employers with jobs in India | **958** (boards named in the Common Crawl web archive, each checked for an India job) |
-| Open jobs in India | **15,196**; the index keeps those posted in the last 90 days (9,503 then) |
+| Open jobs in India | **15,196**; the index kept those posted in the last 90 days (9,503 then); since 2026-12-06 it keeps 30 days |
 | Posted in the last 7 / 30 days | 1,709 / 4,836 |
 | Top cities | Bengaluru 5,186 · Pune 1,255 · Mumbai 1,115 · Hyderabad 898 · Gurugram 896 · Delhi 796 · Chennai 626 |
 
@@ -146,7 +146,7 @@ Vercel environment variables:
 | `data/companies.json` | **The company list**: which ATS and board name each employer uses, with its India job count when last checked. This is the asset; review and edit names freely. | yes |
 | `data/seed.json` | Inputs to discovery: employer names to try, and known board names. | yes |
 | `data/sites.json` | Employers' own career sites for `npm run sites`: host, name, sitemaps, and a pattern for the URLs of job pages. Empty so far. | yes |
-| The index | Postgres (`DATABASE_URL`, else PGlite in `data/pgdata`): every India job posted in the last 90 days, open or recently closed, with the fields the rules read from it, built by `npm run refresh`. | no |
+| The index | Postgres (`DATABASE_URL`, else PGlite in `data/pgdata`): every India job posted in the last 30 days, open or recently closed, with the fields the rules read from it, built by `npm run refresh`. | no |
 | `eval/` | The search test set: searches, the filters a caller would pass, independent judges' and the maintainer's verdicts, reference runs. | yes |
 
 **Growing the list.** Add names to `data/seed.json` (or to a git-ignored `data/seed.local.json`, merged in when present) and run `npm run discover`: each name is tried
@@ -202,7 +202,7 @@ should name its own address.
 | Teamtailor | public RSS feed (`<board>.teamtailor.com/jobs.rss`) | in the list | not published | locations come with their country |
 | Keka | the JSON its careers page loads (`<board>.keka.com/careers/api/embedjobs/default/active/<portal id>`) | in the list | not published | the board is the subdomain; the portal id is read from the careers page on each read. A job with no location is left out |
 | Zoho Recruit | the careers page's job JSON (`<host>/jobs/Careers`) merged with the site's RSS feed (`/jobs/Careers/rss`) | the feed's, else the page's (some sites cut it short) | not published | the board is the host (`acme.zohorecruit.in`, or the employer's own domain). The page has city and country fields but may list only some jobs; the feed lists all but gives the location as text, and can be turned off |
-| SuccessFactors | each career site's Google Base feed of every job (`<host>/sitemal.xml`; `/services/` is closed to robots) | in the list | not published | the board is the host (`careers.tatamotors.com`). No posting date: a job is dated when first seen. Feeds run to 49 MB and 3 minutes (Wipro), so the read has a 10-minute timeout. A host behind a bot challenge (`jobs.sap.com`) is not read |
+| SuccessFactors | each career site's Google Base feed of every job (`<host>/sitemal.xml`; `/services/` is closed to robots) | in the list | not published | the board is the host (`careers.tatamotors.com`). No posting date: a job is dated when first seen. Feeds run to 49 MB and 3 minutes (Wipro), so the read has a 10-minute timeout, and a board is read once a day, not every refresh. A host behind a bot challenge (`jobs.sap.com`) is not read |
 | Oracle Recruiting Cloud | the candidate site's public REST resources, filtered to India on Oracle's side | one call per job, fetched once | not published | the board is `<host>/<site>` (`eeho.fa.us2.oraclecloud.com/CX_45001`). A site number the host lacks answers with the host's jobs, so boards come from careers links, never guesses |
 | Eightfold | the career site's search API (`/api/pcsx/search`), filtered to India on its side, 10 a page | one call per job, fetched once | not published | the board is `<host>/<company domain>` (`qualcomm.eightfold.ai/qualcomm.com`); a careers link names the domain in `?domain=`. Tightly rate limited |
 
@@ -280,7 +280,7 @@ src/walkin.ts   walk-in drives and the days they name
 src/db.ts       one Postgres connection: node-postgres for a server, PGlite otherwise
 src/store.ts    the index in Postgres: writing boards, jobs, companies, runs
 src/search.ts   search: filters, weighted words, strong / partial with why, repeats folded
-src/refresh.ts  reads every board into the index (90 days kept), under a Redis lock
+src/refresh.ts  reads every board into the index (30 days kept), under a Redis lock
 src/discover.ts finds which ATS and board an employer uses
 src/server.ts   the MCP tools: every tool for the maintainer's server, the index-only ones for the public
 src/main.ts     stdio or Streamable HTTP entry point
