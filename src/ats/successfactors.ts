@@ -18,11 +18,18 @@ const feedUrl = (slug: string) => `https://${slug.toLowerCase()}/sitemal.xml`;
 const FEED_TIMEOUT_MS = 10 * 60_000;
 
 /** "Bengaluru, IND-29, IN, 560035", "Bangalore, Karnataka, IN India, 560087", "Lucknow, IN" → "IN". */
+/**
+ * The country code in a feed's location: the LAST part that starts with two capitals ("Pune
+ * Biotech, MH, IN" is India, not "MH"; "Indianapolis, IN, US" is the US, not India; "Bangalore,
+ * Karnataka, IN India, 560087" is India). Taking the first such part dropped jobs whose state
+ * code comes before the country (2026-12-06: Hero MotoCorp 2 of 96, Lupin 0 of 33).
+ */
 export const countryOf = (location: string): string | null =>
   location
     .split(",")
     .map((p) => p.trim())
-    .find((p) => /^[A-Z]{2}(?:\s|$)/.test(p))
+    .filter((p) => /^[A-Z]{2}(?:\s|$)/.test(p))
+    .at(-1)
     ?.slice(0, 2) ?? null;
 
 export function successfactorsJob(slug: string, company: string, item: string): Job | null {

@@ -478,6 +478,12 @@ export class Store {
     return result;
   }
 
+  /** The database's size in MB (what the free plan's limit counts). */
+  async databaseMB(): Promise<number> {
+    const [r] = await this.db.query(`select pg_database_size(current_database()) as n`);
+    return Number(r?.n ?? 0) / 1_048_576;
+  }
+
   /** When each board was last read successfully, by "ats/slug". */
   async readTimes(): Promise<Map<string, string>> {
     const rows = await this.db.query(`select ats, slug, read_at from companies where read_at is not null`);

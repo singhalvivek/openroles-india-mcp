@@ -204,3 +204,20 @@ test("refresh: a system read once a day (SuccessFactors) is left as it is until 
   assert.ok(http.calls.includes(feed));
   await store.close();
 });
+
+test("refresh: over the database limit, boards keep and close the jobs they hold, but no new job is written", async () => {
+  const store = await Store.open(":memory:", { now: () => new Date("2026-11-23T00:00:00Z") });
+  const routes: Record<string, unknown> = { [`${F.GH}/acme/jobs?content=true`]: F.greenhouseBoard, [`${F.LEVER}/acme?mode=json`]: F.leverBoard };
+  const http = new FakeHttp(routes);
+  const gh = { ats: "greenhouse" as const, slug: "acme", name: "Acme" };
+  const lever = { ats: "lever" as const, slug: "acme", name: "Acme Lever" };
+  const first = await refresh(store, [gh], http, { databaseMB: async () => 200 });
+  assert.equal(first.database_mb, 200);
+  assert.equal(first.open_jobs, 1);
+
+  const full = await refresh(store, [gh, lever], http, { databaseMB: async () => 460 });
+  assert.equal(full.new_jobs_held_for_space, 1, "the new board's job is held back");
+  assert.equal(await store.job(`lever:acme:${F.LEVER_ID}`), null);
+  assert.equal((await store.job("greenhouse:acme:101"))?.closed_at, null, "the stored job stays open and up to date");
+  await store.close();
+});

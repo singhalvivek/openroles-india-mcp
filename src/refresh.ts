@@ -41,6 +41,9 @@ export interface RefreshStats {
   written: number;
   /** Boards not read this time because their system is read less often (readEveryHours) and they were read recently. */
   not_due: number;
+  /** The database's size (MB) when the jobs were written, and new jobs not written because it was over the limit. */
+  database_mb?: number;
+  new_jobs_held_for_space?: number;
   descriptions_fetched: number;
   seconds: number;
   /** Why nothing was read, when another refresh held the lock. */
@@ -52,6 +55,13 @@ type Options = {
   log?: (m: string) => void;
   kv?: Kv;
   /**
+   * Above this database size (MB) no new job is written: boards still update and close the jobs
+   * they hold, so the index stays true, but it stops growing (the free plan's database is 500 MB).
+   * Default MAX_DATABASE_MB; the size is read once per refresh (injectable for tests).
+   */
+  maxDatabaseMB?: number;
+  databaseMB?: () => Promise<number>;
+  /**
    * A refresh that starts this soon after the last one started does nothing: two triggers (QStash
    * every 2 hours, and GitHub's own schedule kept as a fallback) must not make two full refreshes
    * back to back. Measured from the last start, so a refresh that runs long never makes the next
@@ -61,6 +71,8 @@ type Options = {
 };
 /** A refresh that dies keeps the lock no longer than this; the longest full load so far took 39 minutes. */
 const LOCK_SECONDS = 3 * 3600;
+/** The free plan's database is 500 MB; new jobs stop at this size, leaving room for updates and the site's other tables. */
+export const MAX_DATABASE_MB = 450;
 
 /**
  * Reads every board once and brings the index up to date, in three steps: read every board; work
@@ -169,8 +181,19 @@ async function readBoards(store: Store, boards: Board[], http: Http, opts: Optio
   const stored = await store.descriptionsByBoard(new Set(fresh.keys()));
   await store.setCommonText(commonBoilerplate(new Map([...stored, ...fresh])));
 
+  // Space guard: over the limit, a board keeps only the jobs already stored (updated, closed).
+  const mb = await (opts.databaseMB ?? (() => store.databaseMB()))();
+  stats.database_mb = Math.round(mb);
+  const full = mb > (opts.maxDatabaseMB ?? MAX_DATABASE_MB);
+  if (full) opts.log?.(`database at ${Math.round(mb)} MB, over ${opts.maxDatabaseMB ?? MAX_DATABASE_MB}: no new jobs written`);
   for (const r of read) {
     try {
+      if (full) {
+        const stored = await store.savedJobs(r.board);
+        const known = r.jobs.filter((j) => stored.has(j.id));
+        stats.new_jobs_held_for_space = (stats.new_jobs_held_for_space ?? 0) + r.jobs.length - known.length;
+        r.jobs = known;
+      }
       const s = await store.syncBoard(r.board, r.jobs, r.total, started);
       stats.read++;
       stats.open_jobs += s.open;

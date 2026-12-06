@@ -387,3 +387,11 @@ test("careers links for Keka, Zoho Recruit, SuccessFactors, Oracle and Eightfold
     assert.equal(`${ref.ats}:${ref.slug}:${ref.jobId}`, id);
   }
 });
+
+test("successfactors: the country is the location's last two-letter part, not a state code before it", async () => {
+  const { countryOf } = await import("../src/ats/successfactors.ts");
+  assert.equal(countryOf("Pune Biotech, MH, IN"), "IN");
+  assert.equal(countryOf("Bangalore, Karnataka, IN India, 560087"), "IN");
+  assert.equal(countryOf("Indianapolis, IN, US"), "US", "Indiana is not India");
+  assert.equal(countryOf("Gurugram"), null);
+});
