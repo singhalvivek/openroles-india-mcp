@@ -122,7 +122,8 @@ if (cmd === "status") {
   const key = callerArg(sub);
   await change("blocked", (b) => Object.fromEntries(Object.entries(b).filter(([k]) => k !== key)), (b) => `unblocked ${key}; ${Object.keys(b).length} blocked in all`);
 } else if (cmd === "refresh-now") {
-  const r = spawnSync("gh", ["workflow", "run", "refresh.yml", "--repo", REPO_URL], { stdio: "inherit" });
+  // force: run even if a refresh started within the hour (the scheduled triggers skip then).
+  const r = spawnSync("gh", ["workflow", "run", "refresh.yml", "--repo", REPO_URL, "-f", "force=true"], { stdio: "inherit" });
   if (r.error || r.status !== 0) fail(`gh workflow run failed${r.error ? ` (${r.error.message}: is the GitHub CLI installed and signed in?)` : ""}`);
   say("refresh started on GitHub Actions: watch it with `gh run list --workflow refresh.yml`");
 } else if (cmd === "cache" && sub === "clear") {

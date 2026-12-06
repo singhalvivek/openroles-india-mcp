@@ -1,14 +1,23 @@
 name: refresh
 # Reads every board in data/companies.json into the index in the Postgres server named by the
 # repository secret DATABASE_URL (Supabase; a database on a home PC is not reachable from GitHub).
-# Every 2 hours (on the hour in India: 00:00, 02:00, 04:00 IST and so on), and by hand from the
-# Actions tab or `npm run admin -- refresh-now`. A run that is still going when the next is due makes
-# it wait (concurrency below); the Redis lock lock:refresh also stops a refresh started elsewhere.
-# Until the secret exists, a run only says so and succeeds. Scheduled runs start once this file is on main.
+# Every 2 hours (on the hour in India: 00:00, 02:00, 04:00 IST and so on), started by an Upstash
+# QStash schedule that calls this workflow's dispatch API at :30 UTC with a fine-grained token
+# (Actions read and write on this repository only). GitHub's own schedule below stays as a fallback:
+# on the free plan it ran only every 8 to 10 hours (2026-12-05), so it is not relied on. When both
+# fire, the second refresh does nothing (`npm run refresh` skips a start within the hour of the last).
+# By hand: the Actions tab (tick force to run regardless) or `npm run admin -- refresh-now` (forced).
+# A run still going when the next is due makes it wait (concurrency below); the Redis lock
+# lock:refresh also stops a refresh started elsewhere. Until the secret exists, a run only says so.
 on:
   schedule:
     - cron: "30 */2 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Refresh even if one started within the hour"
+        type: boolean
+        default: false
 concurrency:
   group: refresh
   cancel-in-progress: false
@@ -45,4 +54,4 @@ jobs:
       - if: steps.db.outputs.ready == 'true'
         run: npm ci --omit=dev
       - if: steps.db.outputs.ready == 'true'
-        run: npm run refresh
+        run: npm run refresh -- ${{ inputs.force && '--force' || '' }}

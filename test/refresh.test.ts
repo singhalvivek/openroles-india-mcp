@@ -157,3 +157,20 @@ test("discovery: abandoned boards with only old or test postings stay out; reche
   assert.deepEqual(re.dropped, ["greenhouse/stale: newest India job published 2019-03-01"]);
   assert.ok(!http.calls.some((u) => u.includes("ignored")), "a recheck tries no names");
 });
+
+test("refresh: a start within the gap of the last start does nothing; a later one runs", async () => {
+  let now = new Date("2026-12-06T02:30:00Z");
+  const store = await Store.open(":memory:", { now: () => now });
+  const http = new FakeHttp({ [`${F.GH}/acme/jobs?content=true`]: F.greenhouseBoard });
+  const boards = [{ ats: "greenhouse" as const, slug: "acme", name: "Acme" }];
+  assert.equal((await refresh(store, boards, http, { minGapMinutes: 60 })).read, 1, "no refresh yet: it runs");
+  now = new Date("2026-12-06T03:10:00Z");
+  http.calls = [];
+  const skipped = await refresh(store, boards, http, { minGapMinutes: 60 });
+  assert.match(skipped.note!, /the last refresh started 40 minutes ago \(under 60\): nothing read/);
+  assert.deepEqual(http.calls, []);
+  now = new Date("2026-12-06T04:30:00Z");
+  assert.equal((await refresh(store, boards, http, { minGapMinutes: 60 })).read, 1, "two hours on, it runs");
+  assert.equal((await refresh(store, boards, http)).read, 1, "with no gap (--force), always");
+  await store.close();
+});

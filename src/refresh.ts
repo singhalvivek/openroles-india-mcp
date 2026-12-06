@@ -44,7 +44,18 @@ export interface RefreshStats {
   note?: string;
 }
 
-type Options = { concurrency?: number; log?: (m: string) => void; kv?: Kv };
+type Options = {
+  concurrency?: number;
+  log?: (m: string) => void;
+  kv?: Kv;
+  /**
+   * A refresh that starts this soon after the last one started does nothing: two triggers (QStash
+   * every 2 hours, and GitHub's own schedule kept as a fallback) must not make two full refreshes
+   * back to back. Measured from the last start, so a refresh that runs long never makes the next
+   * one on schedule look too soon.
+   */
+  minGapMinutes?: number;
+};
 /** A refresh that dies keeps the lock no longer than this; the longest full load so far took 39 minutes. */
 const LOCK_SECONDS = 3 * 3600;
 
@@ -60,6 +71,12 @@ const LOCK_SECONDS = 3 * 3600;
  */
 export async function refresh(store: Store, boards: Board[], http: Http, opts: Options = {}): Promise<RefreshStats> {
   const started = store.now();
+  if (opts.minGapMinutes) {
+    const last = await store.lastRun("refresh");
+    const since = last ? (started.getTime() - Date.parse(last.started_at)) / 60_000 : Infinity;
+    if (since < opts.minGapMinutes)
+      return { ...emptyStats(boards), note: `the last refresh started ${Math.round(since)} minutes ago (under ${opts.minGapMinutes}): nothing read` };
+  }
   const kv = opts.kv;
   if (!kv) return readBoards(store, boards, http, opts, started);
   const token = `${started.toISOString()} ${randomUUID()}`;

@@ -118,7 +118,10 @@ public MCP endpoint, deployed on Vercel (region `bom1`). Design and decisions: [
   and `search_jobs` on the public endpoint answers with `feed_url`, so an AI can hand it on.
 - Limits per caller (a salted hash of the IP address; IPv6 by its /64): 10 tool calls a minute and
   400 a day, counted in Upstash Redis; answers are cached there until the next refresh.
-- The index is refreshed every 2 hours by the GitHub Actions workflow `refresh`.
+- The index is refreshed every 2 hours by the GitHub Actions workflow `refresh`, started by an
+  Upstash QStash schedule (free plan) through the workflow's dispatch API. GitHub's own schedule
+  stays as a fallback but is not relied on: on the free plan it ran every 8 to 10 hours. A refresh
+  that starts within the hour of the last one does nothing (`--force` overrides).
 - The site reads through a read-only database login (`db/web-login.sql`).
 - The maintainer controls it from their own PC: `npm run admin -- status`, `maintenance on|off`,
   `limits set mcp.perMinute 10`, `block <caller>`, `refresh-now`, `cache clear`.
