@@ -1,7 +1,22 @@
 import type { Http } from "./http.ts";
 
-/** The applicant tracking systems read. Each publishes its job boards through a public API. */
-export const ATS_IDS = ["greenhouse", "lever", "lever-eu", "ashby", "smartrecruiters", "workable", "recruitee", "personio", "teamtailor"] as const;
+/** The applicant tracking systems read. Each publishes its job boards through a public API or feed. */
+export const ATS_IDS = [
+  "greenhouse",
+  "lever",
+  "lever-eu",
+  "ashby",
+  "smartrecruiters",
+  "workable",
+  "recruitee",
+  "personio",
+  "teamtailor",
+  "keka",
+  "zoho",
+  "successfactors",
+  "oracle",
+  "eightfold",
+] as const;
 export type AtsId = (typeof ATS_IDS)[number];
 
 /** One employer's board on one ATS. */
@@ -73,6 +88,6 @@ export interface Adapter {
   get(slug: string, jobId: string, http: Http): Promise<Job | null>;
   /** The application form's questions; absent where the ATS does not publish them. Null when the job is gone. */
   form?(slug: string, jobId: string, http: Http): Promise<FormQuestion[] | null>;
-  /** Fills what the list omits (SmartRecruiters descriptions). */
+  /** Fills what the list omits (SmartRecruiters, Oracle and Eightfold descriptions). */
   complete?(job: Job, http: Http): Promise<Job>;
 }

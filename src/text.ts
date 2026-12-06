@@ -44,10 +44,18 @@ export function htmlToText(html: string | null | undefined): string {
     .trim();
 }
 
-/** Any date the ATSs send (ISO, epoch ms, "2026-11-20 10:00:00 UTC", "2026-11-20") as ISO, or null. */
+/** Any date the ATSs send (ISO, epoch ms, "2026-11-20 10:00:00 UTC", "2026-11-20", Zoho's "Fri, 24 Jun 2022 12:00:00 IST") as ISO, or null. */
 export function iso(v: unknown): string | null {
   if (v == null || v === "") return null;
-  const d = typeof v === "number" ? new Date(v) : new Date(String(v).replace(/^(\d{4}-\d\d-\d\d) (\d)/, "$1T$2").replace(/ UTC$/, "Z"));
+  const d =
+    typeof v === "number"
+      ? new Date(v)
+      : new Date(
+          String(v)
+            .replace(/^(\d{4}-\d\d-\d\d) (\d)/, "$1T$2")
+            .replace(/ UTC$/, "Z")
+            .replace(/ IST$/, " +0530"),
+        );
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
@@ -89,6 +97,22 @@ export function experienceFrom(text: string): { min: number; max: number | null 
     break;
   }
   return best && { min: best.min, max: best.max };
+}
+
+/**
+ * Years asked for, from a field that holds only them: "2-4", "2 - 4 Years", "6 to 10+ years",
+ * "4+ years", "0-1 year", "5". Null for anything else ("Fresher", "Mid level").
+ */
+export function yearsBand(s: string | null | undefined): { min: number; max: number | null } | null {
+  const t = String(s ?? "").trim();
+  const range = t.match(/^(\d{1,2}(?:\.\d)?)\s*\+?\s*(?:-|–|to)\s*(\d{1,2}(?:\.\d)?)\s*(\+)?\s*(?:years?|yrs?)?\.?$/i);
+  if (range) {
+    const [a, b] = [Number(range[1]), Number(range[2])];
+    // "6 to 10+ years" sets no ceiling.
+    return a <= b && b <= 40 ? { min: a, max: range[3] ? null : b } : null;
+  }
+  const min = t.match(/^(\d{1,2}(?:\.\d)?)\s*(\+)?\s*(?:years?|yrs?)?\.?$/i);
+  return min && Number(min[1]) <= 40 ? { min: Number(min[1]), max: null } : null;
 }
 
 /** "INR 20,00,000–30,00,000 per year": rupees in lakh grouping, everything else in the usual one. */

@@ -228,3 +228,149 @@ export const teamtailorFeed = `<?xml version="1.0" encoding="UTF-8"?>
     </item>
   </channel>
 </rss>`;
+
+/*
+ * The five systems added 2026-12-06, in the shapes their live answers had that day: Keka
+ * (jupiter.keka.com, hr.keka.com), Zoho Recruit (careers.zohocorp.com, igssl.zohorecruit.in),
+ * SuccessFactors (careers.tatamotors.com, careers.wipro.com, jobs.cargill.com, jobs.mahindracareers.com),
+ * Oracle (eeho.fa.us2.oraclecloud.com, jpmc.fa.oraclecloud.com), Eightfold (qualcomm.eightfold.ai).
+ */
+
+export const KEKA_PORTAL = "b5279857-cf81-4dde-a215-fc48957ee2b5";
+export const kekaPage = `<!DOCTYPE html><html><head><title>Careers at Acme Money</title></head><body><div id="content-container"></div>
+<script>fetch('/ats/documents/${KEKA_PORTAL}/careerportal/18096d20247d4ecfa4efcf04875cbda6.html').then((r) => r.text());</script></body></html>`;
+export const kekaTenantNotFound = `<!DOCTYPE html><html style="height:100%"><head><meta charset="utf-8" /><title>Invalid Tenant</title></head><body></body></html>`;
+export const kekaJobs = [
+  {
+    id: 148284,
+    title: "Risk &amp; Fraud Analyst",
+    description: "<div><strong>About the Role</strong></div><ul><li>Monitor transactions with SQL.</li></ul>",
+    departmentName: "Risk and Fraud",
+    jobLocations: [{ id: 31395, name: "Europa Bangalore", city: "Bengaluru", state: "KA", countryCode: "IN", countryName: "India" }],
+    experience: "2-4",
+    salaryRange: { minimum: 500000, maximum: 550000, currency: "INR", salaryPeriod: 0 },
+    publishedOn: "2026-11-24T11:33:28.057Z",
+  },
+  {
+    id: 148175,
+    title: "Senior Customer Success Manager",
+    description: "<p>Own accounts in Manila.</p>",
+    departmentName: "Customer Experience",
+    jobLocations: [{ id: 37837, name: "Manila", city: "Manila", state: "BUL", countryCode: "RP", countryName: "Philippines" }],
+    experience: "2-4",
+    salaryRange: { currency: "INR", salaryPeriod: 0 },
+    publishedOn: "2026-11-24T05:14:19.903Z",
+  },
+  { id: 148286, title: "Director - Legal", description: "<p>Lead legal.</p>", jobLocations: [], experience: "13-15 Years", publishedOn: "2026-11-24T11:41:25.387Z" },
+];
+
+/** A careers-page JSON value as Zoho writes it into the hidden input: quotes as &#34;. */
+const zohoInput = (id: string, v: unknown) => `<input type="hidden" value="${JSON.stringify(v).replace(/&/g, "&amp;").replace(/"/g, "&#34;").replace(/'/g, "&#39;")}" id="${id}">`;
+export const zohoPage = `<html><head><title>Jobs at Acme</title></head><body>
+${zohoInput("meta", { org_info: { company_name: "Acme Bank", website: "acme.example" }, list_url: "https://acme.zohorecruit.in/jobs/Careers" })}
+${zohoInput("jobs", [
+  {
+    id: "137501000018513119",
+    Posting_Title: "Executive - Liabilities",
+    City: "Vijayawada",
+    State: "Bengaluru",
+    Country: "India",
+    Job_Description: "Grow the bank's sales. Freshers or 1-3 years in liability sales…",
+    Work_Experience: "0-1 year",
+    Job_Type: "Full time",
+    Date_Opened: "2026-09-23",
+    Publish: true,
+  },
+  { id: "137501000018122257", Posting_Title: "Branch Manager", City: "Austin", State: "Texas", Country: "United States", Job_Type: "Full time", Date_Opened: "2026-08-20", Publish: true },
+])}
+</body></html>`;
+export const zohoRss = `<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom='http://www.w3.org/2005/Atom' version='2.0'>
+<channel>
+<title>Acme Bank - Careers</title><link>https://acme.zohorecruit.in/jobs/Careers/rss</link>
+<item>
+<title><![CDATA[Executive - Liabilities]]></title>
+<link>https://acme.zohorecruit.in/jobs/Careers/137501000018513119/Executive---Liabilities?source=RSS</link><description><![CDATA[Category: Sales <br><br>Location: Vijayawada Andhra Pradesh India <br><br><br><span id="spandesc"><ul><li>Grow the bank&#39;s sales.</li><li>Freshers or 1-3 years in liability sales.</li><li>Record every call in the CRM.</li></ul></span>]]></description>
+<guid isPermaLink='false'>137501000018513119</guid>
+<pubDate>Wed, 23 Sep 2026 12:00:00 IST</pubDate>
+</item>
+<item>
+<title><![CDATA[Content&#x2f;Technical Writer]]></title>
+<link>https://acme.zohorecruit.in/jobs/Careers/137501000024445965/Content-Technical-Writer?source=RSS</link><description><![CDATA[Category: Marketing <br><br>Location: Chennai Tamil Nadu India <br><br><br><span id="spandesc"><p>Write product guides. 3+ years of experience.</p></span>]]></description>
+<guid isPermaLink='false'>137501000024445965</guid>
+<pubDate>Fri, 24 Jun 2022 12:00:00 IST</pubDate>
+</item>
+</channel>
+</rss>`;
+export const zohoMissing = `<html><head><title>Page does not exist</title></head><body><div class="cl-error-block"></div></body></html>`;
+
+export const SF_ID = "1165444855";
+const sfItem = (id: string, title: string, location: string, extra = "", description = "&lt;p&gt;Run the admin desk. 3-5 years of experience.&lt;/p&gt;") =>
+  `<item><title>${title} (${location})</title><description><![CDATA[${description}]]></description><link>https://careers.acme.com/job/X-${id}/${id}/</link><guid isPermaLink="false">${id}</guid><g:id>${id}</g:id><g:expiration_date>2027-01-05</g:expiration_date><g:employer>Acme Limited</g:employer>${extra}<g:location>${location}</g:location></item>`;
+export const sfFeed = `<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>Acme Careers | Reinvent Your World</title><description>Acme</description><language>en_US</language><ttl>720</ttl>${[
+  sfItem(SF_ID, "Administrator - L3", "Bengaluru, IND-29, IN, 560035"),
+  sfItem("1377413357", "Trading Risk Lead", "Wayzata, Minnesota, US United States, 55391", "<g:job_function>Data</g:job_function>"),
+  sfItem("1438119000", "Deputy Manager &amp; Lead", "Kanhe, Chakan_Mah_Tower, IN", "<g:job_function>Yes</g:job_function><g:salary>1800000.00</g:salary>", "&lt;div&gt;Plan vehicle tests.&lt;/div&gt;"),
+].join("")}</channel></rss>`;
+export const cloudflareChallenge = `<!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title></head><body><script src="/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1"></script></body></html>`;
+
+export const ORACLE = "https://eeho.fa.us2.oraclecloud.com/hcmRestApi/resources/latest";
+export const ORACLE_SLUG = "eeho.fa.us2.oraclecloud.com/CX_45001";
+export const oracleList = (extra: string) => `${ORACLE}/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber=CX_45001,${extra}`;
+export const oracleReq = (id: string, location = "BENGALURU, KARNATAKA, India", country = "IN") => ({
+  Id: id,
+  Title: `Principal Technical Account Manager ${id}`,
+  PostedDate: "2026-12-05",
+  PrimaryLocation: location,
+  PrimaryLocationCountry: country,
+  WorkplaceType: "",
+  JobFamily: null,
+  JobFunction: null,
+  ShortDescriptionStr: "Technical Account Manager - Fusion Apps",
+});
+export const oracleSearch = (total: number, reqs: unknown[]) => ({ items: [{ SiteNumber: "CX_45001", TotalJobsCount: total, requisitionList: reqs }], count: 1, hasMore: false });
+export const oracleDetail = (id: string) => ({
+  items: [
+    {
+      ...oracleReq(id),
+      PostedDate: undefined,
+      ExternalPostedStartDate: "2026-12-05T20:00:53+00:00",
+      Category: "Services and Support",
+      CorporateDescriptionStr: "<p>Acme brings together data and applications.</p>",
+      ExternalDescriptionStr: "Serves as the main contact for individual contracts.",
+      ExternalResponsibilitiesStr: "<html><head><style>p { margin: 0 }</style></head><body><p>Lead escalations across Fusion Apps.</p></body></html>",
+      ExternalQualificationsStr: "",
+      JobFunction: "Customer Account Management",
+      secondaryLocations: [{ Name: "HYDERABAD, TELANGANA, India", CountryCode: "IN" }, { Name: "Austin, TX, United States", CountryCode: "US" }],
+      requisitionFlexFields: [{ Prompt: "Years", Value: "6 to 10+ years" }],
+    },
+  ],
+  count: 1,
+});
+
+export const EF = "https://qualcomm.eightfold.ai/api/pcsx";
+export const EF_SLUG = "qualcomm.eightfold.ai/qualcomm.com";
+export const efPosition = (id: number, standardized = "Hyderabad, TS, IN", written = "Hyderabad, Telangāna, India") => ({
+  id,
+  displayJobId: String(id).slice(-7),
+  name: `Staff Engineer ${id}`,
+  locations: [written],
+  standardizedLocations: [standardized],
+  postedTs: 1795737600,
+  department: "Software Engineering",
+  creationTs: 1793577600,
+  workLocationOption: "onsite",
+  atsJobId: String(id).slice(-7),
+  positionUrl: `/careers/job/${id}`,
+});
+export const efSearch = (count: number, positions: unknown[]) => ({ status: 200, error: { message: "", body: "" }, data: { positions, count, sortBy: "timestamp" } });
+export const efDetail = (id: number) => ({
+  status: 200,
+  data: {
+    ...efPosition(id),
+    locations: ["Hyderabad, Telangāna, India", "Bangalore, India"],
+    standardizedLocations: ["Hyderabad, TS, IN", "Bengaluru, KA, IN"],
+    jobDescription: "<h2><b>Company:</b></h2>Qualcomm India Private Limited<p>Write Linux kernel drivers. 4+ years of experience with C.</p>",
+    publicUrl: `https://careers.qualcomm.com/careers/job/${id}`,
+  },
+});

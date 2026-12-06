@@ -4,8 +4,9 @@ An MCP server for **jobs located in India, read straight from employers' own car
 Every job links to the employer's real application form, carries the date the employer first
 published it, and, for most boards, the questions its application form will ask.
 
-Sources are the applicant tracking systems that publish their job boards through public APIs:
-**Greenhouse, Lever (US and EU), Ashby, SmartRecruiters, Workable, Recruitee, Personio and Teamtailor.** Job boards
+Sources are the applicant tracking systems that publish their job boards through public APIs or feeds:
+**Greenhouse, Lever (US and EU), Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Keka,
+Zoho Recruit, SAP SuccessFactors career sites, Oracle Recruiting Cloud and Eightfold.** Job boards
 whose terms forbid automated reading (Naukri, LinkedIn, Indeed, Apna, Instahyre, foundit, Cutshort)
 are deliberately not sources, so a job posted only there is not here.
 
@@ -18,7 +19,9 @@ are deliberately not sources, so a job posted only there is not here.
 | Posted in the last 7 / 30 days | 1,709 / 4,836 |
 | Top cities | Bengaluru 5,186 · Pune 1,255 · Mumbai 1,115 · Hyderabad 898 · Gurugram 896 · Delhi 796 · Chennai 626 |
 
-Many large Indian employers (Razorpay, Zomato, Flipkart) use systems not covered yet. The first
+Many large Indian employers (Razorpay, Zomato, Flipkart) use systems not covered yet. Keka, Zoho Recruit,
+SuccessFactors, Oracle and Eightfold were added on 2026-12-06, after these counts; their boards are added by hand
+or by discovery (Keka and Zoho Recruit only). The first
 full load took 30 minutes, mostly SmartRecruiters descriptions fetched one by one; later refreshes
 fetch descriptions only for new jobs. The plan, decisions and open questions are in `docs/PLAN.md`.
 
@@ -35,7 +38,7 @@ has every tool, including the ones that read an employer's site live. **The publ
 | `get_job` | One job in full, by id or by careers link, or up to 10 jobs in one call (`ids`), with its walk-in drive days when it is one: the job's own text apart from the company's boilerplate, with its level, experience, roles and required / nice-to-have skills. On your own server a link to a job not yet indexed is read live, and `check_live: true` re-reads the board to confirm the job is still open. | index only: no `check_live`, no links outside the index |
 | `get_application_form` | The form's questions (label, required, type, options), with flags for the ones that can rule a candidate out: residency, work authorization, language, CTC, notice period, declarations, background checks, recorded interviews. Greenhouse, Lever, Ashby, Recruitee. Read live. | no |
 | `new_jobs_since` | Jobs first seen, and jobs closed, since a date: for alerts and digests. Narrow it by words, city (one or a list), company or remote. | yes |
-| `find_company` | Which ATS an employer uses, its board name and India job count. Looks in the index; on your own server it then tries the name live on every ATS. | index only |
+| `find_company` | Which ATS an employer uses, its board name and India job count. Looks in the index; on your own server it then tries the name live on every ATS whose boards are named after the employer. | index only |
 | `list_companies` | Employers in the index with their open India jobs; filter by name, city (one or a list) or ATS. | yes |
 | `index_status` | Coverage and freshness: companies, open jobs, per ATS and city, last refresh. | yes |
 
@@ -145,7 +148,8 @@ Vercel environment variables:
 | `eval/` | The search test set: searches, the filters a caller would pass, independent judges' and the maintainer's verdicts, reference runs. | yes |
 
 **Growing the list.** Add names to `data/seed.json` (or to a git-ignored `data/seed.local.json`, merged in when present) and run `npm run discover`: each name is tried
-on every ATS under a few spellings, and each board with a job in India **published in the last
+on every ATS under a few spellings (not SuccessFactors, Oracle or Eightfold, whose boards live on each
+employer's own host: put those under `boards` in the seed), and each board with a job in India **published in the last
 year** joins `companies.json`. `npm run discover -- --name "Razorpay"` tries one name and prints what
 it finds, writing nothing.
 
@@ -167,9 +171,11 @@ check those names by eye. The refresh always uses the name in `companies.json`.
 
 These are employers' public job boards, so the refresh is built not to look like an attack:
 
-- at most 3 requests in flight to one host, their starts spaced 150 ms apart;
+- at most 3 requests in flight to one host, their starts spaced 150 ms apart; Eightfold, which answers 429
+  even to one request every 2 seconds, gets one request at a time, 3 seconds apart. Systems that give each
+  employer a subdomain (Personio, Teamtailor, Recruitee, Keka, Zoho Recruit, Eightfold) count as one host;
 - 429 and 5xx answers are retried, honouring `Retry-After` (up to 60 s);
-- each board is read once per refresh, and SmartRecruiters descriptions only once per job;
+- each board is read once per refresh, and SmartRecruiters, Oracle and Eightfold descriptions only once per job;
   tool calls are answered from the index, never by re-reading the boards (except, on your own server
   only, `get_job`'s `check_live`, `get_application_form` and `find_company`'s live probe, one board each);
 - a board that fails keeps its jobs as they were: only a successful read can close a job. A board
@@ -192,6 +198,11 @@ should name its own address.
 | Recruitee | public offers API | in the list | in the list (standard fields and open questions) | each board is its own subdomain |
 | Personio | public XML feed (`<board>.jobs.personio.de/xml`) | in the list | not published | offices are names only, no country: India where an office names an Indian city |
 | Teamtailor | public RSS feed (`<board>.teamtailor.com/jobs.rss`) | in the list | not published | locations come with their country |
+| Keka | the JSON its careers page loads (`<board>.keka.com/careers/api/embedjobs/default/active/<portal id>`) | in the list | not published | the board is the subdomain; the portal id is read from the careers page on each read. A job with no location is left out |
+| Zoho Recruit | the careers page's job JSON (`<host>/jobs/Careers`) merged with the site's RSS feed (`/jobs/Careers/rss`) | the feed's, else the page's (some sites cut it short) | not published | the board is the host (`acme.zohorecruit.in`, or the employer's own domain). The page has city and country fields but may list only some jobs; the feed lists all but gives the location as text, and can be turned off |
+| SuccessFactors | each career site's Google Base feed of every job (`<host>/sitemal.xml`; `/services/` is closed to robots) | in the list | not published | the board is the host (`careers.tatamotors.com`). No posting date: a job is dated when first seen. Feeds run to 49 MB and 3 minutes (Wipro), so the read has a 10-minute timeout. A host behind a bot challenge (`jobs.sap.com`) is not read |
+| Oracle Recruiting Cloud | the candidate site's public REST resources, filtered to India on Oracle's side | one call per job, fetched once | not published | the board is `<host>/<site>` (`eeho.fa.us2.oraclecloud.com/CX_45001`). A site number the host lacks answers with the host's jobs, so boards come from careers links, never guesses |
+| Eightfold | the career site's search API (`/api/pcsx/search`), filtered to India on its side, 10 a page | one call per job, fetched once | not published | the board is `<host>/<company domain>` (`qualcomm.eightfold.ai/qualcomm.com`); a careers link names the domain in `?domain=`. Tightly rate limited |
 
 **Before charging anyone:** read each ATS's API terms. These endpoints are public and widely used
 by aggregators, but "public" is not the same as "licensed for resale", and Ashby's form endpoint is
@@ -208,15 +219,15 @@ shown as published.
 
 ## Not done yet
 
-- **Indian ATSs.** Keka, Zoho Recruit and Darwinbox are widely used in India, but their careers
-  pages are JavaScript shells with no public job API found so far (checked 2026-11-23).
+- **Darwinbox** is widely used in India, but its career sites are behind Cloudflare and render only in
+  JavaScript: not read. **Freshteam** is shutting down, and **Taleo** is being retired by Oracle, so
+  neither is worth a reader.
 - **Workday** (2026-12-05): an adapter is written and tested on the `workday-adapter` branch, but
   Workday's Cloudflare front answers the refresh's requests with HTTP 429 even at a polite pace
   and with an honest user agent. Getting past that would be evading bot protection, so Workday is
   not a source until Workday allows automated reads.
-- **SuccessFactors**: no common public feed; each employer's career site is its own, and finding
-  its India jobs means reading every job page. It needs a general reader for career sites that
-  publish schema.org `JobPosting` data, and a list of such sites.
+- **More SuccessFactors, Oracle and Eightfold boards**: each lives on the employer's own host, so
+  names cannot be guessed; boards come from careers links and a hand-made list.
 - **Packaging and billing**: an Apify listing (or another marketplace), pricing, and per-customer keys.
 - **The company list is only as wide as the seed.** Sources for more names: funding databases,
   startup lists, and every careers link customers pass to `get_job`.

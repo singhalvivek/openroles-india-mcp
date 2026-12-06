@@ -19,6 +19,12 @@ const BOARDS: [AtsId, string][] = [
   // Personio's and Teamtailor's own boards: few India jobs on either system, so these check the feeds' shape.
   ["personio", "personio"],
   ["teamtailor", "career"],
+  ["keka", "hr"],
+  ["zoho", "careers.zohocorp.com"],
+  // A small feed (under 1 MB); Wipro's is 49 MB.
+  ["successfactors", "careers.tatamotors.com"],
+  ["oracle", "eeho.fa.us2.oraclecloud.com/CX_45001"],
+  ["eightfold", "qualcomm.eightfold.ai/qualcomm.com"],
 ];
 
 const http = new FetchHttp({ userAgent: USER_AGENT });

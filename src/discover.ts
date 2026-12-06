@@ -5,8 +5,15 @@ import type { CompanyEntry } from "./refresh.ts";
 import { companyName, junkTitle } from "./text.ts";
 import type { AtsId } from "./types.ts";
 
-/** Where a name is guessed. Lever's EU instance is reached only through seed boards. */
-export const GUESS_ATS: AtsId[] = ["greenhouse", "lever", "ashby", "smartrecruiters", "workable", "recruitee", "personio", "teamtailor"];
+/**
+ * Where a name is guessed. Lever's EU instance is reached only through seed boards; so are
+ * SuccessFactors, Oracle and Eightfold boards, which live on each employer's own host and cannot
+ * be guessed from a name.
+ */
+export const GUESS_ATS: AtsId[] = ["greenhouse", "lever", "ashby", "smartrecruiters", "workable", "recruitee", "personio", "teamtailor", "keka", "zoho"];
+
+/** A guessed name as a board, where a board is more than the name: Zoho Recruit boards are hosts. */
+const GUESS_SLUG: Partial<Record<AtsId, (name: string) => string>> = { zoho: (s) => `${s}.zohorecruit.in` };
 
 /**
  * A board joins the list only with a job in India published in the last year. Abandoned
@@ -45,11 +52,12 @@ export async function checkBoard(ats: AtsId, slug: string, http: Http, fallbackN
   };
 }
 
-/** Tries a company name on every ATS, a few spellings each; returns each board that exists. */
+/** Tries a company name on every ATS in GUESS_ATS, a few spellings each; returns each board that exists. */
 export async function probe(name: string, http: Http, only: AtsId[] = GUESS_ATS): Promise<Found[]> {
   const found = await Promise.all(
     only.map(async (ats) => {
-      for (const slug of slugsFor(name)) {
+      for (const guess of slugsFor(name)) {
+        const slug = GUESS_SLUG[ats]?.(guess) ?? guess;
         const hit = await checkBoard(ats, slug, http, name);
         if (hit) return hit;
       }

@@ -73,6 +73,11 @@ test("boards on a system that gives each employer a subdomain count as one host 
   assert.equal(politenessKey("Beta.Jobs.Personio.com"), "jobs.personio.com");
   assert.equal(politenessKey("acme.teamtailor.com"), "teamtailor.com");
   assert.equal(politenessKey("acme.recruitee.com"), "recruitee.com");
+  assert.equal(politenessKey("jupiter.keka.com"), "keka.com");
+  assert.equal(politenessKey("igssl.zohorecruit.in"), "zohorecruit.in");
+  assert.equal(politenessKey("acme.zohorecruit.com.au"), "zohorecruit.com.au");
+  assert.equal(politenessKey("qualcomm.eightfold.ai"), "eightfold.ai");
+  assert.equal(politenessKey("eeho.fa.us2.oraclecloud.com"), "eeho.fa.us2.oraclecloud.com", "Oracle hosts are each employer's own");
   assert.equal(politenessKey("boards-api.greenhouse.io"), "boards-api.greenhouse.io", "others by their own host");
   assert.equal(politenessKey("notteamtailor.com"), "notteamtailor.com");
 });

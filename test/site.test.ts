@@ -416,7 +416,7 @@ test("llms.txt: the site, the MCP endpoint, tools, freshness, limits and links",
     assert.match(txt, /^# OpenRoles India\n\n> \S/);
     assert.ok(txt.includes("Endpoint: https://openroles-india.vercel.app/mcp"));
     assert.ok(txt.includes("Streamable HTTP. No API key"));
-    assert.ok(txt.includes("Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio and Teamtailor"));
+    assert.ok(txt.includes("Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Keka, Zoho Recruit, SuccessFactors, Oracle Recruiting Cloud and Eightfold"));
     assert.ok(txt.includes("10 tool calls a minute and 400 a day per caller"));
     assert.ok(txt.includes("every 2 hours"));
     assert.ok(txt.includes(`Last refresh: ${REFRESHED}`));

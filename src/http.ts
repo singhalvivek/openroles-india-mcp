@@ -2,6 +2,8 @@ export interface HttpInit {
   method?: string;
   headers?: Record<string, string>;
   body?: string;
+  /** Longer than the default for one slow answer (a SuccessFactors feed of every job takes minutes). */
+  timeoutMs?: number;
 }
 
 export interface HttpResult {
@@ -46,7 +48,14 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * them counts as one host for the limits below, or reading many boards at once would hit the
  * system with many times the rate meant for one host (Personio answered 429, 2026-12-05).
  */
-const SHARED_HOSTS = [/(?:^|\.)(jobs\.personio\.(?:de|com))$/i, /(?:^|\.)(teamtailor\.com)$/i, /(?:^|\.)(recruitee\.com)$/i];
+const SHARED_HOSTS = [
+  /(?:^|\.)(jobs\.personio\.(?:de|com))$/i,
+  /(?:^|\.)(teamtailor\.com)$/i,
+  /(?:^|\.)(recruitee\.com)$/i,
+  /(?:^|\.)(keka\.com)$/i,
+  /(?:^|\.)(zohorecruit\.(?:com\.au|[a-z]{2,3}))$/i,
+  /(?:^|\.)(eightfold\.ai)$/i,
+];
 /** The host the per-host limits count a request under: the shared system for a board on one, else the host itself. */
 export function politenessKey(host: string): string {
   for (const re of SHARED_HOSTS) {
@@ -55,9 +64,16 @@ export function politenessKey(host: string): string {
   }
   return host.toLowerCase();
 }
+/**
+ * Systems that want a slower pace than the default: Eightfold answered 429 to one request every
+ * 2 seconds (2026-12-06), so its boards are read one request at a time, 3 seconds apart.
+ */
+const PACE: Record<string, { perHost: number; gapMs: number }> = { "eightfold.ai": { perHost: 1, gapMs: 3000 } };
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
 
 interface Slot {
+  perHost: number;
+  gapMs: number;
   active: number;
   next: number;
   waiting: (() => void)[];
@@ -88,8 +104,12 @@ export class FetchHttp implements Http {
   async request(url: string, init: HttpInit = {}): Promise<HttpResult> {
     const host = politenessKey(new URL(url).host);
     let slot = this.slots.get(host);
-    if (!slot) this.slots.set(host, (slot = { active: 0, next: 0, waiting: [] }));
-    while (slot.active >= this.perHost) await new Promise<void>((r) => slot.waiting.push(r));
+    if (!slot) {
+      const pace = PACE[host];
+      slot = { perHost: Math.min(this.perHost, pace?.perHost ?? Infinity), gapMs: Math.max(this.gapMs, pace?.gapMs ?? 0), active: 0, next: 0, waiting: [] };
+      this.slots.set(host, slot);
+    }
+    while (slot.active >= slot.perHost) await new Promise<void>((r) => slot.waiting.push(r));
     slot.active++;
     try {
       return await this.attempt(url, init, slot, 0);
@@ -102,7 +122,7 @@ export class FetchHttp implements Http {
   private async attempt(url: string, init: HttpInit, slot: Slot, tries: number): Promise<HttpResult> {
     const now = Date.now();
     const at = Math.max(now, slot.next);
-    slot.next = at + this.gapMs;
+    slot.next = at + slot.gapMs;
     if (at > now) await sleep(at - now);
 
     let res: Response;
@@ -112,7 +132,7 @@ export class FetchHttp implements Http {
         method: init.method ?? "GET",
         body: init.body,
         headers: { "user-agent": this.userAgent, accept: "application/json", ...init.headers },
-        signal: AbortSignal.timeout(this.timeoutMs),
+        signal: AbortSignal.timeout(init.timeoutMs ?? this.timeoutMs),
       });
       if (RETRY_STATUS.has(res.status) && tries < this.retries) {
         const after = Number(res.headers.get("retry-after"));

@@ -261,7 +261,7 @@ const getApplicationForm = ({ store, http }: Deps) =>
     name: "get_application_form",
     title: "Read an application form",
     description:
-      "The questions a job's application form asks, read live: label, required or not, type, options. Flags the ones that can rule a candidate out or need a decision (residency, work authorization, language, compensation, notice period, declarations, background checks, recorded interviews). Greenhouse, Lever, Ashby and Recruitee publish their forms; SmartRecruiters, Workable, Personio and Teamtailor do not.",
+      "The questions a job's application form asks, read live: label, required or not, type, options. Flags the ones that can rule a candidate out or need a decision (residency, work authorization, language, compensation, notice period, declarations, background checks, recorded interviews). Greenhouse, Lever, Ashby and Recruitee publish their forms; SmartRecruiters, Workable, Personio, Teamtailor, Keka, Zoho Recruit, SuccessFactors, Oracle and Eightfold do not.",
     inputSchema: {
       id: z.string().max(300).optional().describe("A job id from search_jobs."),
       url: z.string().max(500).optional().describe("Or a careers link from a supported ATS."),

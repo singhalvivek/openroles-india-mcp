@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { canonicalCity, placeOf } from "../src/india.ts";
-import { companyName, experienceFrom, htmlToText, iso, junkTitle, money, workplaceOf } from "../src/text.ts";
+import { companyName, experienceFrom, htmlToText, iso, junkTitle, money, workplaceOf, yearsBand } from "../src/text.ts";
 
 test("htmlToText unescapes Greenhouse content and keeps list structure", () => {
   const gh = "&lt;div&gt;&lt;strong&gt;About Groww:&lt;/strong&gt;&lt;/div&gt;&lt;ul&gt;&lt;li&gt;Java &amp;amp; Kotlin&lt;/li&gt;&lt;li&gt;Kafka&lt;/li&gt;&lt;/ul&gt;";
@@ -29,8 +29,22 @@ test("iso accepts every date shape the ATSs send", () => {
   assert.equal(iso(1700000000000), "2023-11-14T22:13:20.000Z");
   assert.equal(iso("2026-11-20 10:00:00 UTC"), "2026-11-20T10:00:00.000Z");
   assert.equal(iso("2026-11-20"), "2026-11-20T00:00:00.000Z");
+  assert.equal(iso("Fri, 24 Jun 2022 12:00:00 IST"), "2022-06-24T06:30:00.000Z", "Zoho's feeds: India time");
   assert.equal(iso(""), null);
   assert.equal(iso("soon"), null);
+});
+
+test("yearsBand reads a field that holds only years", () => {
+  assert.deepEqual(yearsBand("2-4"), { min: 2, max: 4 });
+  assert.deepEqual(yearsBand("13-15 Years"), { min: 13, max: 15 });
+  assert.deepEqual(yearsBand("2 - 4"), { min: 2, max: 4 });
+  assert.deepEqual(yearsBand("0-1 year"), { min: 0, max: 1 });
+  assert.deepEqual(yearsBand("4+ years"), { min: 4, max: null });
+  assert.deepEqual(yearsBand("10+"), { min: 10, max: null });
+  assert.deepEqual(yearsBand("6 to 10+ years"), { min: 6, max: null });
+  assert.equal(yearsBand("Fresher"), null);
+  assert.equal(yearsBand("Mid level"), null);
+  assert.equal(yearsBand(null), null);
 });
 
 test("money groups rupees in lakhs", () => {

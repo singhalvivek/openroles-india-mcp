@@ -200,3 +200,190 @@ test("careers links for Personio and Teamtailor", () => {
   assert.deepEqual(jobFromUrl("https://acme.jobs.personio.com/job/501?display=en"), { ats: "personio", slug: "acme", jobId: "501" });
   assert.deepEqual(jobFromUrl("https://acme.teamtailor.com/jobs/8845258-customer-success-manager"), { ats: "teamtailor", slug: "acme", jobId: "8845258" });
 });
+
+test("keka: portal id read from the careers page, India by country name, experience field, salary in lakhs", async () => {
+  const http = new FakeHttp({
+    "https://acme.keka.com/careers/": F.kekaPage,
+    [`https://acme.keka.com/careers/api/embedjobs/default/active/${F.KEKA_PORTAL}`]: F.kekaJobs,
+    "https://missing.keka.com/careers/": F.kekaTenantNotFound,
+    "https://down.keka.com/careers/": [503, "busy"],
+  });
+  const l = await ADAPTERS.keka.list("acme", http);
+  assert.deepEqual([l?.company, l?.total, l?.jobs.length], ["Acme Money", 3, 1]);
+  const j = l!.jobs[0]!;
+  assert.equal(j.id, "keka:acme:148284");
+  assert.equal(j.title, "Risk & Fraud Analyst");
+  assert.equal(j.location, "Bengaluru, India");
+  assert.deepEqual(j.cities, ["Bengaluru"]);
+  assert.deepEqual([j.experience_min, j.experience_max], [2, 4]);
+  assert.equal(j.salary, "INR 5,00,000–5,50,000");
+  assert.equal(j.department, "Risk and Fraud");
+  assert.equal(j.published_at, "2026-11-24T11:33:28.057Z");
+  assert.equal(j.url, "https://acme.keka.com/careers/jobdetails/148284");
+  assert.match(j.description, /^About the Role\n- Monitor transactions with SQL\.$/);
+  assert.equal((await ADAPTERS.keka.get("acme", "148284", http))?.title, "Risk & Fraud Analyst");
+  assert.equal(await ADAPTERS.keka.get("acme", "148175", http), null, "not in India");
+  assert.equal(await ADAPTERS.keka.list("missing", http), null);
+  assert.equal(await ADAPTERS.keka.list("nowhere", http), null, "404");
+  await assert.rejects(ADAPTERS.keka.list("down", http), /HTTP 503/);
+});
+
+test("zoho: careers-page fields and the feed merged by id; the state field is not trusted for cities", async () => {
+  const http = new FakeHttp({
+    "https://acme.zohorecruit.in/jobs/Careers": F.zohoPage,
+    "https://acme.zohorecruit.in/jobs/Careers/rss": F.zohoRss,
+    "https://nofeed.zohorecruit.in/jobs/Careers": F.zohoPage,
+    "https://nofeed.zohorecruit.in/jobs/Careers/rss": "Oops! It seems that the joblist has been removed.",
+    "https://missing.zohorecruit.in/jobs/Careers": F.zohoMissing,
+    "https://down.zohorecruit.in/jobs/Careers": F.zohoPage,
+    "https://down.zohorecruit.in/jobs/Careers/rss": [502, "bad gateway"],
+  });
+  const l = await ADAPTERS.zoho.list("acme.zohorecruit.in", http);
+  assert.deepEqual([l?.company, l?.total, l?.jobs.length], ["Acme Bank", 3, 2]);
+  const [a, b] = l!.jobs;
+  assert.equal(a!.id, "zoho:acme.zohorecruit.in:137501000018513119");
+  assert.equal(a!.location, "Vijayawada, Bengaluru, India");
+  assert.deepEqual(a!.cities, ["Vijayawada"]);
+  assert.deepEqual([a!.experience_min, a!.experience_max], [0, 1]);
+  assert.equal(a!.employment_type, "Full time");
+  assert.equal(a!.department, "Sales");
+  assert.equal(a!.published_at, "2026-09-23T00:00:00.000Z");
+  assert.equal(a!.url, "https://acme.zohorecruit.in/jobs/Careers/137501000018513119/Executive---Liabilities");
+  assert.match(a!.description, /Record every call in the CRM\./, "the feed's full description");
+  // In the feed only: location from its text, date from its pubDate (India time).
+  assert.equal(b!.title, "Content/Technical Writer");
+  assert.deepEqual(b!.cities, ["Chennai"]);
+  assert.equal(b!.experience_min, 3);
+  assert.equal(b!.published_at, "2022-06-24T06:30:00.000Z");
+
+  const nofeed = await ADAPTERS.zoho.list("nofeed.zohorecruit.in", http);
+  assert.equal(nofeed?.jobs.length, 1);
+  assert.equal(nofeed!.jobs[0]!.url, "https://nofeed.zohorecruit.in/jobs/Careers/137501000018513119/Executive---Liabilities");
+  assert.match(nofeed!.jobs[0]!.description, /^Grow the bank's sales\./);
+  assert.equal((await ADAPTERS.zoho.get("acme.zohorecruit.in", "137501000024445965", http))?.department, "Marketing");
+  assert.equal(await ADAPTERS.zoho.get("acme.zohorecruit.in", "137501000018122257", http), null, "not in India");
+  assert.equal(await ADAPTERS.zoho.list("missing.zohorecruit.in", http), null);
+  await assert.rejects(ADAPTERS.zoho.list("down.zohorecruit.in", http), /HTTP 502/);
+});
+
+test("successfactors: the site's sitemal feed, India by country code, title without its location", async () => {
+  const http = new FakeHttp({
+    "https://careers.acme.com/sitemal.xml": F.sfFeed,
+    "https://jobs.blocked.com/sitemal.xml": [403, F.cloudflareChallenge],
+    "https://down.acme.com/sitemal.xml": [500, "error"],
+  });
+  const l = await ADAPTERS.successfactors.list("careers.acme.com", http);
+  assert.deepEqual([l?.company, l?.total, l?.jobs.length], ["Acme", 3, 2]);
+  const [a, b] = l!.jobs;
+  assert.equal(a!.id, `successfactors:careers.acme.com:${F.SF_ID}`);
+  assert.equal(a!.title, "Administrator - L3");
+  assert.equal(a!.location, "Bengaluru, IND-29, IN, 560035");
+  assert.deepEqual(a!.cities, ["Bengaluru"]);
+  assert.deepEqual([a!.experience_min, a!.experience_max], [3, 5]);
+  assert.equal(a!.description, "Run the admin desk. 3-5 years of experience.");
+  assert.equal(a!.published_at, null, "the feed has no posting date");
+  assert.equal(a!.url, `https://careers.acme.com/job/X-${F.SF_ID}/${F.SF_ID}/`);
+  assert.equal(b!.title, "Deputy Manager & Lead");
+  assert.deepEqual(b!.cities, [], "India by its country code alone");
+  assert.equal(b!.department, null, "a job function of Yes is no department");
+  assert.equal(b!.salary, "1,800,000");
+  assert.equal((await ADAPTERS.successfactors.get("careers.acme.com", "1438119000", http))?.title, "Deputy Manager & Lead");
+  assert.equal(await ADAPTERS.successfactors.get("careers.acme.com", "1377413357", http), null, "not in India");
+  assert.equal(await ADAPTERS.successfactors.list("careers.nowhere.com", http), null);
+  await assert.rejects(ADAPTERS.successfactors.list("jobs.blocked.com", http), /bot challenge/);
+  await assert.rejects(ADAPTERS.successfactors.list("down.acme.com", http), /HTTP 500/);
+});
+
+test("oracle: India pages only, paged, description and other locations filled per job", async () => {
+  const page1 = Array.from({ length: 200 }, (_, i) => F.oracleReq(String(350000 + i)));
+  const http = new FakeHttp({
+    [F.oracleList("limit=1,offset=0")]: F.oracleSearch(3094, [F.oracleReq("1")]),
+    [F.oracleList("limit=200,offset=0,location=India,sortBy=POSTING_DATES_DESC")]: F.oracleSearch(202, page1),
+    [F.oracleList("limit=200,offset=200,location=India,sortBy=POSTING_DATES_DESC")]: F.oracleSearch(202, [F.oracleReq("352764"), F.oracleReq("9", "Austin, TX, United States", "US")]),
+    [`${F.ORACLE}/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id=%22352764%22,siteNumber=CX_45001`]: F.oracleDetail("352764"),
+    "https://jpmc.fa.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber=CX_1001,limit=1,offset=0": [
+      504,
+      "<HTML><HEAD><TITLE>Error</TITLE></HEAD></HTML>",
+    ],
+  });
+  const l = await ADAPTERS.oracle.list(F.ORACLE_SLUG, http);
+  assert.equal(l?.total, 3094);
+  assert.equal(l?.jobs.length, 201);
+  const last = l!.jobs.at(-1)!;
+  assert.equal(last.id, `oracle:${F.ORACLE_SLUG}:352764`);
+  assert.deepEqual(last.cities, ["Bengaluru"]);
+  assert.equal(last.published_at, "2026-12-05T00:00:00.000Z");
+  assert.equal(last.description, "");
+  assert.equal(last.url, "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_45001/job/352764");
+  const full = await ADAPTERS.oracle.complete!(last, http);
+  assert.equal(full.description, "Acme brings together data and applications.\n\nServes as the main contact for individual contracts.\n\nLead escalations across Fusion Apps.");
+  assert.equal(full.location, "BENGALURU, KARNATAKA, India; HYDERABAD, TELANGANA, India");
+  assert.deepEqual(full.cities, ["Bengaluru", "Hyderabad"]);
+  assert.deepEqual([full.experience_min, full.experience_max], [6, null]);
+  assert.equal(full.department, "Services and Support");
+  assert.equal(full.published_at, "2026-12-05T00:00:00.000Z", "the list's date is kept");
+  assert.equal(await ADAPTERS.oracle.get(F.ORACLE_SLUG, "404404", http), null);
+  assert.equal(await ADAPTERS.oracle.list("not-a-board", http), null);
+  await assert.rejects(ADAPTERS.oracle.list("jpmc.fa.oraclecloud.com/CX_1001", http), /HTTP 504/);
+});
+
+test("eightfold: India search paged ten at a time, standardized locations, description per job", async () => {
+  const search = (extra: string) => `${F.EF}/search?domain=qualcomm.com${extra}`;
+  const page1 = Array.from({ length: 10 }, (_, i) => F.efPosition(446722049690 + i));
+  const http = new FakeHttp({
+    [search("&start=0")]: F.efSearch(2025, page1.slice(0, 1)),
+    [search("&location=India&start=0&sort_by=timestamp")]: F.efSearch(12, page1),
+    [search("&location=India&start=10&sort_by=timestamp")]: F.efSearch(12, [F.efPosition(1, "Bengaluru, KA, IN", "Bangalore, India"), F.efPosition(2, "San Diego, CA, US", "San Diego, California, United States")]),
+    [`${F.EF}/position_details?position_id=1&domain=qualcomm.com`]: F.efDetail(1),
+    "https://qualcomm.eightfold.ai/api/pcsx/search?domain=nowhere.com&start=0": [404, "<!DOCTYPE html><html></html>"],
+    "https://busy.eightfold.ai/api/pcsx/search?domain=busy.com&start=0": [429, "Please try again later"],
+  });
+  const l = await ADAPTERS.eightfold.list(F.EF_SLUG, http);
+  assert.equal(l?.total, 2025);
+  assert.equal(l?.jobs.length, 11);
+  const j = l!.jobs.at(-1)!;
+  assert.equal(j.id, `eightfold:${F.EF_SLUG}:1`);
+  assert.equal(j.location, "Bangalore, India");
+  assert.deepEqual(j.cities, ["Bengaluru"]);
+  assert.equal(j.workplace, "onsite");
+  assert.equal(j.published_at, "2026-11-27T00:00:00.000Z");
+  assert.equal(j.url, "https://qualcomm.eightfold.ai/careers/job/1");
+  const full = await ADAPTERS.eightfold.complete!(j, http);
+  assert.deepEqual(full.cities, ["Bengaluru", "Hyderabad"]);
+  assert.equal(full.experience_min, 4);
+  assert.match(full.description, /Write Linux kernel drivers\./);
+  assert.equal(full.url, "https://careers.qualcomm.com/careers/job/1");
+  assert.equal(await ADAPTERS.eightfold.get(F.EF_SLUG, "999", http), null);
+  assert.equal(await ADAPTERS.eightfold.list("qualcomm.eightfold.ai/nowhere.com", http), null);
+  await assert.rejects(ADAPTERS.eightfold.list("busy.eightfold.ai/busy.com", http), /HTTP 429/);
+});
+
+test("careers links for Keka, Zoho Recruit, SuccessFactors, Oracle and Eightfold", () => {
+  assert.deepEqual(jobFromUrl("https://jupiter.keka.com/careers/jobdetails/148284"), { ats: "keka", slug: "jupiter", jobId: "148284" });
+  assert.deepEqual(jobFromUrl("https://careers.zohocorp.com/jobs/Careers/193779000024446019/Software-Developers?source=RSS"), {
+    ats: "zoho",
+    slug: "careers.zohocorp.com",
+    jobId: "193779000024446019",
+  });
+  assert.deepEqual(jobFromUrl("https://IGSSL.zohorecruit.in/jobs/Careers/137501000018513119"), { ats: "zoho", slug: "igssl.zohorecruit.in", jobId: "137501000018513119" });
+  assert.deepEqual(jobFromUrl("https://careers.tatamotors.com/job/Lucknow-Senior-Manager-%28L5%29-Engineer-PAT-Module/933479401/"), {
+    ats: "successfactors",
+    slug: "careers.tatamotors.com",
+    jobId: "933479401",
+  });
+  assert.deepEqual(jobFromUrl("https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_45001/job/352764/?utm_medium=jobshare"), {
+    ats: "oracle",
+    slug: "eeho.fa.us2.oraclecloud.com/CX_45001",
+    jobId: "352764",
+  });
+  assert.deepEqual(jobFromUrl("https://qualcomm.eightfold.ai/careers/job/446722049690?domain=qualcomm.com&hl=en"), {
+    ats: "eightfold",
+    slug: "qualcomm.eightfold.ai/qualcomm.com",
+    jobId: "446722049690",
+  });
+  assert.equal(jobFromUrl("https://qualcomm.eightfold.ai/careers/job/446722049690"), null, "no company domain named");
+  for (const id of ["oracle:eeho.fa.us2.oraclecloud.com/CX_45001:352764", "eightfold:qualcomm.eightfold.ai/qualcomm.com:1", "zoho:acme.zohorecruit.in:137501000018513119"]) {
+    const ref = parseJobId(id);
+    assert.equal(`${ref.ats}:${ref.slug}:${ref.jobId}`, id);
+  }
+});
