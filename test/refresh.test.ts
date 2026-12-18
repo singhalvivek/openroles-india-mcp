@@ -221,3 +221,75 @@ test("refresh: over the database limit, boards keep and close the jobs they hold
   assert.equal((await store.job("greenhouse:acme:101"))?.closed_at, null, "the stored job stays open and up to date");
   await store.close();
 });
+
+/** Counts the characters of job text the database sends back: what a database on another host (Supabase) bills as egress. */
+function textRead(store: Store) {
+  const seen = { chars: 0 };
+  const count = (rows: unknown[]) => {
+    for (const r of rows as Record<string, unknown>[]) for (const k of ["description", "own_text", "requirements", "preview"]) seen.chars += String(r[k] ?? "").length;
+  };
+  const db = store.db as { query: Store["db"]["query"]; tx: Store["db"]["tx"] };
+  const query = db.query.bind(db);
+  const tx = db.tx.bind(db);
+  db.query = (async (sql: string, params?: unknown[]) => {
+    const rows = await query(sql, params);
+    count(rows);
+    return rows;
+  }) as typeof db.query;
+  db.tx = (fn) =>
+    tx((inner) =>
+      fn({
+        ...inner,
+        query: (async (sql: string, params?: unknown[]) => {
+          const rows = await inner.query(sql, params);
+          count(rows);
+          return rows;
+        }) as typeof inner.query,
+      }),
+    );
+  return seen;
+}
+
+test("refresh: boards listed with their descriptions are synced without reading any job text back out of the database", async () => {
+  let now = new Date("2026-11-23T00:00:00Z");
+  const store = await Store.open(":memory:", { now: () => now });
+  const http = new FakeHttp({ [`${F.GH}/acme/jobs?content=true`]: F.greenhouseBoard, [`${F.LEVER}/acme?mode=json`]: F.leverBoard });
+  const boards = [
+    { ats: "greenhouse" as const, slug: "acme", name: "Acme" },
+    { ats: "lever" as const, slug: "acme", name: "Acme Lever" },
+  ];
+  assert.equal((await refresh(store, boards, http)).added, 2);
+  const read = textRead(store);
+  now = new Date("2026-11-23T02:00:00Z");
+  const second = await refresh(store, boards, http);
+  assert.deepEqual([second.read, second.written, second.closed], [2, 0, 0], "nothing changed: nothing written, nothing closed");
+  assert.equal(read.chars, 0, "and no description was read back to find that out");
+  await store.close();
+});
+
+test("refresh: a board not due is not read back out of the database either, and a changed job is still written", async () => {
+  let now = new Date("2026-12-06T02:30:00Z");
+  const store = await Store.open(":memory:", { now: () => now });
+  const feed = "https://careers.acme.com/sitemal.xml";
+  const routes: Record<string, unknown> = { [feed]: F.sfFeed, [`${F.GH}/acme/jobs?content=true`]: F.greenhouseBoard };
+  const http = new FakeHttp(routes);
+  const boards = [
+    { ats: "successfactors" as const, slug: "careers.acme.com", name: "Acme" },
+    { ats: "greenhouse" as const, slug: "acme", name: "Acme" },
+  ];
+  await refresh(store, boards, http);
+  const read = textRead(store);
+  now = new Date("2026-12-06T04:30:00Z");
+  const second = await refresh(store, boards, http);
+  assert.equal(second.not_due, 1);
+  assert.equal(read.chars, 0, "SuccessFactors' stored text stays in the database while it is not due");
+
+  // A job whose posting changes is rewritten, with the others of its board left alone.
+  const changed = structuredClone(F.greenhouseBoard) as { jobs: { content: string }[] };
+  changed.jobs[0]!.content += " <p>Now also hiring for Rust.</p>";
+  routes[`${F.GH}/acme/jobs?content=true`] = changed;
+  now = new Date("2026-12-06T06:30:00Z");
+  const third = await refresh(store, boards, http);
+  assert.equal(third.written, 1);
+  await store.close();
+});

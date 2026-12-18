@@ -326,16 +326,22 @@ export class Store {
     return boilerTest(new Map([[board, own]]), await this.common(db));
   }
 
-  /** Descriptions of open jobs in the window, by board, leaving out the boards named. */
+  /**
+   * Descriptions of open jobs in the window, by board, leaving out the boards named. The leaving
+   * out is done by the database, so those boards' descriptions are never sent.
+   */
   async descriptionsByBoard(except: Set<string> = new Set()): Promise<Map<string, string[]>> {
     const rows = await this.db.query(
-      `select ats || '/' || slug as board, description from jobs where closed_at is null and coalesce(published_at, first_seen) >= $1::timestamptz`,
-      [windowStart(this.now()).toISOString()],
+      `select ats || '/' || slug as board, description from jobs
+       where closed_at is null and coalesce(published_at, first_seen) >= $1::timestamptz and not ((ats || '/' || slug) = any($2::text[]))`,
+      [windowStart(this.now()).toISOString(), [...except]],
     );
     const out = new Map<string, string[]>();
     for (const r of rows) {
       const b = String(r.board);
-      if (!except.has(b)) out.set(b, [...(out.get(b) ?? []), String(r.description)]);
+      const list = out.get(b);
+      if (list) list.push(String(r.description));
+      else out.set(b, [String(r.description)]);
     }
     return out;
   }
@@ -419,14 +425,22 @@ export class Store {
     const nowIso = now.toISOString();
     const jobs = onePerId(listed);
     const result = await this.db.tx(async (db) => {
+      // Not the descriptions: they are the bulk of the database, and a database on another host
+      // (Supabase) bills every byte read out of it. Only the jobs listed without one need theirs.
       const prev = new Map(
-        (await db.query(`select id, closed_at, description, first_seen, published_at, fingerprint from jobs where ats = $1 and slug = $2`, [board.ats, board.slug])).map((r) => [String(r.id), r]),
+        (await db.query(`select id, closed_at, first_seen, published_at, fingerprint from jobs where ats = $1 and slug = $2`, [board.ats, board.slug])).map((r) => [String(r.id), r]),
       );
       const firstSeen = (j: Job) => isoOf(prev.get(j.id)?.first_seen) ?? nowIso;
       // A job listed without its description (not fetched this time) keeps the one saved.
+      const bare = jobs.filter((j) => !j.description && prev.has(j.id)).map((j) => j.id);
+      const savedText = new Map<string, string>(
+        bare.length
+          ? (await db.query(`select id, description from jobs where ats = $1 and slug = $2 and id = any($3::text[])`, [board.ats, board.slug, bare])).map((r) => [String(r.id), String(r.description)] as const)
+          : [],
+      );
       const kept = jobs
         .filter((j) => inWindow(j.published_at, firstSeen(j), now))
-        .map((j) => ({ ...j, description: j.description || String(prev.get(j.id)?.description ?? "") }));
+        .map((j) => ({ ...j, description: j.description || (savedText.get(j.id) ?? "") }));
       const openBefore = [...prev.values()].filter((r) => !r.closed_at && inWindow(isoOf(r.published_at), isoOf(r.first_seen)!, now)).length;
       if (!kept.length && openBefore > 0) {
         const [c] = await db.query(`select empty_reads from companies where ats = $1 and slug = $2`, [board.ats, board.slug]);
@@ -531,19 +545,35 @@ export class Store {
 
   // ---------- reading ----------
 
-  /** What a refresh reuses rather than fetching again: each saved job's description and full links. */
-  async savedJobs(board: Board): Promise<Map<string, { description: string; url: string; apply_url: string }>> {
-    const rows = await this.db.query(`select id, description, url, apply_url from jobs where ats = $1 and slug = $2`, [board.ats, board.slug]);
+  /**
+   * What a refresh reuses rather than fetching again: each saved job's description and full links.
+   * Only the jobs named (the ones the board lists now): the rest of the board's rows are not read out.
+   */
+  async savedJobs(board: Board, ids: string[]): Promise<Map<string, { description: string; url: string; apply_url: string }>> {
+    if (!ids.length) return new Map();
+    const rows = await this.db.query(`select id, description, url, apply_url from jobs where ats = $1 and slug = $2 and id = any($3::text[])`, [board.ats, board.slug, ids]);
     return new Map(rows.map((r) => [String(r.id), { description: String(r.description), url: String(r.url), apply_url: String(r.apply_url) }]));
+  }
+
+  /** The ids of a board's stored jobs, open or closed. */
+  async storedIds(board: Board): Promise<Set<string>> {
+    const rows = await this.db.query(`select id from jobs where ats = $1 and slug = $2`, [board.ats, board.slug]);
+    return new Set(rows.map((r) => String(r.id)));
   }
 
   /**
    * A board's stored jobs, open or closed, as the jobs they were read as. The career-site reader
    * reads a page once, so a site's current jobs are mostly these, passed back to syncBoard with the
    * few pages read this time; read back like this, an unchanged job keeps its fingerprint.
+   * Only the columns a Job is made of: not the search columns (word lists, the generated text
+   * vectors, the preview), which a read over the network would bill for and nothing here uses.
    */
   async boardJobs(board: Board): Promise<Map<string, Job>> {
-    const rows = await this.db.query(`select * from jobs where ats = $1 and slug = $2`, [board.ats, board.slug]);
+    const rows = await this.db.query(
+      `select id, ats, slug, company, title, location, cities, workplace, board_workplace, board_employment_type, department, seniority,
+        exp_min, exp_max, salary, published_at, url, apply_url, description from jobs where ats = $1 and slug = $2`,
+      [board.ats, board.slug],
+    );
     return new Map(rows.map((r) => [String(r.id), jobOf(r)]));
   }
 

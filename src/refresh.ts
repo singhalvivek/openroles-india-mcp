@@ -159,7 +159,7 @@ async function readBoards(store: Store, boards: Board[], http: Http, opts: Optio
       let jobs: Job[] = listing.jobs.filter((j) => !junkTitle(j.title) && inWindow(j.published_at, started.toISOString(), started));
       if (adapter.complete) {
         // Fetched once: the saved description and the full links read with it are kept.
-        const saved = await store.savedJobs(b);
+        const saved = await store.savedJobs(b, jobs.map((j) => j.id));
         jobs = await mapLimit(jobs, 3, async (j) => {
           const prev = saved.get(j.id);
           if (prev?.description) return { ...j, description: prev.description, url: prev.url, apply_url: prev.apply_url };
@@ -177,9 +177,15 @@ async function readBoards(store: Store, boards: Board[], http: Http, opts: Optio
   });
 
   // Boards not read this time (failed, or left out of a partial refresh) count with what is stored.
-  const fresh = new Map(read.map((r) => [boardKey(r.board), r.jobs.map((j) => j.description)]));
-  const stored = await store.descriptionsByBoard(new Set(fresh.keys()));
-  await store.setCommonText(commonBoilerplate(new Map([...stored, ...fresh])));
+  // While a board is not due (read once a day) the paragraphs common to many boards are left as the
+  // last full pass worked them out, which is the one a day when every board is read: working them
+  // out now would read that board's descriptions back out of the database on each of the day's
+  // other refreshes, and a database on another host bills every byte read out of it.
+  if (!stats.not_due) {
+    const fresh = new Map(read.map((r) => [boardKey(r.board), r.jobs.map((j) => j.description)]));
+    const stored = await store.descriptionsByBoard(new Set(fresh.keys()));
+    await store.setCommonText(commonBoilerplate(new Map([...stored, ...fresh])));
+  }
 
   // Space guard: over the limit, a board keeps only the jobs already stored (updated, closed).
   const mb = await (opts.databaseMB ?? (() => store.databaseMB()))();
@@ -189,7 +195,7 @@ async function readBoards(store: Store, boards: Board[], http: Http, opts: Optio
   for (const r of read) {
     try {
       if (full) {
-        const stored = await store.savedJobs(r.board);
+        const stored = await store.storedIds(r.board);
         const known = r.jobs.filter((j) => stored.has(j.id));
         stats.new_jobs_held_for_space = (stats.new_jobs_held_for_space ?? 0) + r.jobs.length - known.length;
         r.jobs = known;
